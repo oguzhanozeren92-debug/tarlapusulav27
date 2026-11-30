@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { sendNativePushToUser } from "../_shared/nativePush.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -79,6 +80,7 @@ async function buildUsers() {
     if (result.error) throw result.error;
   }
 
+  const nativeUsers = await nativePushUserIds();
   const profiles = new Map((profileResult.data ?? []).map((p: any) => [String(p.id), p]));
   const gamification = new Map((gamificationResult.data ?? []).map((g: any) => [String(g.user_id), g]));
   const fieldsByUser = new Map<string, any[]>();
@@ -118,34 +120,55 @@ async function buildUsers() {
       crops: Array.from(new Set(fields.map((f: any) => String(f.crop ?? "").trim()).filter(Boolean))),
       points: Number(score?.points ?? 0),
       lifetime_points: Number(score?.lifetime_points ?? 0),
-      active_push_count: pushes.filter((p: any) => p.enabled).length,
+      active_push_count: pushes.filter((p: any) => p.enabled).length + (nativeUsers.has(String(u.id)) ? 1 : 0),
       latest_push_seen_at: pushes.map((p: any) => p.last_seen_at).filter(Boolean).sort().reverse()[0] ?? null,
     };
   });
 }
 
+// Admin duyurusu hem web push'a hem de iOS (APNs) / Android (FCM) cihazlara gider.
+// Önceki sürüm yalnız web push deniyordu; uygulamayı telefondan kullananlara
+// hiçbir bildirim ulaşmıyordu.
 async function sendPushToUser(userId: string, payload: Record<string, unknown>) {
-  if (!pushReady) return { sent: 0, failed: 0, unavailable: true };
-  const { data: subscriptions, error } = await admin
-    .from("push_subscriptions")
-    .select("id,subscription")
-    .eq("user_id", userId)
-    .eq("enabled", true);
-  if (error) throw error;
   let sent = 0;
   let failed = 0;
-  for (const row of subscriptions ?? []) {
-    try {
-      await webpush.sendNotification((row as any).subscription, JSON.stringify(payload), { TTL: 3600, urgency: "normal" });
-      sent++;
-    } catch (error: any) {
-      failed++;
-      if (error?.statusCode === 404 || error?.statusCode === 410) {
-        await admin.from("push_subscriptions").delete().eq("id", (row as any).id);
+  let webAvailable = false;
+
+  if (pushReady) {
+    const { data: subscriptions, error } = await admin
+      .from("push_subscriptions")
+      .select("id,subscription")
+      .eq("user_id", userId)
+      .eq("enabled", true);
+    if (error) throw error;
+    for (const row of subscriptions ?? []) {
+      webAvailable = true;
+      try {
+        await webpush.sendNotification((row as any).subscription, JSON.stringify(payload), { TTL: 3600, urgency: "normal" });
+        sent++;
+      } catch (error: any) {
+        failed++;
+        if (error?.statusCode === 404 || error?.statusCode === 410) {
+          await admin.from("push_subscriptions").delete().eq("id", (row as any).id);
+        }
       }
     }
   }
-  return { sent, failed, unavailable: false };
+
+  const native = await sendNativePushToUser(admin as any, userId, payload);
+  sent += native.sent;
+  failed += native.failed;
+
+  return {
+    sent,
+    failed,
+    reachable: webAvailable || native.registered > 0,
+  };
+}
+
+async function nativePushUserIds() {
+  const { data } = await admin.from("native_push_tokens").select("user_id").eq("enabled", true);
+  return new Set((data ?? []).map((row: any) => String(row.user_id)));
 }
 
 function isRecent(value: string | null | undefined, days: number) {
@@ -399,13 +422,15 @@ Deno.serve(async (req) => {
       if (!title || !message) return json({ ok: false, error: "Başlık ve mesaj gerekli." }, 400);
 
       const allUsers = await buildUsers();
-      const audience = ["all", "plan", "crop", "selected"].includes(String(body?.audience)) ? String(body.audience) : "all";
+      const audience = ["all", "plan", "crop", "selected", "no_field"].includes(String(body?.audience)) ? String(body.audience) : "all";
       const selectedIds = new Set(Array.isArray(body?.user_ids) ? body.user_ids.map(String) : []);
       const plan = String(body?.plan ?? "").trim().toLowerCase();
       const crop = String(body?.crop ?? "").trim().toLocaleLowerCase("tr-TR");
       let recipients = allUsers;
       if (audience === "selected") recipients = allUsers.filter((u: any) => selectedIds.has(String(u.id)));
       if (audience === "plan") recipients = allUsers.filter((u: any) => String(u.subscription_plan ?? "free").toLowerCase() === plan);
+      // Kaydolup henüz tarla eklemeyenler: "ilk tarlanı ekle" hatırlatması için.
+      if (audience === "no_field") recipients = allUsers.filter((u: any) => Number(u.field_count ?? 0) === 0);
       if (audience === "crop") recipients = allUsers.filter((u: any) => (u.crops ?? []).some((x: string) => String(x).toLocaleLowerCase("tr-TR").includes(crop)));
 
       const stamp = Date.now();
@@ -428,16 +453,38 @@ Deno.serve(async (req) => {
 
       let pushSent = 0;
       let pushFailed = 0;
+      let reachableUsers = 0;
       for (const u of recipients) {
-        const result = await sendPushToUser(String(u.id), {
-          title,
-          body: message,
-          tag: `admin-broadcast-${stamp}`,
-          url: target === "home" ? "/" : `/?open=${encodeURIComponent(target)}`,
-          source: "admin_broadcast",
-        });
-        pushSent += result.sent;
-        pushFailed += result.failed;
+        const userId = String(u.id);
+        let pushError: string | null = null;
+        let delivered = false;
+        try {
+          const result = await sendPushToUser(userId, {
+            title,
+            body: message,
+            tag: `admin-broadcast-${stamp}`,
+            url: target === "home" ? "/" : `/?open=${encodeURIComponent(target)}`,
+            source: "admin_broadcast",
+          });
+          pushSent += result.sent;
+          pushFailed += result.failed;
+          if (result.reachable) reachableUsers++;
+          delivered = result.sent > 0;
+          if (!result.reachable) pushError = "no_active_subscription";
+          else if (!delivered) pushError = "push_failed";
+        } catch (error) {
+          pushFailed++;
+          pushError = "push_failed";
+          console.error("admin broadcast push", userId, error);
+        }
+        await admin
+          .from("app_notifications")
+          .update({
+            push_sent_at: delivered ? new Date().toISOString() : null,
+            push_error: pushError,
+            push_attempts: 1,
+          })
+          .eq("dedupe_key", `admin:broadcast:${stamp}:${userId}`);
       }
       await audit(adminUser.id, "broadcast_notification", "users", audience, {
         recipient_count: recipients.length,
@@ -449,8 +496,16 @@ Deno.serve(async (req) => {
         crop: audience === "crop" ? crop : null,
         push_sent: pushSent,
         push_failed: pushFailed,
+        reachable_users: reachableUsers,
       });
-      return json({ ok: true, recipients: recipients.length, push_sent: pushSent, push_failed: pushFailed, push_available: pushReady });
+      return json({
+        ok: true,
+        recipients: recipients.length,
+        reachable_users: reachableUsers,
+        push_sent: pushSent,
+        push_failed: pushFailed,
+        push_available: reachableUsers > 0,
+      });
     }
 
     return json({ ok: false, error: "Bilinmeyen action." }, 400);

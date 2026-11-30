@@ -87,7 +87,7 @@ export async function sendAdminBroadcast(input: {
   message: string;
   target?: string;
   severity?: 'info' | 'warning' | 'critical';
-  audience?: 'all' | 'plan' | 'crop' | 'selected';
+  audience?: 'all' | 'plan' | 'crop' | 'selected' | 'no_field';
   plan?: string;
   crop?: string;
   user_ids?: string[];
@@ -95,6 +95,7 @@ export async function sendAdminBroadcast(input: {
   return invokeAdmin<{
     ok: boolean;
     recipients: number;
+    reachable_users?: number;
     push_sent: number;
     push_failed: number;
     push_available: boolean;

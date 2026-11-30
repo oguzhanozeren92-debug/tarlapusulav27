@@ -44,8 +44,9 @@ export type RewardedAdClaimResult = {
   aiCreditGranted: boolean;
 };
 
-const INTERSTITIAL_MIN_GAP_MS = 45 * 60 * 1000;
-const INTERSTITIAL_DAILY_LIMIT = 2;
+// 2026-12: reklam sıklığı artırıldı (önce 2/gün, 45 dk ara).
+const INTERSTITIAL_MIN_GAP_MS = 20 * 60 * 1000;
+const INTERSTITIAL_DAILY_LIMIT = 4;
 const INTERSTITIAL_STORAGE_KEY = 'tp_free_interstitial_policy_v1';
 let interstitialInFlight = false;
 
@@ -173,7 +174,7 @@ export async function showRewardedAdAndClaim(placement: AdPlacement) {
 
 /**
  * Ücretsiz kullanıcıda seyrek tam ekran reklam.
- * En fazla 2/gün, iki reklam arası en az 45 dakika.
+ * En fazla 4/gün, iki reklam arası en az 20 dakika.
  * Reklam kapatılırsa kullanıcının hedef ekranı yine açılır.
  */
 export async function maybeShowFreeInterstitial(placement: AdPlacement) {
@@ -191,7 +192,7 @@ export async function maybeShowFreeInterstitial(placement: AdPlacement) {
     }
 
     // Count only a genuinely displayed ad; UMP / no-fill failures must not
-    // consume the user's daily cap or start the 45-minute cooldown.
+    // consume the user's daily cap or start the cooldown.
     const state = readInterstitialState();
     writeInterstitialState({
       day: state.day,

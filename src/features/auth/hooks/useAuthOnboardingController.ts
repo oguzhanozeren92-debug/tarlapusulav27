@@ -62,6 +62,44 @@ export function useAuthOnboardingController({
     setScreen('onboarding');
   };
 
+  // Yeni akış: kayıt → doğrudan ilk tarla → (tarla eklendikten sonra) kısa anket.
+  // Tarla eklemeden çıkan kullanıcı, uygulamayı her açtığında yeniden tarla
+  // ekleme ekranına yönlenir; tarlası olup anketi yarım kalan kullanıcıya anket sorulur.
+  const [surveyPending, setSurveyPending] = useState(false);
+
+  const routeAfterAuth = async (userId: string, onboardingCompleted: boolean) => {
+    // Sayı okunamazsa eski kullanıcıyı yanlışlıkla tarla ekrana atmayalım.
+    let fieldCount = onboardingCompleted ? 1 : 0;
+    try {
+      const { count, error } = await supabase
+        .from('fields')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', userId);
+      if (error) throw error;
+      fieldCount = count ?? 0;
+    } catch (error) {
+      console.warn('Tarla sayısı okunamadı:', error);
+    }
+
+    setAuthMessage('');
+
+    // Anketi eski akışta doldurmuş ama hiç tarla eklememiş kullanıcılar da
+    // ana sayfada kaybolmasın: tarlası yoksa her girişte tarla ekleme açılır.
+    if (fieldCount === 0) {
+      setSurveyPending(!onboardingCompleted);
+      setScreen('addField');
+      return;
+    }
+
+    if (onboardingCompleted) {
+      setScreen('home');
+      return;
+    }
+
+    setSurveyPending(true);
+    startOnboarding();
+  };
+
   useEffect(() => {
     let active = true;
 
@@ -99,8 +137,7 @@ export function useAuthOnboardingController({
           return;
         }
 
-        if (profile?.onboarding_completed) setScreen('home');
-        else startOnboarding();
+        await routeAfterAuth(session.user.id, Boolean(profile?.onboarding_completed));
       } catch (error) {
         console.error('Kayıtlı oturum geri yüklenemedi:', error);
       }
@@ -137,11 +174,7 @@ export function useAuthOnboardingController({
         if (profileError) throw profileError;
         if (!alive) return;
 
-        if (profile?.onboarding_completed) {
-          setScreen('home');
-        } else {
-          startOnboarding();
-        }
+        await routeAfterAuth(user.id, Boolean(profile?.onboarding_completed));
       } catch (error) {
         if (!alive) return;
         console.error('Native sosyal giriş tamamlanamadı:', error);
@@ -204,7 +237,7 @@ export function useAuthOnboardingController({
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
       if (!user) {
-        setScreen('ready');
+        setScreen('home');
         return true;
       }
 
@@ -214,11 +247,11 @@ export function useAuthOnboardingController({
           {
             user_id: user.id,
             usage_type: answers[0]?.[0] ?? null,
-            production_types: answers[1] ?? [],
-            products: answers[2] ?? [],
-            other_product: otherProduct.trim() || null,
-            production_area: answers[3]?.[0] ?? null,
-            interests: answers[4] ?? [],
+            production_types: [],
+            products: [],
+            other_product: null,
+            production_area: null,
+            interests: answers[1] ?? [],
             updated_at: new Date().toISOString(),
           },
           { onConflict: 'user_id' },
@@ -231,7 +264,8 @@ export function useAuthOnboardingController({
         .eq('id', user.id);
       if (profileError) throw profileError;
 
-      setScreen('ready');
+      setSurveyPending(false);
+      setScreen('home');
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Onboarding kaydedilemedi.';
@@ -287,7 +321,7 @@ export function useAuthOnboardingController({
           .update({ username: cleanUsername, updated_at: new Date().toISOString() })
           .eq('id', data.user.id);
         if (profileError) throw profileError;
-        startOnboarding();
+        await routeAfterAuth(data.user.id, false);
         return;
       }
 
@@ -346,8 +380,7 @@ export function useAuthOnboardingController({
         .single();
       if (profileError) throw profileError;
 
-      if (profile?.onboarding_completed) setScreen('home');
-      else startOnboarding();
+      await routeAfterAuth(data.user.id, Boolean(profile?.onboarding_completed));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Giriş yapılamadı.';
       console.error('Giriş hatası:', error);
@@ -376,6 +409,8 @@ export function useAuthOnboardingController({
     setOtherProduct,
     selectAnswer,
     startOnboarding,
+    surveyPending,
+    saveOnboarding,
     nextOnboardingStep,
     skipOnboardingStep,
     handleEmailRegister,

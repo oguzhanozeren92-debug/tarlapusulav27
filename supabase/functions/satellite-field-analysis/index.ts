@@ -1,3 +1,5 @@
+import { withSatelliteCache, HOUR, DAY } from './cache.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -528,7 +530,7 @@ const makeSummary = (
   return 'Parselde belirgin gelişim zayıflığı görülüyor. Kırmızı bölgelerin öncelikli saha kontrolüne alınması önerilir.';
 };
 
-Deno.serve(async (req) => {
+const __handler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -712,4 +714,11 @@ Deno.serve(async (req) => {
       200,
     );
   }
-});
+};
+
+// Geçmiş tarihli görüntü değişmez: 30 gün. Tarih listesi: 6 saat. Güncel analiz: 12 saat.
+Deno.serve(withSatelliteCache(
+  'satellite-field-analysis',
+  (body) => (body?.imageDate ? 30 * DAY : body?.listScenes ? 6 * HOUR : 12 * HOUR),
+  __handler,
+));

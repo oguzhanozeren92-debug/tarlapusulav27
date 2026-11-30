@@ -1,56 +1,16 @@
+// Tarla artık anketten ÖNCE ekleniyor; ürün ve alan bilgisi tarladan geliyor.
+// Bu yüzden anket yalnızca iki kısa sorudan oluşuyor (indeksler kayıtta kullanılıyor:
+// 0 = kullanım şekli, 1 = ilgi alanları).
 export const onboardingQuestions = [
   {
-    title: 'TarlaPusula’yı nasıl kullanacaksın?',
-    subtitle: 'Sana en uygun deneyimi sunmak için öğrenmek istiyoruz.',
+    title: 'Tarlan eklendi! TarlaPusula’yı nasıl kullanacaksın?',
+    subtitle: 'İki kısa soru kaldı. İstersen atlayabilirsin.',
     multi: false,
     options: [
       ['👨‍🌾', 'Üreticiyim'],
       ['👨‍🔬', 'Ziraat uzmanı / danışmanım'],
       ['🛒', 'Ürün almak için kullanacağım'],
       ['👀', 'Şimdilik inceliyorum'],
-    ],
-  },
-  {
-    title: 'Ne yetiştiriyorsun?',
-    subtitle: 'Birden fazla alan seçebilirsin.',
-    multi: true,
-    options: [
-      ['🌾', 'Tarla bitkileri'],
-      ['🍇', 'Bağ'],
-      ['🌳', 'Bahçe'],
-      ['🥬', 'Sebze'],
-      ['🌱', 'Birden fazla'],
-    ],
-  },
-  {
-    title: 'Hangi ürünleri yetiştiriyorsun?',
-    subtitle: 'Birden fazla seçebilirsin.',
-    multi: true,
-    options: [
-      ['🌾', 'Buğday / Arpa'],
-      ['🌽', 'Mısır'],
-      ['🌻', 'Ayçiçeği'],
-      ['🌾', 'Çeltik'],
-      ['🍇', 'Bağ / Üzüm'],
-      ['🍊', 'Turunçgiller'],
-      ['🌰', 'Fındık'],
-      ['🌳', 'Antep Fıstığı'],
-      ['🫒', 'Zeytin'],
-      ['🍎', 'Meyve / Meyve Bahçesi'],
-      ['🥬', 'Sebze'],
-      ['🌱', 'Baklagiller'],
-      ['➕', 'Diğer ürün'],
-    ],
-  },
-  {
-    title: 'Yaklaşık ne kadar alanda üretim yapıyorsun?',
-    subtitle: 'Bu bilgi yalnızca deneyimi kişiselleştirmek için kullanılacak.',
-    multi: false,
-    options: [
-      ['📐', '0 - 50 da'],
-      ['📐', '51 - 200 da'],
-      ['📐', '201 - 500 da'],
-      ['📐', '500+ da'],
     ],
   },
   {

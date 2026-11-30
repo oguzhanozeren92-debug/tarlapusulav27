@@ -28,6 +28,9 @@ type UseFieldRegistryControllerOptions = {
   setScreen: Dispatch<SetStateAction<Screen>>;
   isNewUserPreview: boolean;
   setPusulaIntroOpen: Dispatch<SetStateAction<boolean>>;
+  // İlk tarla kaydedildikten sonra çağrılır (ör. ertelenen kısa anketi açmak için).
+  // true dönerse ekran yönlendirmesini çağıran taraf yapmış sayılır.
+  onFieldCreated?: () => boolean;
 };
 
 export function useFieldRegistryController({
@@ -35,6 +38,7 @@ export function useFieldRegistryController({
   setScreen,
   isNewUserPreview,
   setPusulaIntroOpen,
+  onFieldCreated,
 }: UseFieldRegistryControllerOptions) {
   const [realFields, setRealFields] = useState<Field[]>([]);
   const [selectedField, setSelectedField] = useState<Field | null>(null);
@@ -564,6 +568,7 @@ export function useFieldRegistryController({
       });
 
       resetFieldForm();
+      if (onFieldCreated?.()) return;
       setScreen('home');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Tarla kaydedilemedi.';

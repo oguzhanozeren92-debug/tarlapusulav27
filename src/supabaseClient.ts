@@ -2,6 +2,7 @@ import {
   createClient,
   type SupabaseClient,
 } from '@supabase/supabase-js';
+import { satelliteAwareFetch } from './services/satelliteServiceStatus';
 
 const env = import.meta.env;
 
@@ -66,6 +67,7 @@ function createTarlaPusulaSupabaseClient(): SupabaseClient {
           flowType: 'pkce',
           storageKey: 'tarlapusula-auth',
         },
+        global: { fetch: satelliteAwareFetch },
       },
     );
 

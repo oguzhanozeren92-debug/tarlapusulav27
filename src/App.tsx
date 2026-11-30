@@ -129,6 +129,9 @@ export default function App() {
     otherProduct,
     setOtherProduct,
     selectAnswer,
+    startOnboarding,
+    surveyPending,
+    saveOnboarding,
     nextOnboardingStep,
     skipOnboardingStep,
     handleEmailRegister,
@@ -284,6 +287,11 @@ export default function App() {
     setScreen,
     isNewUserPreview,
     setPusulaIntroOpen,
+    onFieldCreated: () => {
+      if (isNewUserPreview || !surveyPending) return false;
+      startOnboarding();
+      return true;
+    },
   });
 
   // Kayıtlı parsel sınırı olan gerçek tarlaların AgStack GeoID eşlemesini
@@ -1058,7 +1066,9 @@ export default function App() {
         onBack={() => {
           if (onboardingStep === 0) {
             if (isNewUserPreview) return;
-            setScreen('login');
+            // Tarla zaten eklendi; anketi geri tuşuyla geçen kullanıcıyı
+            // giriş ekranına atmak yerine anketi boş kaydedip ana sayfaya al.
+            void saveOnboarding();
           } else {
             setOnboardingStep(onboardingStep - 1);
           }

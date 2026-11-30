@@ -1,3 +1,5 @@
+import { withSatelliteCache, HOUR } from './cache.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -87,7 +89,7 @@ const calculateTrend = (points: TimeSeriesPoint[]) => {
   const slopePerDay = (n * sumXY - sumX * sumY) / denominator; let direction: 'rising' | 'stable' | 'falling' = 'stable'; if (slopePerDay >= 0.0015) direction = 'rising'; else if (slopePerDay <= -0.0015) direction = 'falling';
   return { ...common, direction, slopePerDay: Number(slopePerDay.toFixed(5)), quality: 'usable' as const };
 };
-Deno.serve(async (req) => {
+const __handler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return jsonResponse({ success: false, error: 'method_not_allowed', message: 'Sadece POST destekleniyor.' }, 405);
   try {
@@ -97,4 +99,6 @@ Deno.serve(async (req) => {
     let message: string | null = null; if (!points.length) message = 'Seçilen dönemde kullanılabilir bulutsuz NDVI gözlemi bulunamadı.'; else if (trend.quality === 'insufficient') message = 'NDVI gözlemi var ancak trend yönü için veri henüz yetersiz.';
     return jsonResponse({ success: true, source: 'Copernicus Data Space · Sentinel-2 L2A', period, points, trend, generatedAt: new Date().toISOString(), message });
   } catch (error) { console.error('satellite-ndvi-timeseries:', error); return jsonResponse({ success: false, error: 'ndvi_timeseries_error', message: error instanceof Error ? error.message : 'NDVI zaman serisi sırasında teknik hata oluştu.' }, 200); }
-});
+};
+
+Deno.serve(withSatelliteCache('satellite-ndvi-timeseries', () => 12 * HOUR, __handler));

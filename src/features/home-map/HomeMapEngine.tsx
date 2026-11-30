@@ -9471,7 +9471,7 @@ export function HomeInlineLayerMap({
             className="tp-map-control-btn tp-map-history-label tp-map-satellite-history-control"
             onClick={() =>
               void (async () => {
-                // Ücretsiz uygulamayı destekleyen geçiş reklamı: günde en fazla 2, arada 45 dk.
+                // Ücretsiz uygulamayı destekleyen geçiş reklamı: günde en fazla 4, arada 20 dk.
                 await maybeShowFreeInterstitial('satellite_history').catch(() => null);
 
                 if (layer === 'vegetation') {

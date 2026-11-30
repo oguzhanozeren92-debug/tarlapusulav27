@@ -62,7 +62,7 @@ export default function InAppAdminMode() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [broadcastTitle, setBroadcastTitle] = useState('');
   const [broadcastMessage, setBroadcastMessage] = useState('');
-  const [broadcastAudience, setBroadcastAudience] = useState<'all' | 'plan' | 'crop' | 'selected'>('all');
+  const [broadcastAudience, setBroadcastAudience] = useState<'all' | 'plan' | 'crop' | 'selected' | 'no_field'>('all');
   const [broadcastPlan, setBroadcastPlan] = useState('free');
   const [broadcastCrop, setBroadcastCrop] = useState('');
   const [broadcastSelected, setBroadcastSelected] = useState<string[]>([]);
@@ -188,7 +188,7 @@ export default function InAppAdminMode() {
         crop: broadcastCrop.trim(),
         user_ids: broadcastSelected,
       });
-      setMessage(`${result.recipients} kullanıcıya uygulama bildirimi oluşturuldu. Push: ${result.push_sent} başarılı, ${result.push_failed} başarısız.`);
+      setMessage(`${result.recipients} kullanıcıya uygulama içi bildirim oluşturuldu. Telefon bildirimi açık olan ${result.reachable_users ?? 0} kişi; ${result.push_sent} cihaza ulaştı, ${result.push_failed} başarısız.`);
       setBroadcastTitle('');
       setBroadcastMessage('');
       await loadOverview();
@@ -299,7 +299,7 @@ export default function InAppAdminMode() {
 
         {panel === 'broadcast' && (
           <div className="tp-admin-broadcast">
-            <div className="tp-admin-choice-block"><span>Kime?</span><div>{(['all','plan','crop','selected'] as const).map((value)=><button key={value} className={broadcastAudience===value?'active':''} onClick={()=>setBroadcastAudience(value)}>{value==='all'?'Herkese':value==='plan'?'Plana göre':value==='crop'?'Ürüne göre':'Kullanıcı seç'}</button>)}</div></div>
+            <div className="tp-admin-choice-block"><span>Kime?</span><div>{(['all','no_field','plan','crop','selected'] as const).map((value)=><button key={value} className={broadcastAudience===value?'active':''} onClick={()=>setBroadcastAudience(value)}>{value==='all'?'Herkese':value==='no_field'?`Tarla eklemeyenler (${(overview?.users ?? []).filter((user)=>user.field_count===0).length})`:value==='plan'?'Plana göre':value==='crop'?'Ürüne göre':'Kullanıcı seç'}</button>)}</div></div>
             {broadcastAudience === 'plan' && <label className="tp-admin-field">Plan<select value={broadcastPlan} onChange={(event)=>setBroadcastPlan(event.target.value)}><option value="free">Free</option><option value="plus">Plus</option><option value="premium">Premium</option></select></label>}
             {broadcastAudience === 'crop' && <label className="tp-admin-field">Ürün<input value={broadcastCrop} onChange={(event)=>setBroadcastCrop(event.target.value)} placeholder="Örn. Buğday" /></label>}
             {broadcastAudience === 'selected' && <div className="tp-admin-broadcast-users">{(overview?.users ?? []).map((user)=><label key={user.id}><input type="checkbox" checked={broadcastSelected.includes(user.id)} onChange={(event)=>setBroadcastSelected((current)=>event.target.checked?[...current,user.id]:current.filter((id)=>id!==user.id))}/><span>{user.full_name || user.username || user.email || 'Kullanıcı'}</span></label>)}</div>}

@@ -29,7 +29,7 @@ const GRAY_SOFT = '#f3f6f7';
 
 const APP_WEB_URL = String(import.meta.env.VITE_PUBLIC_APP_URL || 'https://tarlapusulav27.vercel.app/').trim();
 const ANDROID_URL = String(import.meta.env.VITE_ANDROID_DOWNLOAD_URL || APP_WEB_URL).trim();
-const IOS_URL = String(import.meta.env.VITE_IOS_DOWNLOAD_URL || APP_WEB_URL).trim();
+const IOS_URL = String(import.meta.env.VITE_IOS_DOWNLOAD_URL || 'https://apps.apple.com/tr/app/tarlapusula/id6819761937?l=tr').trim();
 
 const fmt = (value?: string | null, year = true) => {
   if (!value) return '—';

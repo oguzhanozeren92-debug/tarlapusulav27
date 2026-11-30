@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './MapDataDate.css';
+import {
+  isSatelliteServiceBusy,
+  onSatelliteServiceBusy,
+} from '../../../services/satelliteServiceStatus';
 
 function measurementDate(value: unknown): string | null {
   const match = String(value ?? '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T|$)/);
@@ -47,6 +51,9 @@ export default function MapDataDate({
 }: Props) {
   const badgeRef = useRef<HTMLDivElement>(null);
   const [bottomOffset, setBottomOffset] = useState(14);
+  const [serviceBusy, setServiceBusy] = useState(isSatelliteServiceBusy);
+
+  useEffect(() => onSatelliteServiceBusy(() => setServiceBusy(true)), []);
 
   const date = measurementDate(latestDate);
   const from = measurementDate(radarRange?.from);
@@ -56,7 +63,9 @@ export default function MapDataDate({
   let value = 'Tarih bilinmiyor';
 
   if (!hasData) {
-    value = 'Veri bulunamadı';
+    value = serviceBusy && isSatelliteServiceBusy()
+      ? 'Uydu servisi yoğun, biraz sonra tekrar dene'
+      : 'Veri bulunamadı';
   } else if (layer === 'vegetation') {
     label = isHistorical ? 'GEÇMİŞ UYDU VERİSİ' : 'UYDU VERİ TARİHİ';
     value = date ?? 'Tarih bilinmiyor';
