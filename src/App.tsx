@@ -810,9 +810,63 @@ export default function App() {
         return;
       }
 
-      setScreen('notificationsHub');
+      const openFieldStatus = (initialTab: string) => {
+        setScreen('home');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        window.setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent('tp:open-field-status', {
+              detail: { fieldId: fieldId || null, initialTab },
+            }),
+          );
+        }, 0);
+      };
+
+      if (target === 'weather' || target === 'spray_weather') {
+        setScreen('weatherHub');
+      } else if (target === 'ai') {
+        setScreen('aiAnalysis');
+      } else if (target === 'map_vegetation') {
+        setScreen('fieldControlHub');
+      } else if (target === 'soil') {
+        openFieldStatus('soil');
+      } else if (target === 'irrigation_detail') {
+        openFieldStatus('irrigation');
+      } else if (target === 'field_growth') {
+        openFieldStatus('plant');
+      } else {
+        setScreen('notificationsHub');
+      }
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
+
+    // Web push: service worker forwards the tapped notification's payload.
+    const handleSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'tp:notification-open') {
+        handleNativeNotificationOpen(
+          new CustomEvent('tp:native-notification-open', { detail: event.data.detail ?? {} }),
+        );
+      }
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', handleSwMessage);
+    }
+    // Cold start from a web-push tap: ?tp_open=<target>&tp_field=<id>
+    try {
+      const qp = new URLSearchParams(window.location.search);
+      const tpOpen = qp.get('tp_open');
+      if (tpOpen) {
+        const tpField = qp.get('tp_field');
+        window.history.replaceState({}, '', window.location.pathname);
+        window.setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent('tp:native-notification-open', {
+              detail: { target: tpOpen, fieldId: tpField || undefined },
+            }),
+          );
+        }, 1500);
+      }
+    } catch { /* ignore */ }
 
     window.addEventListener(
       'tp:native-notification-open',
@@ -820,6 +874,9 @@ export default function App() {
     );
 
     return () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+      }
       window.removeEventListener('tp:open-pusulapdf', handleOpenPusulaPdf as EventListener);
       window.removeEventListener(
         'tp:native-notification-open',

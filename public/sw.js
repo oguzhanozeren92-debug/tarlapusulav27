@@ -23,6 +23,12 @@ self.addEventListener('push', (event) => {
         renotify: true,
         data: {
           url: data.url || '/',
+          target: data.target || null,
+          actionTarget: data.actionTarget || null,
+          fieldId: data.fieldId || null,
+          source: data.source || null,
+          reportId: data.reportId || null,
+          notificationId: data.notificationId || null,
           reminderId: data.reminderId || null,
         },
       },
@@ -35,6 +41,7 @@ self.addEventListener('notificationclick', (event) => {
 
   const targetUrl =
     event.notification?.data?.url || '/';
+  const detail = event.notification?.data || {};
 
   event.waitUntil(
     clients
@@ -45,14 +52,16 @@ self.addEventListener('notificationclick', (event) => {
       .then((list) => {
         for (const client of list) {
           if ('focus' in client) {
-            client.navigate(targetUrl);
+            client.postMessage({ type: 'tp:notification-open', detail });
             return client.focus();
           }
         }
 
+        const t = detail.target ? '?tp_open=' + encodeURIComponent(detail.target) +
+          (detail.fieldId ? '&tp_field=' + encodeURIComponent(detail.fieldId) : '') : '';
         return clients.openWindow
-          ? clients.openWindow(targetUrl)
+          ? clients.openWindow(targetUrl + t)
           : undefined;
       }),
   );
-});
+});
