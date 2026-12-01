@@ -195,6 +195,12 @@ export default function NotificationsHubScreen({
         }
         return;
       }
+      const contentId = String((item.data as Record<string, unknown> | undefined)?.contentId ?? '').trim();
+      if (contentId) {
+        try { window.sessionStorage.setItem('tp_pusula_content_open_v1', contentId); } catch { /* best effort */ }
+        setScreen('agendaHub');
+        return;
+      }
       if (target === 'weather' || target === 'spray_weather') {
         setScreen('weatherHub');
         return;

@@ -747,6 +747,38 @@ export default function App() {
         return;
       }
 
+      const actionTargetRaw = String(detail.actionTarget ?? detail.action_target ?? '').trim();
+      const isContentNotice =
+        actionTargetRaw === 'news' ||
+        actionTargetRaw === 'article' ||
+        source === 'published_content' ||
+        String(detail.category ?? '') === 'news' ||
+        Boolean(detail.contentId ?? detail.content_id);
+      if (isContentNotice) {
+        const openContent = (id: string) => {
+          try { window.sessionStorage.setItem('tp_pusula_content_open_v1', id); } catch { /* best effort */ }
+          setScreen('agendaHub');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        };
+        const directId = String(detail.contentId ?? detail.content_id ?? '').trim();
+        const noticeId = String(detail.notificationId ?? detail.notification_id ?? '').trim();
+        if (directId) { openContent(directId); return; }
+        void (async () => {
+          if (noticeId) {
+            const { data: auth } = await supabase.auth.getUser();
+            if (auth.user) {
+              const { data: notice } = await supabase.from('app_notifications')
+                .select('data').eq('id', noticeId).eq('user_id', auth.user.id).maybeSingle();
+              const resolved = String((notice?.data as Record<string, unknown> | null)?.contentId ?? '').trim();
+              if (resolved) { openContent(resolved); return; }
+            }
+          }
+          setScreen('agendaHub');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        })();
+        return;
+      }
+
       const shouldOpenSatellite =
         source === 'satellite' ||
         /(?:open=ndvi|satellite|vegetation|ndvi)/i.test(url) ||
