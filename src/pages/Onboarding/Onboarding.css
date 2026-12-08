@@ -485,3 +485,33 @@
   .tp-ready-benefits{grid-template-columns:1fr}
   .tp-ready-benefit{min-height:58px;flex-direction:row;align-items:center}
 }
+
+/*
+ * Android düzeltmesi: bazı cihazlarda üst kapsayıcı kaydırmayı engellediği için yapışkan (sticky)
+ * alt düğmeler ekranın dışında kalıyor ve kullanıcı "Devam et"e ulaşamıyordu (3/5 ürün sorusu,
+ * seçenekler ekranı dolduruyor). Telefonda sayfa kendi içinde kayar, düğmeler ekrana sabitlenir.
+ */
+@media (max-width: 599px) {
+  .tp-ob-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .tp-ob-shell {
+    min-height: auto;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .tp-ob-actions {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: min(100%, 520px);
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #eef0f2;
+    box-shadow: 0 -8px 24px rgba(18, 22, 26, 0.06);
+  }
+}
