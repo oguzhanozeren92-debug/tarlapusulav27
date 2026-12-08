@@ -1978,69 +1978,7 @@ export default function FieldStatusCenter({
               </section>
               <SummaryAgronomyCards field={field} activities={agronomyActivities} />
 
-              {userMissingItems.length || fieldEventCandidate || riskItems[0] ? (
-                <section className="tp-summary-block" aria-label="Yapman gerekenler">
-                  <h3 className="tp-summary-block-title">YAPMAN GEREKENLER</h3>
-                {riskItems[0] ? (
-                  <button
-                    type="button"
-                    className={`tp-field-status-highlight ${riskTone(riskItems[0])}`}
-                    onClick={() => onOpenTarget?.(riskItems[0].target)}
-                  >
-                    <div>
-                      <span>{shortRiskLabel(riskItems[0].source)}</span>
-                      <strong>{riskItems[0].title}</strong>
-                    </div>
-                    <ChevronRight size={18} />
-                  </button>
-                ) : null}
-                {fieldEventCandidate ? (
-                  <button
-                    type="button"
-                    className="tp-field-status-field-event"
-                    onClick={() => {
-                      // Ana sayfadaki traktör butonuyla AYNI FieldOperationModal açılır.
-                      // Kaynağı ve aday anahtarını da taşıyoruz; kullanıcı kayıt yapınca
-                      // bu Pusula hareketlilik adayı kesin olarak çözülmüş sayılacak.
-                      const candidateKey = fieldEventCandidate
-                        ? fieldEventCandidateKey(fieldEventCandidate)
-                        : null;
-                      onClose();
-                      window.setTimeout(() => {
-                        window.dispatchEvent(
-                          new CustomEvent('tp:home-map-open-field-operation', {
-                            detail: {
-                              source: 'pusula-field-event',
-                              fieldId,
-                              candidateKey,
-                            },
-                          }),
-                        );
-                      }, 40);
-                    }}
-                  >
-                    <span className="tp-field-status-field-event-icon" aria-hidden="true">
-                      <Tractor size={19} strokeWidth={1.8} />
-                    </span>
-                    <span className="tp-field-status-field-event-copy">
-                      <small>PUSULA TARLADA HAREKETLİLİK FARK ETTİ</small>
-                      <strong>{fieldEventSummaryTitle(fieldEventCandidate)}</strong>
-                      <em>Ne yaptığını belirt</em>
-                    </span>
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                ) : null}
-                {userMissingItems.length ? (
-                  <button type="button" className="tp-field-status-missing-banner" onClick={() => setTab('data')}>
-                    <div>
-                      <span>VERİ EKSİĞİ</span>
-                      <strong>{userMissingItems.length} bilgi tamamlanınca kararlar netleşecek</strong>
-                    </div>
-                    <ChevronRight size={18} />
-                  </button>
-                ) : null}
-                </section>
-              ) : null}
+              {/* Yapılacaklar (risk, veri eksiği, hareketlilik) ana sayfadaki Bugün panelinde; burada tekrarlanmaz. */}
 
               <section className="tp-summary-block" aria-label="Tarlanın durumu">
                 <h3 className="tp-summary-block-title">TARLANIN DURUMU</h3>
