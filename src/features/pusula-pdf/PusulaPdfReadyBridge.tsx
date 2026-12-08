@@ -47,8 +47,9 @@ export default function PusulaPdfReadyBridge() {
       if (document.visibilityState === 'hidden') return;
       pollInProgress = true;
       try {
-        const { data: auth } = await supabase.auth.getUser();
-        const userId = auth.user?.id ?? '';
+        // getSession yereldir (ağ isteği yok); yoklamada getUser yerine bunu kullan.
+        const { data: auth } = await supabase.auth.getSession();
+        const userId = auth.session?.user?.id ?? '';
         if (!userId) return;
         const { data: notifications, error } = await supabase
           .from('app_notifications')
@@ -137,7 +138,8 @@ export default function PusulaPdfReadyBridge() {
 
     void connect();
     const auth = supabase.auth.onAuthStateChange(() => { void connect(); });
-    const timer = window.setInterval(() => void sync(), 30_000);
+    // Realtime kanal anında haber verir; yedek yoklama 10 dakikada bir (Supabase kota tasarrufu).
+    const timer = window.setInterval(() => void sync(), 10 * 60_000);
     const onResume = () => void sync();
     window.addEventListener('focus', onResume);
     document.addEventListener('visibilitychange', onResume);

@@ -1329,7 +1329,7 @@ export default function GlobalPusulaBand({
     // without requiring the farmer to close and reopen the application.
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void scan();
-    }, 15 * 60 * 1000);
+    }, 60 * 60 * 1000); // kota tasarrufu: 15 dk yerine 60 dk
     const onFocus = () => { if (document.visibilityState === 'visible') void scan(); };
     document.addEventListener('visibilitychange', onFocus);
     return () => {

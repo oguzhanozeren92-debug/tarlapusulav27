@@ -95,7 +95,7 @@ export function usePusulaFieldMemory(input:Input){
   void sync();
   const timer=window.setInterval(()=>{
    if(document.visibilityState==='visible')void sync();
-  },90_000);
+  },15*60_000); // kota tasarrufu: 90 sn yerine 15 dk
   const onFocus=()=>{if(document.visibilityState==='visible')void sync()};
   document.addEventListener('visibilitychange',onFocus);
   return()=>{
@@ -226,7 +226,7 @@ export function usePusulaFieldMemory(input:Input){
   run(true);
   const interval=window.setInterval(()=>{
    if(document.visibilityState==='visible')run();
-  },5*60_000);
+  },30*60_000); // kota tasarrufu: 5 dk yerine 30 dk; odaklanınca/değişince zaten yenilenir
   const changed=(event:Event)=>{
    const detail=(event as CustomEvent<{fieldId?:string}>).detail;
    if(detail?.fieldId&&String(detail.fieldId)!==fieldId)return;

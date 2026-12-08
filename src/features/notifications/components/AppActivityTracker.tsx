@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { supabase } from '../../../supabaseClient';
 
-const HEARTBEAT_MS = 5 * 60 * 1000;
+const HEARTBEAT_MS = 30 * 60 * 1000; // kota tasarrufu: 5 dk yerine 30 dk
 const STORAGE_KEY = 'tp_last_activity_heartbeat_v1';
 
 function shouldHeartbeat(force = false) {
@@ -26,14 +26,16 @@ async function heartbeat(force = false) {
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
   if (!shouldHeartbeat(force)) return;
 
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return;
+  // getSession yereldir (ağ isteği yok); RLS yazma yetkisini zaten doğrular.
+  const { data, error } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (error || !user) return;
 
   const now = new Date().toISOString();
   const { error: updateError } = await supabase
     .from('profiles')
     .update({ last_active_at: now, updated_at: now })
-    .eq('id', data.user.id);
+    .eq('id', user.id);
 
   if (updateError) {
     console.warn('[activity] Son aktif zamanı yazılamadı:', updateError.message);

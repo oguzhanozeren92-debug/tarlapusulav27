@@ -637,7 +637,7 @@ export default function HomeScreen(props: HomeScreenProps) {
     void scan();
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void scan();
-    }, 15 * 60 * 1000);
+    }, 60 * 60 * 1000); // kota tasarrufu: 15 dk yerine 60 dk
     return () => { alive = false; window.clearInterval(timer); };
   }, [homeField?.id, homeField?.crop, homeField?.demo]);
 
