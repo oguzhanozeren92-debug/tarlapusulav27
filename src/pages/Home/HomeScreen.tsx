@@ -1292,7 +1292,8 @@ export default function HomeScreen(props: HomeScreenProps) {
       window.dispatchEvent(new CustomEvent('tp:open-pusulapdf', { detail: { reportId } }));
       return;
     }
-    if (fieldEventPrompt.candidate) {
+    // Yalnız henüz görülmemiş tarla olayı logodan bir kez açılır; görüldükten sonra Bugün panelinde satır olarak kalır.
+    if (fieldEventPrompt.candidate && fieldEventPrompt.needsAttention) {
       fieldEventPrompt.openPrompt();
       return;
     }
@@ -1300,7 +1301,7 @@ export default function HomeScreen(props: HomeScreenProps) {
     // V58: Ana sayfadaki Pusula artık ham harita metnini değil,
     // HomeDecisionEngine'in bütün motorları birleştirdikten sonra seçtiği
     // kanonik Pusula kararını kullanır. Logo yine yalnız kullanıcı tıklayınca iner.
-    if (pusulaDecision &&
+    if (pusulaDecision && homePusulaDecisionAttention &&
         (pusulaDecision.severity === 'danger' || pusulaDecision.priority >= 90)) {
       setSeenHomePusulaDecisionId(pusulaDecision.id);
       const confidence =
@@ -1332,7 +1333,8 @@ export default function HomeScreen(props: HomeScreenProps) {
       return;
     }
 
-    if (homeMemory.pending && homeMemory.pending.priority >= 75) {
+    // Takip (followup) hatırlatmaları kalıcıdır; logoyu kilitlemesin diye Bugün paneline bırakılır.
+    if (homeMemory.pending && homeMemory.pending.module !== 'followup' && homeMemory.pending.priority >= 75) {
       const item = homeMemory.pending;
       if(item.module !== 'followup') homeMemory.markSeen(item.id);
       setHomeHeaderPusulaInsight(memoryEventAsInsight(item, String(homeField?.name ?? '')));
@@ -1359,7 +1361,7 @@ export default function HomeScreen(props: HomeScreenProps) {
       return;
     }
 
-    if (homeMemory.pending) {
+    if (homeMemory.pending && homeMemory.pending.module !== 'followup') {
       const item = homeMemory.pending;
       if(item.module !== 'followup') homeMemory.markSeen(item.id);
       setHomeHeaderPusulaInsight(memoryEventAsInsight(item, String(homeField?.name ?? '')));
@@ -1661,6 +1663,11 @@ export default function HomeScreen(props: HomeScreenProps) {
                 setFieldStatusInitialActionTarget(null);
                 setFieldStatusOpen(true);
               }}
+              pusulaItem={fieldEventPrompt.candidate ? {
+                title: 'Tarlada hareketlilik fark ettim',
+                detail: 'Yaptığın işlemi seçersen kayıtların ve öneriler güncellenir.',
+                open: () => { setTodayPanelOpen(false); fieldEventPrompt.openPrompt(); },
+              } : null}
               onClose={() => setTodayPanelOpen(false)}
             />
             </div>

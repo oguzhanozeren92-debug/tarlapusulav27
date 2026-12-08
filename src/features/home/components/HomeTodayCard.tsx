@@ -40,6 +40,7 @@ export default function HomeTodayCard({
   onOpenTasks,
   onOpenFieldStatus,
   onClose,
+  pusulaItem = null,
 }: {
   fieldName: string;
   decisions: HomeTodayDecision[];
@@ -51,6 +52,8 @@ export default function HomeTodayCard({
   onOpenTasks: () => void;
   onOpenFieldStatus: () => void;
   onClose?: () => void;
+  /** Pusula'nın cevap bekleyen sorusu (ör. tarla olayı): listede en üstte kalır. */
+  pusulaItem?: { title: string; detail: string; open: () => void } | null;
 }) {
   const openTasks = useMemo(() => tasks.filter((t) => !t.completed), [tasks]);
 
@@ -87,8 +90,11 @@ export default function HomeTodayCard({
         open: () => onOpenAll(),
       });
     }
+    if (pusulaItem) {
+      push({ key: 'p:pusula', tone: 'warn', badge: 'PUSULA', title: pusulaItem.title, detail: pusulaItem.detail, rank: 500, open: pusulaItem.open });
+    }
     return out.sort((a, b) => b.rank - a.rank);
-  }, [decisions, openTasks, notifications, onOpenDecision, onOpenTask, onOpenAll]);
+  }, [decisions, openTasks, notifications, onOpenDecision, onOpenTask, onOpenAll, pusulaItem]);
 
   const top = rows.slice(0, 3);
   const rest = rows.length - top.length;
