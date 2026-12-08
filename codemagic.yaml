@@ -140,12 +140,17 @@ workflows:
           export TP_ANDROID_UPLOAD_KEY_ALIAS="$CM_KEY_ALIAS"
           export TP_ANDROID_UPLOAD_KEY_PASSWORD="$CM_KEY_PASSWORD"
 
-          BUILD_CODE="${BUILD_NUMBER:-1}"
+          # Google Play, versionCode'un daha önce yüklenen her build'den büyük
+          # olmasını ister. Codemagic BUILD_NUMBER sıfırlanabildiği için her
+          # zaman artan, saate dayalı bir sayı kullanılır (10 sn çözünürlük;
+          # Play üst sınırı 2.100.000.000'e 2600'lü yıllara kadar ulaşmaz).
+          BUILD_CODE="$(( $(date -u +%s) / 10 ))"
           case "$BUILD_CODE" in
             *[!0-9]*|'') echo "Invalid Android version code" >&2; exit 1 ;;
           esac
           export TP_ANDROID_VERSION_CODE="$BUILD_CODE"
-          export TP_ANDROID_VERSION_NAME="1.0.$BUILD_CODE"
+          export TP_ANDROID_VERSION_NAME="1.0.${BUILD_NUMBER:-1}"
+          echo "Android versionCode: $TP_ANDROID_VERSION_CODE | versionName: $TP_ANDROID_VERSION_NAME"
 
           cd android
           chmod +x ./gradlew
