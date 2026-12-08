@@ -1,0 +1,186 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Fingerprint, Flame, Satellite, Thermometer } from 'lucide-react';
+import type { Field } from '../../../types';
+import {
+  fetchAlphaEarth, fetchLandsatLayers, fetchNearbyFires, fetchSatellitePasses,
+  type AlphaEarthResult, type LandsatLayers, type NearbyFire, type PassPoint,
+} from '../services/spaceLayers.service';
+import './FieldSpaceCard.css';
+
+const dayLabel = (iso: string) =>
+  new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' }).format(new Date(`${iso.slice(0, 10)}T00:00:00`));
+const timeLabel = (iso: string) =>
+  new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+const dec = (v: number | null | undefined, d = 1) =>
+  v === null || v === undefined ? '—' : v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const CHANGE_TEXT = {
+  same: 'kullanım benzer',
+  partial: 'kısmen değişmiş',
+  changed: 'belirgin değişmiş (ürün ya da ekim düzeni değişmiş olabilir)',
+} as const;
+
+function PassChart({ passes }: { passes: PassPoint[] }) {
+  if (passes.length < 2) return null;
+  const w = 300; const h = 70; const pad = 6;
+  const t0 = Date.parse(passes[0].date); const t1 = Date.parse(passes[passes.length - 1].date);
+  const span = Math.max(1, t1 - t0);
+  const x = (d: string) => pad + ((Date.parse(d) - t0) / span) * (w - pad * 2);
+  const y = (v: number) => h - pad - Math.max(0, Math.min(1, v)) * (h - pad * 2);
+  return (
+    <svg className="tp-space-chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Uydu geçişlerinde NDVI">
+      {passes.map((p) => (
+        <circle key={`${p.sensor}-${p.date}`} cx={x(p.date)} cy={y(p.ndvi)} r={3.2}
+          className={p.sensor === 'Landsat' ? 'is-landsat' : 'is-s2'} />
+      ))}
+    </svg>
+  );
+}
+
+export default function FieldSpaceCard({ field }: { field: Field }) {
+  const lat = field.parcelCentroidLat ?? field.latitude ?? null;
+  const lng = field.parcelCentroidLng ?? field.longitude ?? null;
+  const hasGeometry = !!field.parcelGeometry && !field.demo;
+
+  const [fires, setFires] = useState<NearbyFire[] | null>(null);
+  const [fireError, setFireError] = useState('');
+  const [landsat, setLandsat] = useState<LandsatLayers | null>(null);
+  const [passes, setPasses] = useState<PassPoint[]>([]);
+  const [aef, setAef] = useState<AlphaEarthResult | null>(null);
+  const [aefError, setAefError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    setFires(null); setFireError(''); setLandsat(null); setPasses([]); setError(''); setAef(null); setAefError('');
+    if (lat === null || lng === null || field.demo) return;
+    let alive = true;
+    fetchNearbyFires(lat, lng)
+      .then((rows) => { if (alive) setFires(rows); })
+      .catch(() => { if (alive) setFireError('Yangın verisi şu an okunamadı.'); });
+    return () => { alive = false; };
+  }, [field.id, lat, lng, field.demo]);
+
+  const loadSatellite = async () => {
+    if (!hasGeometry || loading) return;
+    setLoading(true); setError('');
+    // AlphaEarth ayrı yüklenir; hatası diğer katmanları engellemez.
+    fetchAlphaEarth(field.id).then(setAef).catch(() => setAefError('Uydu parmak izi şu an alınamadı.'));
+    try {
+      const l = await fetchLandsatLayers(field.id);
+      setLandsat(l);
+      setPasses(await fetchSatellitePasses(field.parcelGeometry, l));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Uydu verisi alınamadı.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const passSummary = useMemo(() => {
+    const s2 = passes.filter((p) => p.sensor === 'Sentinel-2').length;
+    const ls = passes.filter((p) => p.sensor === 'Landsat').length;
+    return { s2, ls, last: passes.at(-1) ?? null };
+  }, [passes]);
+
+  if (field.demo || (lat === null && !hasGeometry)) return null;
+  const nearest = fires?.[0] ?? null;
+
+  return (
+    <section className="tp-space-card" aria-label="Uzaydan tarlan">
+      <div className="tp-space-head">
+        <span aria-hidden="true"><Satellite size={20} /></span>
+        <div>
+          <small>UZAYDAN TARLAN</small>
+          <strong>NASA ve Landsat uydu gözlemleri</strong>
+          <p>Yakındaki yangınlar, yüzey sıcaklığı, uydu geçişleri ve yıllık uydu parmak izi.</p>
+        </div>
+      </div>
+
+      <div className={`tp-space-block${nearest && nearest.distanceKm <= 5 ? ' is-alert' : ''}`}>
+        <h4><Flame size={15} aria-hidden="true" /> Yakındaki yangınlar</h4>
+        {fireError && <p>{fireError}</p>}
+        {!fireError && fires === null && lat !== null && <p>Kontrol ediliyor…</p>}
+        {!fireError && fires && !nearest && (
+          <p>Son 3 günde tarlanın 10 km çevresinde uydu yangın tespiti yok.</p>
+        )}
+        {!fireError && nearest && (
+          <>
+            <p>
+              <b>{nearest.distanceKm < 1 ? 'Tarlanın hemen yakınında' : `${dec(nearest.distanceKm)} km ${nearest.direction}`}</b>
+              {' '}aktif yangın veya yüksek ısı noktası · {timeLabel(nearest.acquiredAt)}
+            </p>
+            {fires!.length > 1 && <small>10 km içinde toplam {fires!.length} tespit.</small>}
+            <small>Anız, arazi ya da sanayi kaynaklı olabilir. Yangın görürsen 112'yi ara.</small>
+          </>
+        )}
+      </div>
+
+      {!landsat && hasGeometry && (
+        <button type="button" className="tp-space-load" onClick={() => void loadSatellite()} disabled={loading}>
+          {loading ? 'Uydulardan alınıyor…' : 'Uydu katmanlarını getir'}
+        </button>
+      )}
+      {error && <p className="tp-space-error">{error}</p>}
+
+      {landsat && (
+        <>
+          <div className={`tp-space-block tp-space-thermal is-${landsat.thermal.status}`}>
+            <h4><Thermometer size={15} aria-hidden="true" /> Yüzey sıcaklığı (Landsat)</h4>
+            <strong>{landsat.thermal.headline}</strong>
+            <p>{landsat.thermal.summary}</p>
+            {landsat.latest && (
+              <small>
+                {dayLabel(landsat.latest.date)}: tarla {dec(landsat.latest.fieldTempC)} °C · çevre {dec(landsat.latest.surroundTempC)} °C
+                {landsat.latest.ndvi !== null ? ` · NDVI ${dec(landsat.latest.ndvi, 2)}` : ''}
+              </small>
+            )}
+          </div>
+
+          <div className="tp-space-block">
+            <h4><Satellite size={15} aria-hidden="true" /> Uydu geçişleri (son 90 gün)</h4>
+            {passes.length ? (
+              <>
+                <p>
+                  {passSummary.s2} Sentinel-2 + {passSummary.ls} Landsat bulutsuz gözlem.
+                  {passSummary.last && ` Son: ${dayLabel(passSummary.last.date)} (${passSummary.last.sensor}), NDVI ${dec(passSummary.last.ndvi, 2)}.`}
+                </p>
+                <PassChart passes={passes} />
+                <div className="tp-space-legend"><i className="is-s2" /> Sentinel-2 <i className="is-landsat" /> Landsat</div>
+              </>
+            ) : <p>Son 90 günde bulutsuz gözlem bulunamadı.</p>}
+          </div>
+
+          <div className="tp-space-block">
+            <h4><Fingerprint size={15} aria-hidden="true" /> Uydu parmak izi (AlphaEarth)</h4>
+            {aefError && <p>{aefError}</p>}
+            {!aefError && !aef && <p>Yıllık parmak izi hesaplanıyor…</p>}
+            {aef && !aef.changes.length && <p>Bu tarla için yıllık karşılaştırma yapılamadı.</p>}
+            {aef && aef.changes.map((c) => (
+              <p key={c.to}>
+                <b>{c.from} → {c.to}:</b> tarla {CHANGE_TEXT[c.level]} · benzerlik %{Math.round(c.similarity * 100)}
+              </p>
+            ))}
+            {aef?.cropGuess && (
+              <p>Uydudan sana en çok benzeyen tarlalarda ekili ürün: <b>{aef.cropGuess.crop}</b></p>
+            )}
+            {aef && !aef.cropGuess && aef.changes.length > 0 && (
+              <small>Benzer tarla karşılaştırması, daha çok tarla eklendikçe açılacak.</small>
+            )}
+            <small>Her yıl tüm uydu gözlemlerinden çıkarılan özet; tarlanın yıldan yıla aynı mı kullanıldığını gösterir.</small>
+          </div>
+
+          <ul className="tp-space-cautions">
+            {landsat.cautions.map((c) => <li key={c}>{c}</li>)}
+            <li>Landsat NDVI'si atmosfer düzeltmesiz (üst atmosfer) yansımadan hesaplanır; Sentinel-2 değerlerinden biraz düşük çıkabilir.</li>
+          </ul>
+        </>
+      )}
+
+      <p className="tp-space-foot">
+        Kaynaklar: NASA FIRMS (VIIRS), USGS/NASA Landsat 8-9 ve ESA Sentinel-2 · Copernicus Data Space.
+        {aef && ' The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind (CC-BY 4.0).'}
+      </p>
+    </section>
+  );
+}

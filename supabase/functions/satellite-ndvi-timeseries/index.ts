@@ -1,4 +1,5 @@
 import { withSatelliteCache, HOUR } from './cache.ts';
+import { handleSpaceAction, handleSpaceCron } from './spaceLayers.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -93,7 +94,10 @@ const __handler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return jsonResponse({ success: false, error: 'method_not_allowed', message: 'Sadece POST destekleniyor.' }, 405);
   try {
-    const body = (await req.json()) as RequestBody; const geometry = normalizeGeometry(body.geometry);
+    const body = (await req.json()) as RequestBody;
+    // Uzay katmanları (Landsat termal/NDVI vb.): { action, field_id }
+    if ((body as any)?.action) return await handleSpaceAction(req, body as Record<string, unknown>);
+    const geometry = normalizeGeometry(body.geometry);
     if (!geometry) return jsonResponse({ success: false, error: 'invalid_geometry', message: 'NDVI zaman serisi için geçerli Polygon/MultiPolygon parsel geometrisi gerekli.' }, 400);
     const daysBack = clamp(Number(body.daysBack ?? 90), 14, 180); const maxCloudCoverage = clamp(Number(body.maxCloudCoverage ?? 35), 0, 100); const period = buildPeriod(daysBack); const token = await getToken(); const raw = await fetchStatistics(token, geometry, period, maxCloudCoverage); const points = extractPoints(raw); const trend = calculateTrend(points);
     let message: string | null = null; if (!points.length) message = 'Seçilen dönemde kullanılabilir bulutsuz NDVI gözlemi bulunamadı.'; else if (trend.quality === 'insufficient') message = 'NDVI gözlemi var ancak trend yönü için veri henüz yetersiz.';
@@ -101,4 +105,10 @@ const __handler = async (req: Request): Promise<Response> => {
   } catch (error) { console.error('satellite-ndvi-timeseries:', error); return jsonResponse({ success: false, error: 'ndvi_timeseries_error', message: error instanceof Error ? error.message : 'NDVI zaman serisi sırasında teknik hata oluştu.' }, 200); }
 };
 
-Deno.serve(withSatelliteCache('satellite-ndvi-timeseries', () => 12 * HOUR, __handler));
+const cachedHandler = withSatelliteCache(
+  'satellite-ndvi-timeseries',
+  (body: any) => (body?.action === 'alphaearth' ? 7 * 24 * HOUR : body?.action === 'landsat' ? 24 * HOUR : 12 * HOUR),
+  __handler,
+);
+// x-cron-secret: yangın taraması / selftest (sunucu içi, kullanıcı akışı değil).
+Deno.serve((req: Request) => (req.headers.get('x-cron-secret') ? handleSpaceCron(req) : cachedHandler(req)));
