@@ -85,6 +85,7 @@ import { useFieldWorkabilityContext } from '../../field-workability/hooks/useFie
 import WaterScarcityPlanPanel from '../../water-scarcity/components/WaterScarcityPlanPanel';
 import MicroclimateSensorPanel from '../../microclimate/components/MicroclimateSensorPanel';
 
+import FieldSpaceCard from '../../space-layers/components/FieldSpaceCard';
 import './FieldStatusCenter.css';
 
 export type FieldStatusTabKey =
@@ -2169,6 +2170,8 @@ export default function FieldStatusCenter({
                   <ChevronRight size={18} />
                 </button>
               ) : null}
+
+              {field ? <FieldSpaceCard field={field} /> : null}
             </div>
           )}
 

@@ -38,9 +38,11 @@ function PassChart({ passes }: { passes: PassPoint[] }) {
 }
 
 export default function FieldSpaceCard({ field }: { field: Field }) {
-  const lat = field.parcelCentroidLat ?? field.latitude ?? null;
-  const lng = field.parcelCentroidLng ?? field.longitude ?? null;
-  const hasGeometry = !!field.parcelGeometry && !field.demo;
+  const f = field as any;
+  const lat = f.parcelCentroidLat ?? f.parcel_centroid_lat ?? f.latitude ?? null;
+  const lng = f.parcelCentroidLng ?? f.parcel_centroid_lng ?? f.longitude ?? null;
+  const geometry = f.parcelGeometry ?? f.parcel_geometry ?? null;
+  const hasGeometry = !!geometry && !field.demo;
 
   const [fires, setFires] = useState<NearbyFire[] | null>(null);
   const [fireError, setFireError] = useState('');
@@ -69,7 +71,7 @@ export default function FieldSpaceCard({ field }: { field: Field }) {
     try {
       const l = await fetchLandsatLayers(field.id);
       setLandsat(l);
-      setPasses(await fetchSatellitePasses(field.parcelGeometry, l));
+      setPasses(await fetchSatellitePasses(geometry, l));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Uydu verisi alınamadı.');
     } finally {
