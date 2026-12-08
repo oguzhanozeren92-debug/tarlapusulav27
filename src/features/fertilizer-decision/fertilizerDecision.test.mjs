@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildFertilizerDecision } from './fertilizerDecision.ts';
+
+const base = { lat: 38.67, lon: 39.22, rain3Mm: 0, heavyRainSoon: false, ph: 7.9, phSource: 'tahmin', phosphorus: null, hasLabAnalysis: false };
+
+test('Haziran arpa: gübre yok', () => {
+  const d = buildFertilizerDecision({ ...base, crop: 'Arpa', month: 6 });
+  assert.match(d.short, /Şu an gübre yok/);
+  assert.match(d.text, /Başaklanmadan sonra/);
+});
+test('Elazığ badem aralık: sıradaki Mart (bölge kayması)', () => {
+  const d = buildFertilizerDecision({ ...base, crop: 'Badem', month: 12 });
+  assert.match(d.short, /sıradaki: Mart/);
+});
+test('Mart buğday Antalya, 8 mm yağış: zamanı', () => {
+  const d = buildFertilizerDecision({ ...base, lat: 36.9, lon: 30.7, crop: 'Buğday', month: 3, rain3Mm: 8 });
+  assert.equal(d.tone, 'act');
+  assert.match(d.text, /amonyum sülfat/);
+});
+test('sağanak öncesi bekle', () => {
+  const d = buildFertilizerDecision({ ...base, lat: 36.9, lon: 30.7, crop: 'Buğday', month: 3, rain3Mm: 40, heavyRainSoon: true });
+  assert.match(d.short, /sağanaktan sonra/);
+});

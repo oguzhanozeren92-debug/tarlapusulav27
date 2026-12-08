@@ -91,6 +91,7 @@ import PlantSummaryCard from './PlantSummaryCard';
 import FrostBurnPlanCard from '../../frost-burn-plan/FrostBurnPlanCard';
 import SprayDecisionCard from '../../spray-decision/SprayDecisionCard';
 import IrrigationDecisionCard from '../../irrigation-decision/IrrigationDecisionCard';
+import FertilizerDecisionCard from '../../fertilizer-decision/FertilizerDecisionCard';
 import './FieldStatusCenter.css';
 
 export type FieldStatusTabKey =
@@ -2016,6 +2017,7 @@ export default function FieldStatusCenter({
                     onOpenDetail={() => setTab('irrigation')}
                   />
                 ) : null}
+                {field ? <FertilizerDecisionCard field={field} soilAnalyses={soilAnalyses as any} onOpenDetail={() => setTab('soil')} /> : null}
                 {field ? <FrostBurnPlanCard field={field} onBeforeMap={onClose} /> : null}
                 <div className={`tp-field-status-summary-grid tp-summary-main-grid${summaryMore ? '' : ' is-collapsed'}`}>
                   <button type="button" onClick={() => setTab('plant')}>
