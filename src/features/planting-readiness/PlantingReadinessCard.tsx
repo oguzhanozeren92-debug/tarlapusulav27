@@ -60,7 +60,11 @@ export default function PlantingReadinessCard({ field, compact = false }: { fiel
   const texture = textureClass(soil);
   const verdict = useMemo(() => (crop && data ? evaluatePlanting(crop, data, texture) : null), [crop, data, texture]);
 
-  if (!fieldId || field?.demo) return null;
+  // Çok yıllık ürün (badem, ceviz, bağ…) ekili tarlada "ne ekeceksin" sorusu anlamsız: gösterme.
+  const cycle = String(field?.cropCycle ?? field?.crop_cycle ?? '').toLowerCase();
+  const perennialName = /badem|ceviz|fındık|fistik|fıstık|zeytin|elma|armut|kayısı|kiraz|vişne|şeftali|erik|nar|incir|üzüm|bağ|asma|çay|narenciye|portakal|limon|mandalina|ayva|dut|kestane|antep/i
+    .test(String(field?.crop ?? ''));
+  if (!fieldId || field?.demo || cycle === 'perennial' || (!cycle && perennialName)) return null;
 
   const choose = (key: string | null) => {
     setCropKey(key);
