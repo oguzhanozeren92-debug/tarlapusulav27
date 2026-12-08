@@ -2171,7 +2171,7 @@ export default function FieldStatusCenter({
                 </button>
               ) : null}
 
-              {field ? <FieldSpaceCard field={field} /> : null}
+              {field ? <FieldSpaceCard field={field} compact /> : null}
             </div>
           )}
 

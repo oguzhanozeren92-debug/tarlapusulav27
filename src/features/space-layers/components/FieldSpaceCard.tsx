@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Fingerprint, Flame, Satellite, Thermometer } from 'lucide-react';
+import { ChevronRight, Fingerprint, Flame, Satellite, Thermometer } from 'lucide-react';
 import type { Field } from '../../../types';
 import {
   fetchAlphaEarth, fetchLandsatLayers, fetchNearbyFires, fetchSatellitePasses,
@@ -37,7 +37,7 @@ function PassChart({ passes }: { passes: PassPoint[] }) {
   );
 }
 
-export default function FieldSpaceCard({ field }: { field: Field }) {
+export default function FieldSpaceCard({ field, compact = false }: { field: Field; compact?: boolean }) {
   const f = field as any;
   const lat = f.parcelCentroidLat ?? f.parcel_centroid_lat ?? f.latitude ?? null;
   const lng = f.parcelCentroidLng ?? f.parcel_centroid_lng ?? f.longitude ?? null;
@@ -52,6 +52,7 @@ export default function FieldSpaceCard({ field }: { field: Field }) {
   const [aefError, setAefError] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [open, setOpen] = useState(!compact);
 
   useEffect(() => {
     setFires(null); setFireError(''); setLandsat(null); setPasses([]); setError(''); setAef(null); setAefError('');
@@ -88,16 +89,45 @@ export default function FieldSpaceCard({ field }: { field: Field }) {
   if (field.demo || (lat === null && !hasGeometry)) return null;
   const nearest = fires?.[0] ?? null;
 
+  const tileText = fireError
+    ? 'Uydu gözlemleri'
+    : fires === null
+      ? 'Yangın kontrol ediliyor…'
+      : nearest
+        ? `Yangın ${nearest.distanceKm < 1 ? 'çok yakında' : `${dec(nearest.distanceKm)} km ${nearest.direction}`}`
+        : 'Yakında yangın yok · sıcaklık, parmak izi';
+  const tile = compact ? (
+    <div className="tp-field-status-summary-grid">
+      <button
+        type="button"
+        style={{ gridColumn: '1 / -1' }}
+        aria-expanded={open}
+        onClick={() => {
+          const next = !open;
+          setOpen(next);
+          if (next && !landsat) void loadSatellite();
+        }}
+      >
+        <Satellite size={18} />
+        <span><small>Uzaydan · NASA, Landsat, AlphaEarth</small><strong>{tileText}</strong></span>
+        <ChevronRight className={open ? 'is-open' : ''} size={17} />
+      </button>
+    </div>
+  ) : null;
+  if (compact && !open) return tile;
+
   return (
-    <section className="tp-space-card" aria-label="Uzaydan tarlan">
-      <div className="tp-space-head">
+    <>
+    {tile}
+    <section className={`tp-space-card${compact ? ' is-compact' : ''}`} aria-label="Uzaydan tarlan">
+      {!compact && <div className="tp-space-head">
         <span aria-hidden="true"><Satellite size={20} /></span>
         <div>
           <small>UZAYDAN TARLAN</small>
           <strong>NASA ve Landsat uydu gözlemleri</strong>
           <p>Yakındaki yangınlar, yüzey sıcaklığı, uydu geçişleri ve yıllık uydu parmak izi.</p>
         </div>
-      </div>
+      </div>}
 
       <div className={`tp-space-block${nearest && nearest.distanceKm <= 5 ? ' is-alert' : ''}`}>
         <h4><Flame size={15} aria-hidden="true" /> Yakındaki yangınlar</h4>
@@ -184,5 +214,6 @@ export default function FieldSpaceCard({ field }: { field: Field }) {
         {aef && ' The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind (CC-BY 4.0).'}
       </p>
     </section>
+    </>
   );
 }

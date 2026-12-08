@@ -30,3 +30,7 @@ html body .tp-space-legend { display:flex; align-items:center; gap:6px; font-siz
 html body .tp-space-cautions { margin:10px 2px 0; padding-left:16px; display:grid; gap:3px; }
 html body .tp-space-cautions li { font-size:11.5px; line-height:1.45; color:#677685; }
 html body .tp-space-foot { margin:10px 2px 0; font-size:11px; line-height:1.45; color:#7a8794!important; }
+
+/* Tarla Durumu > Özet içinde: kutucuk açılınca gelen sade ayrıntı */
+.tp-space-card.is-compact { margin-top: 8px; padding: 12px; gap: 10px; }
+.tp-field-status-summary-grid button .is-open { transform: rotate(90deg); }
