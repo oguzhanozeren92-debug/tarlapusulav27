@@ -110,13 +110,34 @@ function copyFor(status: HarvestReadinessSnapshot['status']) {
   };
 }
 
+const DORMANT_RE = /dormancy|dormant|kış dinlen|kis dinlen|post_harvest|post-harvest|hasat sonrası|hasat sonrasi|yaprak dökümü|leaf fall/;
+
+/** Beklenen tarih geçmişse ya da ağaç kış dinlenmesindeyse tahmini bir sonraki sezona taşı. */
+function rollToNextSeason(expected: string | null, now: Date, force: boolean) {
+  if (!expected) return expected;
+  const d = new Date(`${expected}T12:00:00`);
+  if (!Number.isFinite(d.getTime())) return expected;
+  const limit = now.getTime() + (force ? 30 : -14) * 86_400_000;
+  while (d.getTime() < limit) d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 export function buildHarvestReadiness(input: HarvestReadinessInput): HarvestReadinessSnapshot {
   const now = input.now ?? new Date();
-  const expectedDate = dateOnly(input.expectedHarvestDate);
-  const derivedDays = finite(input.daysToExpectedHarvest);
+  const stagesText = `${normalize(input.phenologyStage)} ${normalize(input.orchardStage)}`;
+  const dormant = !dateOnly(input.actualHarvestDate) && DORMANT_RE.test(stagesText);
+  const rawExpected = dateOnly(input.expectedHarvestDate);
+  const expectedDate = rollToNextSeason(rawExpected, now, dormant);
+  const rolled = expectedDate !== rawExpected;
+  const derivedDays = rolled ? null : finite(input.daysToExpectedHarvest);
   const days = derivedDays === null ? daysBetween(now, expectedDate) : Math.round(derivedDays);
-  const status = resolveStatus(input, days);
-  const copy = copyFor(status);
+  const status = dormant ? 'early' as const : resolveStatus(input, days);
+  const copy = dormant
+    ? {
+      headline: 'Ağaçlar kış dinlenmesinde, hasat gelecek sezonda',
+      meaning: `Bu sezonun hasadı geride kaldı. ${expectedDate ? `Bir sonraki hasat ${new Date(`${expectedDate}T12:00:00`).getFullYear()} sezonunda beklenir; tarih çiçeklenme ve meyve gelişimiyle netleşecek.` : 'Bir sonraki hasat tarihi çiçeklenme ve meyve gelişimiyle netleşecek.'}`,
+    }
+    : copyFor(status);
   const weatherDays = (input.forecast ?? []).slice(0, 5).map(fieldWorkDay);
   const bestDay = weatherDays.find((day) => day.label === 'uygun') ?? weatherDays.find((day) => day.label === 'temkinli') ?? null;
   const evidence: string[] = [];

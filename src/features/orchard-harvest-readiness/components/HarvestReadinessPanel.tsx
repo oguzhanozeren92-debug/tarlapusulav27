@@ -10,6 +10,26 @@ function dayLabel(value: string) {
   return new Intl.DateTimeFormat('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
 }
 
+/** Gün ay yıl: 8 Aralık 2027 */
+function fullDate(value: string | null) {
+  if (!value) return null;
+  const date = new Date(`${value}T12:00:00`);
+  if (!Number.isFinite(date.getTime())) return value;
+  return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+}
+
+const STAGE_TR: Record<string, string> = {
+  dormancy: 'Kış dinlenmesi', dormant: 'Kış dinlenmesi', post_harvest: 'Hasat sonrası', 'post-harvest': 'Hasat sonrası',
+  bud_break: 'Göz uyanması', budbreak: 'Göz uyanması', flowering: 'Çiçeklenme', bloom: 'Çiçeklenme',
+  fruit_set: 'Meyve tutumu', fruit_growth: 'Meyve büyümesi', hull_split: 'Kabuk çatlaması', maturation: 'Olgunlaşma',
+  harvest: 'Hasat', harvest_window: 'Hasat dönemi', leaf_fall: 'Yaprak dökümü', vegetative: 'Vejetatif gelişim',
+};
+function stageTr(value: string | null) {
+  if (!value) return null;
+  const key = value.trim().toLowerCase().replace(/\s+/g, '_');
+  return STAGE_TR[key] ?? value;
+}
+
 function workLabel(value: 'uygun' | 'temkinli' | 'uygun_degil') {
   if (value === 'uygun') return 'Saha uygun';
   if (value === 'temkinli') return 'Kontrol et';
@@ -49,12 +69,12 @@ export default function HarvestReadinessPanel({ field }: Props) {
           <div className="tp-harvest-ready-facts">
             <article>
               <span>Beklenen dönem</span>
-              <strong>{data.expectedHarvestDate ?? 'Henüz net değil'}</strong>
-              <small>{data.daysToExpectedHarvest === null ? 'Takvim oluşmadı' : data.daysToExpectedHarvest >= 0 ? `Yaklaşık ${data.daysToExpectedHarvest} gün` : 'Beklenen tarih geçti'}</small>
+              <strong>{fullDate(data.expectedHarvestDate) ?? 'Henüz net değil'}</strong>
+              <small>{data.daysToExpectedHarvest === null ? 'Takvim oluşmadı' : data.daysToExpectedHarvest > 60 ? `Yaklaşık ${Math.round(data.daysToExpectedHarvest / 30)} ay sonra` : data.daysToExpectedHarvest >= 0 ? `Yaklaşık ${data.daysToExpectedHarvest} gün` : 'Beklenen tarih geçti'}</small>
             </article>
             <article>
               <span>Saha gözlemi</span>
-              <strong>{data.orchardStage ?? data.phenologyStage ?? 'Kayıt yok'}</strong>
+              <strong>{stageTr(data.orchardStage ?? data.phenologyStage) ?? 'Kayıt yok'}</strong>
               <small>Fenoloji/ağaç kaydı</small>
             </article>
           </div>
