@@ -1947,8 +1947,7 @@ export default function FieldStatusCenter({
           ) : null}
 
           {tab === 'summary' && (
-            <div className="tp-field-status-stack">
-              <SummaryAgronomyCards field={field} activities={agronomyActivities} />
+            <div className="tp-field-status-stack tp-summary-v2">
               <section className="tp-field-status-hero compact">
                 <div>
                   <span>BUGÜNKÜ FOTOĞRAF</span>
@@ -1976,214 +1975,223 @@ export default function FieldStatusCenter({
                   </span>
                 </button>
               </section>
+              <SummaryAgronomyCards field={field} activities={agronomyActivities} />
 
-              {userMissingItems.length ? (
-                <button type="button" className="tp-field-status-missing-banner" onClick={() => setTab('data')}>
-                  <div>
-                    <span>VERİ EKSİĞİ</span>
-                    <strong>{userMissingItems.length} bilgi tamamlanınca kararlar netleşecek</strong>
-                  </div>
-                  <ChevronRight size={18} />
-                </button>
-              ) : null}
-
-              {fieldEventCandidate ? (
-                <button
-                  type="button"
-                  className="tp-field-status-field-event"
-                  onClick={() => {
-                    // Ana sayfadaki traktör butonuyla AYNI FieldOperationModal açılır.
-                    // Kaynağı ve aday anahtarını da taşıyoruz; kullanıcı kayıt yapınca
-                    // bu Pusula hareketlilik adayı kesin olarak çözülmüş sayılacak.
-                    const candidateKey = fieldEventCandidate
-                      ? fieldEventCandidateKey(fieldEventCandidate)
-                      : null;
-                    onClose();
-                    window.setTimeout(() => {
-                      window.dispatchEvent(
-                        new CustomEvent('tp:home-map-open-field-operation', {
-                          detail: {
-                            source: 'pusula-field-event',
-                            fieldId,
-                            candidateKey,
-                          },
-                        }),
-                      );
-                    }, 40);
-                  }}
-                >
-                  <span className="tp-field-status-field-event-icon" aria-hidden="true">
-                    <Tractor size={19} strokeWidth={1.8} />
-                  </span>
-                  <span className="tp-field-status-field-event-copy">
-                    <small>PUSULA TARLADA HAREKETLİLİK FARK ETTİ</small>
-                    <strong>{fieldEventSummaryTitle(fieldEventCandidate)}</strong>
-                    <em>Ne yaptığını belirt</em>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              ) : null}
-
-              <div className={`tp-field-status-summary-grid${summaryMore ? '' : ' is-collapsed'}`}>
-                <button type="button" onClick={() => setTab('plant')}>
-                  <Leaf size={18} />
-                  <span>
-                    <small>Bitki</small>
-                    <strong>
-                      {phenologyUsable && stageLabel
-                        ? stageLabel
-                        : latest
-                          ? (biophysicsInsight.monitoringScore !== null
-                            ? `Gidişat ${biophysicsInsight.monitoringScore}/100`
-                            : `LAI ${formatMetric('LAI', metrics.LAI)}`)
-                          : 'Gelişim evresi bekleniyor'}
-                    </strong>
-                  </span>
-                  <ChevronRight size={17} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab('crop')}
-                  className="tp-field-status-yield-summary"
-                  aria-label="Verim, hasat ve kalite durumunu aç"
-                >
-                  <Sprout size={18} />
-                  <span>
-                    <small>Verim • Hasat • Kalite</small>
-                    <strong>{yieldHarvestOverview.title}</strong>
-                  </span>
-                  <ChevronRight size={17} />
-                </button>
-                <button type="button" onClick={() => setTab('soil')}>
-                  <LandPlot size={18} />
-                  <span><small>Toprak</small><strong>{soilProfile ? textureClass(soilProfile) : 'Tahmini profil'}</strong></span>
-                  <ChevronRight size={17} />
-                </button>
-                <button type="button" onClick={() => setTab('irrigation')}>
-                  <Droplets size={18} />
-                  <span><small>Sulama</small><strong>{irrigationResult?.display?.headline ?? (irrigationStatus === 'loading' ? 'Hesaplanıyor…' : 'Sulama durumu')}</strong></span>
-                  <ChevronRight size={17} />
-                </button>
-                <button type="button" onClick={() => setTab('risk')}>
-                  <AlertTriangle size={18} />
-                  <span><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} gerçek risk uyarısı` : 'Aktif risk yok'}</strong></span>
-                  <ChevronRight size={17} />
-                </button>
-                <button type="button" onClick={() => setTab('data')}>
-                  <Database size={18} />
-                  <span><small>Veri</small><strong>{modelAlignment === null ? 'Kaynak durumu' : `Model uyumu ${Math.round(modelAlignment)}/100`}</strong></span>
-                  <ChevronRight size={17} />
-                </button>
-                <button
-                  type="button"
-                  onClick={openWeedSummary}
-                  aria-label={`Yabancı ot durumu: ${weedSummary}`}
-                >
-                  <Sprout size={18} />
-                  <span><small>Yabancı Ot</small><strong>{weedSummary}</strong></span>
-                  <ChevronRight size={17} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWorkabilityOpen((value) => !value)}
-                  aria-expanded={workabilityOpen}
-                  aria-label={`Tarlaya girilebilirlik: ${workability.snapshot?.headline ?? 'hesaplanıyor'}`}
-                >
-                  <Tractor size={18} />
-                  <span>
-                    <small>Tarlaya Girilebilirlik</small>
-                    <strong>
-                      {field?.demo
-                        ? 'Örnek tarlada hesaplanmaz'
-                        : workability.loading && !workability.snapshot
-                          ? 'Kontrol ediliyor…'
-                          : workability.snapshot?.headline ?? 'Giriş durumu hazırlanıyor'}
-                    </strong>
-                  </span>
-                  <ChevronRight className={workabilityOpen ? 'is-open' : ''} size={17} />
-                </button>
-              </div>
-              <button
-                type="button"
-                className="tp-field-status-more-toggle"
-                aria-expanded={summaryMore}
-                onClick={() => setSummaryMore((value) => !value)}
-              >
-                {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, uyarılar, veri, yabancı ot…)'}
-              </button>
-
-              {workabilityOpen ? (
-                <section className="tp-field-status-workability-detail" aria-label="Tarlaya girilebilirlik ayrıntısı">
-                  <div className="tp-field-status-workability-head">
+              {userMissingItems.length || fieldEventCandidate || riskItems[0] ? (
+                <section className="tp-summary-block" aria-label="Yapman gerekenler">
+                  <h3 className="tp-summary-block-title">YAPMAN GEREKENLER</h3>
+                {riskItems[0] ? (
+                  <button
+                    type="button"
+                    className={`tp-field-status-highlight ${riskTone(riskItems[0])}`}
+                    onClick={() => onOpenTarget?.(riskItems[0].target)}
+                  >
                     <div>
-                      <span>TARLAYA GİRİLEBİLİRLİK</span>
-                      <strong>
-                        {field?.demo
-                          ? 'Örnek tarlada gerçek giriş kararı üretilmez'
-                          : workability.snapshot?.headline ?? (workability.loading ? 'Kontrol ediliyor…' : 'Giriş durumu hazırlanamadı')}
-                      </strong>
+                      <span>{shortRiskLabel(riskItems[0].source)}</span>
+                      <strong>{riskItems[0].title}</strong>
                     </div>
-                    <button type="button" onClick={() => setWorkabilityOpen(false)}>Kapat</button>
-                  </div>
-
-                  {workability.error ? <p>{workability.error}</p> : null}
-
-                  {workability.snapshot ? (
-                    <>
-                      <p>{workability.snapshot.summary}</p>
-                      <div className="tp-field-status-workability-facts">
-                        <article>
-                          <span>Yüzey nemi</span>
-                          <strong>
-                            {workability.snapshot.surfaceWater.ratioToFieldCapacity == null
-                              ? 'Ölçüm yok'
-                              : `%${Math.round(workability.snapshot.surfaceWater.ratioToFieldCapacity * 100)}`}
-                          </strong>
-                        </article>
-                        <article>
-                          <span>Son 24 saat yağış</span>
-                          <strong>
-                            {workability.snapshot.wetting.rainLast24hMm == null
-                              ? 'Veri yok'
-                              : `${workability.snapshot.wetting.rainLast24hMm.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} mm`}
-                          </strong>
-                        </article>
-                        <article>
-                          <span>Güven</span>
-                          <strong>
-                            {workability.snapshot.confidence === 'strong'
-                              ? 'Yüksek'
-                              : workability.snapshot.confidence === 'medium'
-                                ? 'Orta'
-                                : 'Ön değerlendirme'}
-                          </strong>
-                        </article>
-                      </div>
-                    </>
-                  ) : null}
+                    <ChevronRight size={18} />
+                  </button>
+                ) : null}
+                {fieldEventCandidate ? (
+                  <button
+                    type="button"
+                    className="tp-field-status-field-event"
+                    onClick={() => {
+                      // Ana sayfadaki traktör butonuyla AYNI FieldOperationModal açılır.
+                      // Kaynağı ve aday anahtarını da taşıyoruz; kullanıcı kayıt yapınca
+                      // bu Pusula hareketlilik adayı kesin olarak çözülmüş sayılacak.
+                      const candidateKey = fieldEventCandidate
+                        ? fieldEventCandidateKey(fieldEventCandidate)
+                        : null;
+                      onClose();
+                      window.setTimeout(() => {
+                        window.dispatchEvent(
+                          new CustomEvent('tp:home-map-open-field-operation', {
+                            detail: {
+                              source: 'pusula-field-event',
+                              fieldId,
+                              candidateKey,
+                            },
+                          }),
+                        );
+                      }, 40);
+                    }}
+                  >
+                    <span className="tp-field-status-field-event-icon" aria-hidden="true">
+                      <Tractor size={19} strokeWidth={1.8} />
+                    </span>
+                    <span className="tp-field-status-field-event-copy">
+                      <small>PUSULA TARLADA HAREKETLİLİK FARK ETTİ</small>
+                      <strong>{fieldEventSummaryTitle(fieldEventCandidate)}</strong>
+                      <em>Ne yaptığını belirt</em>
+                    </span>
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                ) : null}
+                {userMissingItems.length ? (
+                  <button type="button" className="tp-field-status-missing-banner" onClick={() => setTab('data')}>
+                    <div>
+                      <span>VERİ EKSİĞİ</span>
+                      <strong>{userMissingItems.length} bilgi tamamlanınca kararlar netleşecek</strong>
+                    </div>
+                    <ChevronRight size={18} />
+                  </button>
+                ) : null}
                 </section>
               ) : null}
+
+              <PlantingReadinessCard field={field} />
+
+              <section className="tp-summary-block" aria-label="Tarlanın durumu">
+                <h3 className="tp-summary-block-title">TARLANIN DURUMU</h3>
+                <div className={`tp-field-status-summary-grid${summaryMore ? '' : ' is-collapsed'}`}>
+                  <button type="button" onClick={() => setTab('plant')}>
+                    <Leaf size={18} />
+                    <span>
+                      <small>Bitki</small>
+                      <strong>
+                        {phenologyUsable && stageLabel
+                          ? stageLabel
+                          : latest
+                            ? (biophysicsInsight.monitoringScore !== null
+                              ? `Gidişat ${biophysicsInsight.monitoringScore}/100`
+                              : `LAI ${formatMetric('LAI', metrics.LAI)}`)
+                            : 'Gelişim evresi bekleniyor'}
+                      </strong>
+                    </span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('crop')}
+                    className="tp-field-status-yield-summary"
+                    aria-label="Verim, hasat ve kalite durumunu aç"
+                  >
+                    <Sprout size={18} />
+                    <span>
+                      <small>Verim • Hasat • Kalite</small>
+                      <strong>{yieldHarvestOverview.title}</strong>
+                    </span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button type="button" onClick={() => setTab('soil')}>
+                    <LandPlot size={18} />
+                    <span><small>Toprak</small><strong>{soilProfile ? textureClass(soilProfile) : 'Tahmini profil'}</strong></span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button type="button" onClick={() => setTab('irrigation')}>
+                    <Droplets size={18} />
+                    <span><small>Sulama</small><strong>{irrigationResult?.display?.headline ?? (irrigationStatus === 'loading' ? 'Hesaplanıyor…' : 'Sulama durumu')}</strong></span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button type="button" onClick={() => setTab('risk')}>
+                    <AlertTriangle size={18} />
+                    <span><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} gerçek risk uyarısı` : 'Aktif risk yok'}</strong></span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button type="button" onClick={() => setTab('data')}>
+                    <Database size={18} />
+                    <span><small>Veri</small><strong>{modelAlignment === null ? 'Kaynak durumu' : `Model uyumu ${Math.round(modelAlignment)}/100`}</strong></span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openWeedSummary}
+                    aria-label={`Yabancı ot durumu: ${weedSummary}`}
+                  >
+                    <Sprout size={18} />
+                    <span><small>Yabancı Ot</small><strong>{weedSummary}</strong></span>
+                    <ChevronRight size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWorkabilityOpen((value) => !value)}
+                    aria-expanded={workabilityOpen}
+                    aria-label={`Tarlaya girilebilirlik: ${workability.snapshot?.headline ?? 'hesaplanıyor'}`}
+                  >
+                    <Tractor size={18} />
+                    <span>
+                      <small>Tarlaya Girilebilirlik</small>
+                      <strong>
+                        {field?.demo
+                          ? 'Örnek tarlada hesaplanmaz'
+                          : workability.loading && !workability.snapshot
+                            ? 'Kontrol ediliyor…'
+                            : workability.snapshot?.headline ?? 'Giriş durumu hazırlanıyor'}
+                      </strong>
+                    </span>
+                    <ChevronRight className={workabilityOpen ? 'is-open' : ''} size={17} />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="tp-field-status-more-toggle"
+                  aria-expanded={summaryMore}
+                  onClick={() => setSummaryMore((value) => !value)}
+                >
+                  {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, uyarılar, veri, yabancı ot…)'}
+                </button>
+
+                {workabilityOpen ? (
+                  <section className="tp-field-status-workability-detail" aria-label="Tarlaya girilebilirlik ayrıntısı">
+                    <div className="tp-field-status-workability-head">
+                      <div>
+                        <span>TARLAYA GİRİLEBİLİRLİK</span>
+                        <strong>
+                          {field?.demo
+                            ? 'Örnek tarlada gerçek giriş kararı üretilmez'
+                            : workability.snapshot?.headline ?? (workability.loading ? 'Kontrol ediliyor…' : 'Giriş durumu hazırlanamadı')}
+                        </strong>
+                      </div>
+                      <button type="button" onClick={() => setWorkabilityOpen(false)}>Kapat</button>
+                    </div>
+
+                    {workability.error ? <p>{workability.error}</p> : null}
+
+                    {workability.snapshot ? (
+                      <>
+                        <p>{workability.snapshot.summary}</p>
+                        <div className="tp-field-status-workability-facts">
+                          <article>
+                            <span>Yüzey nemi</span>
+                            <strong>
+                              {workability.snapshot.surfaceWater.ratioToFieldCapacity == null
+                                ? 'Ölçüm yok'
+                                : `%${Math.round(workability.snapshot.surfaceWater.ratioToFieldCapacity * 100)}`}
+                            </strong>
+                          </article>
+                          <article>
+                            <span>Son 24 saat yağış</span>
+                            <strong>
+                              {workability.snapshot.wetting.rainLast24hMm == null
+                                ? 'Veri yok'
+                                : `${workability.snapshot.wetting.rainLast24hMm.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} mm`}
+                            </strong>
+                          </article>
+                          <article>
+                            <span>Güven</span>
+                            <strong>
+                              {workability.snapshot.confidence === 'strong'
+                                ? 'Yüksek'
+                                : workability.snapshot.confidence === 'medium'
+                                  ? 'Orta'
+                                  : 'Ön değerlendirme'}
+                            </strong>
+                          </article>
+                        </div>
+                      </>
+                    ) : null}
+                  </section>
+                ) : null}
+
+                {field ? <FieldSpaceCard field={field} compact onOpen={() => setTab('space')} /> : null}
+              </section>
 
               <button type="button" className="tp-field-status-records primary" onClick={() => setTab('input')}>
                 <div><span>VERİ GİRİŞİ</span><strong>Kayıt ekle veya güncelle</strong></div>
                 <ChevronRight size={18} />
               </button>
-
-              {riskItems[0] ? (
-                <button
-                  type="button"
-                  className={`tp-field-status-highlight ${riskTone(riskItems[0])}`}
-                  onClick={() => onOpenTarget?.(riskItems[0].target)}
-                >
-                  <div>
-                    <span>{shortRiskLabel(riskItems[0].source)}</span>
-                    <strong>{riskItems[0].title}</strong>
-                  </div>
-                  <ChevronRight size={18} />
-                </button>
-              ) : null}
-
-              {field ? <FieldSpaceCard field={field} compact onOpen={() => setTab('space')} /> : null}
             </div>
           )}
 
@@ -2731,7 +2739,6 @@ export default function FieldStatusCenter({
 
           {tab === 'space' && field ? (
             <div className="tp-field-status-stack">
-              <PlantingReadinessCard field={field} />
               <FieldSpaceCard field={field} autoLoad />
             </div>
           ) : null}

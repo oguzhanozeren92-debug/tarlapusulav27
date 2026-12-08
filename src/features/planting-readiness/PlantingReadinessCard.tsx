@@ -36,6 +36,7 @@ export default function PlantingReadinessCard({ field }: { field: any }) {
   const [soil, setSoil] = useState<SoilGridsProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [pickOpen, setPickOpen] = useState(false);
 
   useEffect(() => { setCropKey(fieldId ? savedPlantingCrop(fieldId) : null); setData(null); setError(''); }, [fieldId]);
 
@@ -77,12 +78,20 @@ export default function PlantingReadinessCard({ field }: { field: any }) {
 
       {!crop ? (
         <>
-          <p className="tp-plant-ready-lead">Ekeceğin ürünü seç; toprak sıcaklığı, nemi, toprak tipi ve önümüzdeki hafta birlikte değerlendirilsin.</p>
-          <div className="tp-plant-ready-crops">
-            {PLANTING_CROPS.map((c) => (
-              <button type="button" key={c.key} onClick={() => choose(c.key)}>{c.label}</button>
-            ))}
-          </div>
+          {pickOpen ? (
+            <>
+              <p className="tp-plant-ready-lead">Ekeceğin ürünü seç; toprak sıcaklığı, nemi, toprak tipi ve önümüzdeki hafta birlikte değerlendirilsin.</p>
+              <div className="tp-plant-ready-crops">
+                {PLANTING_CROPS.map((c) => (
+                  <button type="button" key={c.key} onClick={() => { setPickOpen(false); choose(c.key); }}>{c.label}</button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <button type="button" className="tp-plant-ready-open" onClick={() => setPickOpen(true)}>
+              Ürün seç, toprağın ekime hazır mı bakalım
+            </button>
+          )}
         </>
       ) : (
         <>

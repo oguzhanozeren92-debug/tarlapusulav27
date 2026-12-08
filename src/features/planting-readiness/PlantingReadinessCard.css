@@ -45,3 +45,7 @@
 .tp-plant-ready-note { margin: 8px 0 0; font-size: 12.5px; color: #3b4550; line-height: 1.4; }
 .tp-plant-ready-error { margin: 0; font-size: 12.5px; color: #a3170f; }
 .tp-plant-ready-source { margin: 0; font-size: 11px; color: #68727d; line-height: 1.4; }
+.tp-plant-ready-open {
+  min-height: 40px; border: 1px solid #171a1f; border-radius: 12px;
+  background: #171a1f; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+}

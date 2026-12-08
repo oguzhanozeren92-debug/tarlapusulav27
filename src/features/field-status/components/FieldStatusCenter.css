@@ -1917,3 +1917,27 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Özet v2: üç net bölüm — Yapman gerekenler · Ekim zamanı · Tarlanın durumu */
+.tp-summary-v2 { gap: 14px !important; }
+.tp-summary-block {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e6e9ec;
+  border-radius: 18px;
+  background: #fafbfc;
+}
+.tp-summary-block-title {
+  margin: 0 2px 2px;
+  color: #68727d;
+  font-size: 10.5px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+}
+.tp-summary-block > button,
+.tp-summary-block .tp-field-status-summary-grid > button {
+  background: #fff !important;
+}
+.tp-summary-block .tp-field-status-summary-grid { margin: 0; }
+.tp-summary-block .tp-field-status-more-toggle { margin-top: 0; }
