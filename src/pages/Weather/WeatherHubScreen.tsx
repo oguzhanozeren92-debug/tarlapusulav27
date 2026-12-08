@@ -2479,8 +2479,9 @@ const WEATHER_STYLES = `
   .tp-wxr-table-footer{min-height:37px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#817d73;font-size:8px}
   .tp-wxr-table-footer button{border:0;background:transparent;color:#b7ad9c;display:flex;align-items:center;gap:5px;font-size:8px}
 
-  .tp-wxr-state{min-height:140px;border:1px solid var(--wxr-line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--wxr-card);color:#a99f8f}
-  .tp-wxr-state button{border:1px solid rgba(113,202,130,.25);border-radius:999px;background:#09140c;color:#a8d9af;padding:7px 11px}
+  .tp-wxr-state{min-height:120px;border:1px solid #e2e6ea!important;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:#fff!important;color:#2b333c!important}
+  .tp-wxr-state strong{color:#171a1f!important;font-size:15px;font-weight:750}
+  .tp-wxr-state button{border:1px solid #171a1f!important;border-radius:999px;background:#171a1f!important;color:#fff!important;padding:8px 14px;font-weight:750}
   .tp-wxr-spinner{width:24px;height:24px;border:2px solid #27352b;border-top-color:#76d08a;border-radius:50%;animation:wxrspin .8s linear infinite}
   @keyframes wxrspin{to{transform:rotate(360deg)}}
 

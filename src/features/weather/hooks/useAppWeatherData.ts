@@ -13,6 +13,7 @@ import type {
   WeatherProviderResult,
 } from '../../../types';
 import { fetchHourlySprayForecast, type HourlySprayState } from '../services/hourlySprayForecast';
+import { fetchDirectWeatherCompare } from '../services/directWeatherCompare';
 
 export type NasaPowerCardState = {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -343,9 +344,15 @@ export function useAppWeatherData({ realFields, favoriteFieldId }: UseAppWeather
         throw new Error('Bu tarla için hava tahmini göstermek üzere il veya ilçe bilgisi gerekli.');
       }
 
-      const { data, error } = await supabase.functions.invoke('weather-compare', {
+      let { data, error } = await supabase.functions.invoke('weather-compare', {
         body: { latitude: location.latitude, longitude: location.longitude },
       });
+      // Sunucu Open-Meteo kotasına takıldıysa (ya da hata verdiyse) aynı modelleri cihazdan çek.
+      const serverEmpty = !Array.isArray(data?.forecast) || data.forecast.length === 0;
+      if (error || serverEmpty) {
+        const direct = await fetchDirectWeatherCompare(location.latitude, location.longitude);
+        if (direct) { data = { forecast: direct.forecast, providers: direct.providers }; error = null; }
+      }
       if (error) throw error;
 
       const forecast = Array.isArray(data?.forecast)
