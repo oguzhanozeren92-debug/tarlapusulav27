@@ -183,3 +183,14 @@ export function savePlantingCrop(fieldId: string, crop: string | null) {
     else window.localStorage.removeItem(KEY(fieldId));
   } catch { /* tarayıcı depolaması isteğe bağlı */ }
 }
+
+/** SoilGrids kil/kum/silt yüzdelerinden basit doku sınıfı (USDA üçgenine yaklaşık). */
+export function textureFromPercents(clay: number | null, sand: number | null, silt: number | null): string | null {
+  if (clay === null || sand === null || silt === null) return null;
+  if (clay >= 40) return 'Killi';
+  if (sand >= 70) return 'Kumlu';
+  if (silt >= 50) return 'Siltli';
+  if (clay >= 27 && sand <= 52) return 'Killi tın';
+  if (sand >= 43) return 'Kumlu tın';
+  return 'Tınlı';
+}

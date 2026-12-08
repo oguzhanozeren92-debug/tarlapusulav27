@@ -90,6 +90,7 @@ import PlantingReadinessCard from '../../planting-readiness/PlantingReadinessCar
 import PlantSummaryCard from './PlantSummaryCard';
 import FrostBurnPlanCard from '../../frost-burn-plan/FrostBurnPlanCard';
 import SprayDecisionCard from '../../spray-decision/SprayDecisionCard';
+import IrrigationDecisionCard from '../../irrigation-decision/IrrigationDecisionCard';
 import './FieldStatusCenter.css';
 
 export type FieldStatusTabKey =
@@ -2003,6 +2004,16 @@ export default function FieldStatusCenter({
                     stageLabel={phenologyUsable && stageLabel ? stageLabel : null}
                     activities={agronomyActivities}
                     onOpenDetail={() => setTab('risk')}
+                  />
+                ) : null}
+                {field ? (
+                  <IrrigationDecisionCard
+                    field={field}
+                    perennial={cropCycle === 'perennial'}
+                    stageKey={phenologyUsable ? String(phenology?.stage ?? '') : null}
+                    stageLabel={phenologyUsable && stageLabel ? stageLabel : null}
+                    activities={agronomyActivities}
+                    onOpenDetail={() => setTab('irrigation')}
                   />
                 ) : null}
                 {field ? <FrostBurnPlanCard field={field} onBeforeMap={onClose} /> : null}

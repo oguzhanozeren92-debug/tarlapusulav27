@@ -1948,7 +1948,8 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
 .tp-summary-block > .tp-field-status-field-event em { display: none !important; }
 .tp-plant-ready-tile { margin: 0; }
 /* Bitki kararı kartı ızgaradaki "Bitki" kutucuğunun yerini alır */
-.tp-summary-main-grid > button:nth-child(1) { display: none; }
+.tp-summary-main-grid > button:nth-child(1),
+.tp-summary-main-grid > button:nth-child(4) { display: none; }
 .tp-plant-summary-detail {
   display: grid; gap: 8px; padding: 11px 12px; border: 1px solid #e2e6ea; border-radius: 14px; background: #fff;
 }
@@ -1962,4 +1963,3 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   justify-self: start; min-height: 32px; padding: 0 12px; border: 1px solid #cfd5db; border-radius: 10px;
   background: #fff; color: #171a1f; font-size: 12px; font-weight: 800; cursor: pointer;
 }
-.tp-summary-main-grid.is-collapsed > button:nth-child(8) { grid-column: 1 / -1; }
