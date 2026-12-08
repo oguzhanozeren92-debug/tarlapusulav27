@@ -1947,3 +1947,19 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
 .tp-summary-block > .tp-field-status-field-event small { font-size: 9.5px !important; }
 .tp-summary-block > .tp-field-status-field-event em { display: none !important; }
 .tp-plant-ready-tile { margin: 0; }
+/* Bitki kararı kartı ızgaradaki "Bitki" kutucuğunun yerini alır */
+.tp-summary-main-grid > button:nth-child(1) { display: none; }
+.tp-plant-summary-detail {
+  display: grid; gap: 8px; padding: 11px 12px; border: 1px solid #e2e6ea; border-radius: 14px; background: #fff;
+}
+.tp-plant-summary-detail.is-watch { border-color: #f0d08f; background: #fffaf0; }
+.tp-plant-summary-detail p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #2b333c; }
+.tp-plant-summary-detail dl { margin: 0; display: grid; gap: 5px; }
+.tp-plant-summary-detail dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.tp-plant-summary-detail dt { color: #68727d; font-weight: 700; }
+.tp-plant-summary-detail dd { margin: 0; color: #171a1f; font-weight: 750; text-align: right; }
+.tp-plant-summary-detail > button {
+  justify-self: start; min-height: 32px; padding: 0 12px; border: 1px solid #cfd5db; border-radius: 10px;
+  background: #fff; color: #171a1f; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.tp-summary-main-grid.is-collapsed > button:nth-child(8) { grid-column: 1 / -1; }

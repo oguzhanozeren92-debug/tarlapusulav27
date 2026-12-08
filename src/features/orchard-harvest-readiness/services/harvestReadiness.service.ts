@@ -112,6 +112,44 @@ function copyFor(status: HarvestReadinessSnapshot['status']) {
 
 const DORMANT_RE = /dormancy|dormant|kış dinlen|kis dinlen|post_harvest|post-harvest|hasat sonrası|hasat sonrasi|yaprak dökümü|leaf fall/;
 
+// Türkiye'de çok yıllık ürünlerin olağan hasat pencereleri [başlangıç ay, gün, bitiş ay, gün].
+// Model tarihi bulamadığında ya da ağaç kış dinlenmesindeyken bir sonraki hasat bu pencereden verilir.
+const HARVEST_WINDOWS: Array<[RegExp, number, number, number, number]> = [
+  [/badem/, 8, 15, 9, 15],
+  [/antep|fıstık|fistik/, 8, 20, 9, 20],
+  [/fındık|findik/, 8, 1, 8, 31],
+  [/ceviz/, 9, 10, 10, 15],
+  [/zeytin/, 10, 1, 12, 15],
+  [/kayısı|kayisi/, 6, 15, 7, 31],
+  [/kiraz/, 5, 20, 7, 10],
+  [/vişne|visne/, 6, 15, 7, 20],
+  [/şeftali|seftali|nektarin/, 6, 15, 9, 15],
+  [/erik/, 6, 15, 9, 15],
+  [/elma/, 8, 20, 10, 31],
+  [/armut|ayva/, 8, 15, 10, 31],
+  [/üzüm|uzum|bağ|bag|asma/, 8, 1, 10, 15],
+  [/nar/, 9, 15, 11, 15],
+  [/incir/, 8, 1, 9, 30],
+  [/turunçgil|narenciye|portakal|mandalina|limon/, 10, 15, 3, 31],
+];
+const MONTH_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const part = (d: number) => (d <= 10 ? 'başı' : d <= 20 ? 'ortası' : 'sonu');
+
+function nextHarvestWindow(crop: unknown, now: Date) {
+  const name = normalize(crop);
+  const w = HARVEST_WINDOWS.find(([re]) => re.test(name));
+  if (!w) return null;
+  const [, sm, sd, em, ed] = w;
+  let year = now.getFullYear();
+  const startOf = (y: number) => new Date(Date.UTC(y, sm - 1, sd, 12));
+  // Pencere bu yıl bittiyse bir sonraki yıl.
+  const endYear = (y: number) => (em < sm ? y + 1 : y);
+  if (new Date(Date.UTC(endYear(year), em - 1, ed, 12)).getTime() < now.getTime()) year += 1;
+  const start = startOf(year);
+  const label = `${MONTH_TR[sm - 1]} ${part(sd)} – ${MONTH_TR[em - 1]} ${part(ed)} ${endYear(year)}`;
+  return { date: start.toISOString().slice(0, 10), label };
+}
+
 /** Beklenen tarih geçmişse ya da ağaç kış dinlenmesindeyse tahmini bir sonraki sezona taşı. */
 function rollToNextSeason(expected: string | null, now: Date, force: boolean) {
   if (!expected) return expected;
@@ -127,7 +165,18 @@ export function buildHarvestReadiness(input: HarvestReadinessInput): HarvestRead
   const stagesText = `${normalize(input.phenologyStage)} ${normalize(input.orchardStage)}`;
   const dormant = !dateOnly(input.actualHarvestDate) && DORMANT_RE.test(stagesText);
   const rawExpected = dateOnly(input.expectedHarvestDate);
-  const expectedDate = rollToNextSeason(rawExpected, now, dormant);
+  const window = nextHarvestWindow(input.crop, now);
+  // Model tarihi ürünün hasat penceresiyle uyuşmuyorsa (ör. bademde Aralık) ya da ağaç dinlenmedeyse
+  // ürünün olağan hasat penceresi esas alınır.
+  const rawMonth = rawExpected ? Number(rawExpected.slice(5, 7)) : null;
+  const windowMonths = window ? HARVEST_WINDOWS.find(([re]) => re.test(normalize(input.crop))) : null;
+  const inWindow = (m: number | null) => {
+    if (m === null || !windowMonths) return false;
+    const [, sm, , em] = windowMonths;
+    return sm <= em ? m >= sm - 1 && m <= em + 1 : m >= sm - 1 || m <= em + 1;
+  };
+  const useWindow = Boolean(window) && (dormant || !rawExpected || !inWindow(rawMonth));
+  const expectedDate = useWindow ? window!.date : rollToNextSeason(rawExpected, now, dormant);
   const rolled = expectedDate !== rawExpected;
   const derivedDays = rolled ? null : finite(input.daysToExpectedHarvest);
   const days = derivedDays === null ? daysBetween(now, expectedDate) : Math.round(derivedDays);
@@ -135,7 +184,7 @@ export function buildHarvestReadiness(input: HarvestReadinessInput): HarvestRead
   const copy = dormant
     ? {
       headline: 'Ağaçlar kış dinlenmesinde, hasat gelecek sezonda',
-      meaning: `Bu sezonun hasadı geride kaldı. ${expectedDate ? `Bir sonraki hasat ${new Date(`${expectedDate}T12:00:00`).getFullYear()} sezonunda beklenir; tarih çiçeklenme ve meyve gelişimiyle netleşecek.` : 'Bir sonraki hasat tarihi çiçeklenme ve meyve gelişimiyle netleşecek.'}`,
+      meaning: `Bu sezonun hasadı geride kaldı. ${expectedDate ? `Bir sonraki hasat ${useWindow ? `${window!.label} döneminde` : `${new Date(`${expectedDate}T12:00:00`).getFullYear()} sezonunda`} beklenir; kesin tarih çiçeklenme ve meyve gelişimiyle netleşecek.` : 'Bir sonraki hasat tarihi çiçeklenme ve meyve gelişimiyle netleşecek.'}`,
     }
     : copyFor(status);
   const weatherDays = (input.forecast ?? []).slice(0, 5).map(fieldWorkDay);
@@ -171,6 +220,7 @@ export function buildHarvestReadiness(input: HarvestReadinessInput): HarvestRead
     headline: copy.headline,
     meaning: copy.meaning,
     expectedHarvestDate: expectedDate,
+    expectedWindowLabel: useWindow ? window!.label : null,
     daysToExpectedHarvest: status === 'harvested' ? null : days,
     phenologyStage: text(input.phenologyStage) || null,
     orchardStage: text(input.orchardStage) || null,

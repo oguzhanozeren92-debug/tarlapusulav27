@@ -87,6 +87,7 @@ import MicroclimateSensorPanel from '../../microclimate/components/MicroclimateS
 
 import FieldSpaceCard from '../../space-layers/components/FieldSpaceCard';
 import PlantingReadinessCard from '../../planting-readiness/PlantingReadinessCard';
+import PlantSummaryCard from './PlantSummaryCard';
 import './FieldStatusCenter.css';
 
 export type FieldStatusTabKey =
@@ -2043,7 +2044,18 @@ export default function FieldStatusCenter({
 
               <section className="tp-summary-block" aria-label="Tarlanın durumu">
                 <h3 className="tp-summary-block-title">TARLANIN DURUMU</h3>
-                <div className={`tp-field-status-summary-grid${summaryMore ? '' : ' is-collapsed'}`}>
+                {field ? (
+                  <PlantSummaryCard
+                    field={field}
+                    perennial={cropCycle === 'perennial'}
+                    stageKey={phenologyUsable ? String(phenology?.stage ?? '') : null}
+                    stageLabel={phenologyUsable && stageLabel ? stageLabel : null}
+                    insight={biophysicsInsight}
+                    latestDate={latest?.acquiredAt ?? null}
+                    onOpenDetail={() => setTab('plant')}
+                  />
+                ) : null}
+                <div className={`tp-field-status-summary-grid tp-summary-main-grid${summaryMore ? '' : ' is-collapsed'}`}>
                   <button type="button" onClick={() => setTab('plant')}>
                     <Leaf size={18} />
                     <span>

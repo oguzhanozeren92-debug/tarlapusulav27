@@ -19,6 +19,8 @@ export type HarvestReadinessSnapshot = {
   headline: string;
   meaning: string;
   expectedHarvestDate: string | null;
+  /** Ürünün olağan hasat penceresi, ör. "Ağustos ortası – Eylül ortası 2027" */
+  expectedWindowLabel?: string | null;
   daysToExpectedHarvest: number | null;
   phenologyStage: string | null;
   orchardStage: string | null;

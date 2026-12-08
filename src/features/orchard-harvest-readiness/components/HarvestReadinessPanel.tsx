@@ -69,7 +69,7 @@ export default function HarvestReadinessPanel({ field }: Props) {
           <div className="tp-harvest-ready-facts">
             <article>
               <span>Beklenen dönem</span>
-              <strong>{fullDate(data.expectedHarvestDate) ?? 'Henüz net değil'}</strong>
+              <strong>{data.expectedWindowLabel ?? fullDate(data.expectedHarvestDate) ?? 'Henüz net değil'}</strong>
               <small>{data.daysToExpectedHarvest === null ? 'Takvim oluşmadı' : data.daysToExpectedHarvest > 60 ? `Yaklaşık ${Math.round(data.daysToExpectedHarvest / 30)} ay sonra` : data.daysToExpectedHarvest >= 0 ? `Yaklaşık ${data.daysToExpectedHarvest} gün` : 'Beklenen tarih geçti'}</small>
             </article>
             <article>
