@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CheckCircle2, CircleAlert, CircleHelp, Sprout, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronRight, CircleAlert, CircleHelp, Sprout, XCircle } from 'lucide-react';
 import { fetchSoilGridsProfile, type SoilGridsProfile } from '../../services/soilGridsService';
 import {
   PLANTING_CROPS, evaluatePlanting, fetchSoilReadiness, savePlantingCrop, savedPlantingCrop,
@@ -27,7 +27,7 @@ const ICON: Record<CheckState, ReactNode> = {
   unknown: <CircleHelp size={17} aria-hidden="true" />,
 };
 
-export default function PlantingReadinessCard({ field }: { field: any }) {
+export default function PlantingReadinessCard({ field, compact = false }: { field: any; compact?: boolean }) {
   const fieldId = String(field?.id ?? '');
   const lat = Number(field?.parcelCentroidLat ?? field?.parcel_centroid_lat ?? field?.latitude);
   const lng = Number(field?.parcelCentroidLng ?? field?.parcel_centroid_lng ?? field?.longitude);
@@ -37,6 +37,7 @@ export default function PlantingReadinessCard({ field }: { field: any }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [pickOpen, setPickOpen] = useState(false);
+  const [open, setOpen] = useState(!compact);
 
   useEffect(() => { setCropKey(fieldId ? savedPlantingCrop(fieldId) : null); setData(null); setError(''); }, [fieldId]);
 
@@ -66,8 +67,24 @@ export default function PlantingReadinessCard({ field }: { field: any }) {
     savePlantingCrop(fieldId, key);
   };
 
+  const tile = compact ? (
+    <div className="tp-field-status-summary-grid tp-plant-ready-tile">
+      <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Sprout size={18} />
+        <span>
+          <small>Ekim zamanı{crop ? ` · ${crop.label}` : ''}</small>
+          <strong>{!crop ? 'Ne ekeceksin? Seç' : verdict ? verdict.short : loading ? 'Kontrol ediliyor…' : error ? 'Veri alınamadı' : '—'}</strong>
+        </span>
+        <ChevronRight className={open ? 'is-open' : ''} size={17} />
+      </button>
+    </div>
+  ) : null;
+  if (compact && !open) return tile;
+
   return (
-    <section className="tp-plant-ready" aria-label="Ekim zamanı">
+    <>
+    {tile}
+    <section className={`tp-plant-ready${compact ? ' is-compact' : ''}`} aria-label="Ekim zamanı">
       <header>
         <span aria-hidden="true"><Sprout size={19} /></span>
         <div>
@@ -78,7 +95,7 @@ export default function PlantingReadinessCard({ field }: { field: any }) {
 
       {!crop ? (
         <>
-          {pickOpen ? (
+          {pickOpen || compact ? (
             <>
               <p className="tp-plant-ready-lead">Ekeceğin ürünü seç; toprak sıcaklığı, nemi, toprak tipi ve önümüzdeki hafta birlikte değerlendirilsin.</p>
               <div className="tp-plant-ready-crops">
@@ -119,5 +136,6 @@ export default function PlantingReadinessCard({ field }: { field: any }) {
         </>
       )}
     </section>
+    </>
   );
 }

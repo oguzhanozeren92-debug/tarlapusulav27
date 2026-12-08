@@ -1918,26 +1918,32 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   cursor: pointer;
 }
 
-/* Özet v2: üç net bölüm — Yapman gerekenler · Ekim zamanı · Tarlanın durumu */
-.tp-summary-v2 { gap: 14px !important; }
-.tp-summary-block {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid #e6e9ec;
-  border-radius: 18px;
-  background: #fafbfc;
-}
+/* Özet v2: sade bölümler — çerçeve yok, küçük başlık + aynı boyda küçük kartlar */
+.tp-summary-v2 { gap: 12px !important; }
+.tp-summary-block { display: grid; gap: 7px; padding: 0; border: 0; background: transparent; }
 .tp-summary-block-title {
-  margin: 0 2px 2px;
+  margin: 4px 2px 0;
   color: #68727d;
   font-size: 10.5px;
   font-weight: 850;
   letter-spacing: 0.08em;
 }
-.tp-summary-block > button,
-.tp-summary-block .tp-field-status-summary-grid > button {
-  background: #fff !important;
+.tp-summary-block .tp-field-status-summary-grid { margin: 0; gap: 7px; }
+.tp-summary-block .tp-field-status-more-toggle { margin-top: 0; min-height: 34px; font-size: 11.5px; }
+/* "Yapman gerekenler" satırları: kutucuklarla aynı yükseklik ve dil */
+.tp-summary-block > .tp-field-status-highlight,
+.tp-summary-block > .tp-field-status-missing-banner,
+.tp-summary-block > .tp-field-status-field-event {
+  min-height: 56px !important;
+  padding: 9px 12px !important;
+  border-radius: 14px !important;
+  margin: 0 !important;
 }
-.tp-summary-block .tp-field-status-summary-grid { margin: 0; }
-.tp-summary-block .tp-field-status-more-toggle { margin-top: 0; }
+.tp-summary-block > .tp-field-status-highlight strong,
+.tp-summary-block > .tp-field-status-missing-banner strong,
+.tp-summary-block > .tp-field-status-field-event strong { font-size: 13px !important; line-height: 1.25 !important; }
+.tp-summary-block > .tp-field-status-highlight span,
+.tp-summary-block > .tp-field-status-missing-banner span,
+.tp-summary-block > .tp-field-status-field-event small { font-size: 9.5px !important; }
+.tp-summary-block > .tp-field-status-field-event em { display: none !important; }
+.tp-plant-ready-tile { margin: 0; }

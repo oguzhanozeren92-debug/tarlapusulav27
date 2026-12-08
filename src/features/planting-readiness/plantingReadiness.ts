@@ -68,7 +68,9 @@ export type CheckState = 'ok' | 'warn' | 'bad' | 'unknown';
 export type PlantingVerdict = {
   status: 'ready' | 'wait' | 'off-season' | 'unknown';
   headline: string;
-  checks: Array<{ key: string; label: string; state: CheckState; text: string }>;
+  checks: Array<{ key: string; label: string; state: CheckState; text: string; short?: string }>;
+  /** Kutucukta görünen kısa sonuç */
+  short: string;
   notes: string[];
 };
 
@@ -93,7 +95,7 @@ export function evaluatePlanting(
   if (t === null) checks.push({ key: 'temp', label: 'Toprak sıcaklığı', state: 'unknown', text: 'Ölçüm alınamadı.' });
   else if (t >= crop.minSoilC + 2) checks.push({ key: 'temp', label: 'Toprak sıcaklığı', state: 'ok', text: `${dec(t)} °C · ${crop.label} için en az ${crop.minSoilC} °C yeterli.` });
   else if (t >= crop.minSoilC) checks.push({ key: 'temp', label: 'Toprak sıcaklığı', state: 'warn', text: `${dec(t)} °C · eşikte (${crop.minSoilC} °C), çıkış yavaş olur.` });
-  else checks.push({ key: 'temp', label: 'Toprak sıcaklığı', state: 'bad', text: `${dec(t)} °C · ${crop.label} için en az ${crop.minSoilC} °C gerekir, tohum çimlenmez.` });
+  else checks.push({ key: 'temp', label: 'Toprak sıcaklığı', state: 'bad', text: `${dec(t)} °C · ${crop.label} için en az ${crop.minSoilC} °C gerekir, tohum çimlenmez.`, short: 'toprak soğuk' });
 
   // 3) Toprak nemi: dokuya göre bitkiye yarayışlı su oranı + NASA bölgesel karşılaştırma
   const theta = data.meteo?.soilMoisture3to9 ?? null;
@@ -108,9 +110,9 @@ export function evaluatePlanting(
     const pct = avail === null ? null : Math.round(Math.max(0, Math.min(1.3, avail)) * 100);
     const suffix = nasaText ? ` (NASA: ${nasaText})` : '';
     if (avail !== null && avail > 0.95) {
-      checks.push({ key: 'moisture', label: 'Toprak nemi', state: 'bad', text: `Çok ıslak (tarla kapasitesinin ~%${pct}'i)${suffix}. Makine sıkıştırır, tav gelmesini bekle.` });
+      checks.push({ key: 'moisture', label: 'Toprak nemi', state: 'bad', text: `Çok ıslak, toprak doygun${suffix}. Makine sıkıştırır, tav gelmesini bekle.`, short: 'toprak çok ıslak' });
     } else if ((avail !== null && avail < 0.35) || (avail === null && nasaLevel === 'dry')) {
-      checks.push({ key: 'moisture', label: 'Toprak nemi', state: 'bad', text: `Kuru${pct !== null ? ` (yarayışlı suyun ~%${pct}'i)` : ''}${suffix}. Tohum çimlenecek nemi bulamaz; yağış ya da sulama sonrası ek.` });
+      checks.push({ key: 'moisture', label: 'Toprak nemi', state: 'bad', text: `Kuru${pct !== null ? ` (yarayışlı suyun ~%${pct}'i)` : ''}${suffix}. Tohum çimlenecek nemi bulamaz; yağış ya da sulama sonrası ek.`, short: 'toprak kuru' });
     } else if (avail !== null && avail < 0.5) {
       checks.push({ key: 'moisture', label: 'Toprak nemi', state: 'warn', text: `Sınırda (~%${pct})${suffix}. Tohumu nemli katmana, biraz derine yerleştir.` });
     } else {
@@ -125,7 +127,7 @@ export function evaluatePlanting(
   const rain7 = next.reduce((s, d) => s + (d.rainMm ?? 0), 0);
   if (!next.length) checks.push({ key: 'forecast', label: 'Önümüzdeki 7 gün', state: 'unknown', text: 'Tahmin alınamadı.' });
   else if (crop.frostSensitive && frostDay) {
-    checks.push({ key: 'forecast', label: 'Önümüzdeki 7 gün', state: 'bad', text: `${new Date(`${frostDay.date}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} için ${dec(frostDay.tminC!)} °C don bekleniyor; çıkan fide zarar görür.` });
+    checks.push({ key: 'forecast', label: 'Önümüzdeki 7 gün', state: 'bad', text: `${new Date(`${frostDay.date}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} için ${dec(frostDay.tminC!)} °C don bekleniyor; çıkan fide zarar görür.`, short: 'don geliyor' });
   } else if (heavyRain) {
     checks.push({ key: 'forecast', label: 'Önümüzdeki 7 gün', state: 'warn', text: `3 gün içinde ${dec(heavyRain.rainMm!, 0)} mm sağanak var; tohum yıkanabilir, kaymak bağlayabilir.` });
   } else {
@@ -161,7 +163,14 @@ export function evaluatePlanting(
     status = 'ready';
     headline = `${crop.label} ekimi için toprak hazır`;
   }
-  return { status, headline, checks, notes };
+  const short = status === 'off-season'
+    ? 'Mevsimi değil'
+    : status === 'unknown'
+      ? 'Veri bekleniyor'
+      : bad.length
+        ? `Bekle · ${bad.map((c) => c.short ?? c.label.toLocaleLowerCase('tr-TR')).join(', ')}`
+        : warn.length ? 'Ekilebilir, dikkat' : 'Ekime hazır';
+  return { status, headline, checks, notes, short };
 }
 
 const KEY = (fieldId: string) => `tp_planting_crop_v1:${fieldId}`;

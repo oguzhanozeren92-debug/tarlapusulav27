@@ -2041,8 +2041,6 @@ export default function FieldStatusCenter({
                 </section>
               ) : null}
 
-              <PlantingReadinessCard field={field} />
-
               <section className="tp-summary-block" aria-label="Tarlanın durumu">
                 <h3 className="tp-summary-block-title">TARLANIN DURUMU</h3>
                 <div className={`tp-field-status-summary-grid${summaryMore ? '' : ' is-collapsed'}`}>
@@ -2124,14 +2122,6 @@ export default function FieldStatusCenter({
                     <ChevronRight className={workabilityOpen ? 'is-open' : ''} size={17} />
                   </button>
                 </div>
-                <button
-                  type="button"
-                  className="tp-field-status-more-toggle"
-                  aria-expanded={summaryMore}
-                  onClick={() => setSummaryMore((value) => !value)}
-                >
-                  {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, uyarılar, veri, yabancı ot…)'}
-                </button>
 
                 {workabilityOpen ? (
                   <section className="tp-field-status-workability-detail" aria-label="Tarlaya girilebilirlik ayrıntısı">
@@ -2185,7 +2175,16 @@ export default function FieldStatusCenter({
                   </section>
                 ) : null}
 
+                {field ? <PlantingReadinessCard field={field} compact /> : null}
                 {field ? <FieldSpaceCard field={field} compact onOpen={() => setTab('space')} /> : null}
+                <button
+                  type="button"
+                  className="tp-field-status-more-toggle"
+                  aria-expanded={summaryMore}
+                  onClick={() => setSummaryMore((value) => !value)}
+                >
+                  {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, uyarılar, veri, yabancı ot…)'}
+                </button>
               </section>
 
               <button type="button" className="tp-field-status-records primary" onClick={() => setTab('input')}>

@@ -49,3 +49,8 @@
   min-height: 40px; border: 1px solid #171a1f; border-radius: 12px;
   background: #171a1f; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
 }
+/* Özet içinde: kutucuk + açılınca sade ayrıntı (başlık tekrar edilmez) */
+.tp-plant-ready.is-compact { padding: 10px; gap: 8px; border-radius: 14px; }
+.tp-plant-ready.is-compact > header { display: none; }
+.tp-plant-ready.is-compact .tp-plant-ready-verdict li { padding: 7px 9px; font-size: 12px; }
+.tp-plant-ready.is-compact .tp-plant-ready-source { font-size: 10.5px; }
