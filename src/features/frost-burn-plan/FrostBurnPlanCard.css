@@ -1,0 +1,21 @@
+.tp-burn-plan { margin: 0; }
+.tp-burn-detail {
+  display: grid; gap: 8px; padding: 11px 12px; border: 1px solid #e2e6ea; border-radius: 14px; background: #fff;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.tp-burn-detail.is-good { border-color: #f0d08f; background: #fffaf0; }
+.tp-burn-detail.is-limited { border-color: #f0d08f; background: #fffaf0; }
+.tp-burn-detail.is-poor { border-color: #f5c9c4; background: #fff5f4; }
+.tp-burn-head { margin: 0; font-size: 13px; line-height: 1.45; color: #171a1f; }
+.tp-burn-detail dl { margin: 0; display: grid; gap: 5px; }
+.tp-burn-detail dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.tp-burn-detail dt { color: #68727d; font-weight: 700; }
+.tp-burn-detail dd { margin: 0; color: #171a1f; font-weight: 750; text-align: right; }
+.tp-burn-note { margin: 0; font-size: 12px; color: #8a5300; line-height: 1.4; }
+.tp-burn-map {
+  min-height: 40px; border: 1px solid #171a1f; border-radius: 12px; background: #171a1f; color: #fff;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.tp-burn-map.is-ghost { background: #fff; color: #171a1f; }
+.tp-burn-map:disabled { opacity: 0.6; }
+.tp-burn-safety { margin: 0; font-size: 10.5px; line-height: 1.45; color: #68727d; }

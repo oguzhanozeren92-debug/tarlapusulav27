@@ -7218,6 +7218,67 @@ export function HomeInlineLayerMap({
     bbox?.[3],
   ]);
 
+  // ── Don gecesi yakma noktaları (FrostBurnPlanCard) ──
+  const [burnOverlay, setBurnOverlay] = useState<{ title: string; summary: string } | null>(null);
+  useEffect(() => {
+    const SRC = 'tp-burn-points';
+    const clear = () => {
+      const map = mapRef.current as any;
+      if (!map) return;
+      try {
+        ['tp-burn-points-circle', 'tp-burn-points-halo'].forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); });
+        if (map.getSource(SRC)) map.removeSource(SRC);
+      } catch { /* katman zaten temizlenmiş olabilir */ }
+    };
+    const onShow = (event: Event) => {
+      const detail = (event as CustomEvent<any>)?.detail ?? {};
+      if (String(detail?.fieldId ?? '') !== String(field?.id ?? '')) return;
+      const points = Array.isArray(detail?.points) ? detail.points : [];
+      const map = mapRef.current as any;
+      if (!map || !points.length) return;
+      const install = () => {
+        clear();
+        map.addSource(SRC, {
+          type: 'geojson',
+          data: {
+            type: 'FeatureCollection',
+            features: points.map((p: any) => ({
+              type: 'Feature',
+              properties: { kind: p.kind, n: p.n },
+              geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+            })),
+          },
+        });
+        map.addLayer({
+          id: 'tp-burn-points-halo', type: 'circle', source: SRC,
+          paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 4, 18, 14], 'circle-color': '#ff9f1c', 'circle-opacity': 0.28 },
+        });
+        map.addLayer({
+          id: 'tp-burn-points-circle', type: 'circle', source: SRC,
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 18, 7],
+            'circle-color': ['match', ['get', 'kind'], 'edge', '#e4572e', 'pocket', '#7b2cbf', '#ffb703'],
+            'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5,
+          },
+        });
+        const lons = points.map((p: any) => p.lon); const lats = points.map((p: any) => p.lat);
+        map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+          { padding: 70, duration: 320, maxZoom: 18, pitch: 0, bearing: 0 });
+        setBurnOverlay({ title: String(detail?.title ?? 'Don planı'), summary: String(detail?.summary ?? '') });
+      };
+      if (map.loaded()) install(); else map.once('load', install);
+    };
+    const onClear = () => { clear(); setBurnOverlay(null); };
+    window.addEventListener('tp:home-map-show-burn-points', onShow);
+    window.addEventListener('tp:home-map-clear-burn-points', onClear);
+    return () => {
+      window.removeEventListener('tp:home-map-show-burn-points', onShow);
+      window.removeEventListener('tp:home-map-clear-burn-points', onClear);
+      clear();
+      setBurnOverlay(null);
+    };
+  }, [field?.id]);
+
   useEffect(() => {
     const sourceId = 'home-task-map-zones';
     const fillLayerId = 'home-task-map-fill';
@@ -8952,6 +9013,14 @@ export function HomeInlineLayerMap({
           >
             ×
           </button>
+        </div>
+      ) : null}
+
+      {burnOverlay ? (
+        <div className="tp-burn-overlay" role="status">
+          <span><b>{burnOverlay.title}</b>{burnOverlay.summary}</span>
+          <i aria-hidden="true"><em style={{ background: '#e4572e' }} />Rüzgâr kenarı <em style={{ background: '#ffb703' }} />İç <em style={{ background: '#7b2cbf' }} />Soğuk cep</i>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('tp:home-map-clear-burn-points'))}>Kapat</button>
         </div>
       ) : null}
 

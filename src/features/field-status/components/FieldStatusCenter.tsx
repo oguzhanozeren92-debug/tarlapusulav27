@@ -88,6 +88,7 @@ import MicroclimateSensorPanel from '../../microclimate/components/MicroclimateS
 import FieldSpaceCard from '../../space-layers/components/FieldSpaceCard';
 import PlantingReadinessCard from '../../planting-readiness/PlantingReadinessCard';
 import PlantSummaryCard from './PlantSummaryCard';
+import FrostBurnPlanCard from '../../frost-burn-plan/FrostBurnPlanCard';
 import './FieldStatusCenter.css';
 
 export type FieldStatusTabKey =
@@ -1993,6 +1994,7 @@ export default function FieldStatusCenter({
                     onOpenDetail={() => setTab('plant')}
                   />
                 ) : null}
+                {field ? <FrostBurnPlanCard field={field} onBeforeMap={onClose} /> : null}
                 <div className={`tp-field-status-summary-grid tp-summary-main-grid${summaryMore ? '' : ' is-collapsed'}`}>
                   <button type="button" onClick={() => setTab('plant')}>
                     <Leaf size={18} />
