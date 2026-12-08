@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './HomeScreen.css';
 import './ClassicPusula.css';
 import { onboardingStyles } from '../../styles/onboardingStyles';
@@ -1285,6 +1286,12 @@ export default function HomeScreen(props: HomeScreenProps) {
   };
 
   const handleHomeHeaderPusulaClick = () => {
+    // Pusula logosu tek giriş noktası: bütün mesajlar Bugün panelinde satır olarak durur.
+    if (homeField && !homeField.demo) {
+      setHomeHeaderPusulaInsight(null);
+      setTodayPanelOpen((open) => !open);
+      return;
+    }
     if (readyPdfNotice) {
       const reportId = readyPdfNotice.reportId;
       setReadyPdfNotice(null);
@@ -1365,14 +1372,6 @@ export default function HomeScreen(props: HomeScreenProps) {
       const item = homeMemory.pending;
       if(item.module !== 'followup') homeMemory.markSeen(item.id);
       setHomeHeaderPusulaInsight(memoryEventAsInsight(item, String(homeField?.name ?? '')));
-      return;
-    }
-
-    // Yeni bir Pusula mesajı yoksa logo "Bugün" panelini aşağı doğru açar/kapatır.
-    if (homeField && !homeField.demo) {
-      if (pusulaDecision) setSeenHomePusulaDecisionId(pusulaDecision.id);
-      setHomeHeaderPusulaInsight(null);
-      setTodayPanelOpen((open) => !open);
       return;
     }
 
@@ -1636,7 +1635,7 @@ export default function HomeScreen(props: HomeScreenProps) {
           </div>
         </header>
 
-          {todayPanelOpen && homeField && !homeField.demo ? (
+          {todayPanelOpen && homeField && !homeField.demo && typeof document !== 'undefined' ? createPortal(
             <div className="tp-today-dropdown" onClick={(event) => { if (event.target === event.currentTarget) setTodayPanelOpen(false); }}>
             <HomeTodayCard
               fieldName={String(homeField?.name ?? 'Tarlan')}
@@ -1663,14 +1662,56 @@ export default function HomeScreen(props: HomeScreenProps) {
                 setFieldStatusInitialActionTarget(null);
                 setFieldStatusOpen(true);
               }}
-              pusulaItem={fieldEventPrompt.candidate ? {
-                title: 'Tarlada hareketlilik fark ettim',
-                detail: 'Yaptığın işlemi seçersen kayıtların ve öneriler güncellenir.',
-                open: () => { setTodayPanelOpen(false); fieldEventPrompt.openPrompt(); },
-              } : null}
+              pusulaItems={[
+                ...(readyPdfNotice ? [{
+                  key: 'pdf', badge: 'HAZIR', title: 'PusulaPDF raporun hazır',
+                  detail: `${readyPdfNotice.fieldName} için hazırlanan raporu açabilirsin.`,
+                  open: () => {
+                    const reportId = readyPdfNotice.reportId;
+                    setTodayPanelOpen(false);
+                    setReadyPdfNotice(null);
+                    try { sessionStorage.removeItem(PUSULAPDF_ALERT_KEY); } catch { /* noop */ }
+                    window.dispatchEvent(new CustomEvent('tp:open-pusulapdf', { detail: { reportId } }));
+                  },
+                }] : []),
+                ...(fieldEventPrompt.candidate ? [{
+                  key: 'field-event', badge: 'PUSULA', title: 'Tarlada hareketlilik fark ettim',
+                  detail: 'Yaptığın işlemi seçersen kayıtların ve öneriler güncellenir.',
+                  open: () => { setTodayPanelOpen(false); fieldEventPrompt.openPrompt(); },
+                }] : []),
+                ...(homeMemory.pending ? [{
+                  key: `memory:${homeMemory.pending.id}`, badge: 'PUSULA',
+                  title: String(homeMemory.pending.title ?? 'Pusula notu'),
+                  detail: String(homeMemory.pending.detail ?? ''),
+                  open: () => {
+                    const item = homeMemory.pending!;
+                    setTodayPanelOpen(false);
+                    if (item.module !== 'followup') homeMemory.markSeen(item.id);
+                    setHomeHeaderPusulaInsight(memoryEventAsInsight(item, String(homeField?.name ?? '')));
+                  },
+                }] : []),
+                ...(homePublication ? [{
+                  key: `pub:${homePublication.id}`, badge: 'YENİ YAYIN',
+                  title: homePublication.title,
+                  detail: `Kayıtlı ${homePublication.crop} ürününle ilgili yeni ${homePublication.kind === 'article' ? 'makale' : 'haber'}.`,
+                  open: () => {
+                    const item = homePublication;
+                    setTodayPanelOpen(false);
+                    try {
+                      if (homePublicationUserRef.current && homeField?.id) {
+                        window.localStorage.setItem(publicationSignalSeenKey(homePublicationUserRef.current, String(homeField.id), item.id), new Date().toISOString());
+                      }
+                      window.sessionStorage.setItem('tp_pusula_content_open_v1', item.id);
+                    } catch { /* best effort */ }
+                    setHomePublication(null);
+                    setScreen?.('agendaHub');
+                  },
+                }] : []),
+              ]}
               onClose={() => setTodayPanelOpen(false)}
             />
-            </div>
+            </div>,
+            document.body,
           ) : null}
 
         <PusulaFieldEventSheet

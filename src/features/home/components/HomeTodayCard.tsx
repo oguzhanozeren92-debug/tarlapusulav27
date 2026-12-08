@@ -1,13 +1,13 @@
 // Ana sayfa · "Bugün" kartı
 // Kararlar, görevler ve önemli bildirimler tek listede birleşir; yalnız en önemli 3 iş görünür.
 // Ayrıntılar mevcut ekranlarda açılır (Bugün penceresi, görevler, tarla durumu).
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronRight, ClipboardList, Gauge, ListTodo, X } from 'lucide-react';
 import type { HomeSystemNotification, HomeTodayDecision } from '../../decision/types/homeDecision';
 import type { FieldTask } from '../../tasks/services/fieldTasks.service';
 import './HomeTodayCard.css';
 
-type Tone = 'danger' | 'warn' | 'ok' | 'info';
+type Tone = 'danger' | 'warn' | 'ok' | 'info' | 'pusula';
 type Row = { key: string; tone: Tone; badge: string; title: string; detail: string; rank: number; open: () => void };
 
 const KIND_BADGE: Record<string, { badge: string; tone: Tone; rank: number }> = {
@@ -40,7 +40,7 @@ export default function HomeTodayCard({
   onOpenTasks,
   onOpenFieldStatus,
   onClose,
-  pusulaItem = null,
+  pusulaItems = [],
 }: {
   fieldName: string;
   decisions: HomeTodayDecision[];
@@ -52,9 +52,10 @@ export default function HomeTodayCard({
   onOpenTasks: () => void;
   onOpenFieldStatus: () => void;
   onClose?: () => void;
-  /** Pusula'nın cevap bekleyen sorusu (ör. tarla olayı): listede en üstte kalır. */
-  pusulaItem?: { title: string; detail: string; open: () => void } | null;
+  /** Pusula mesajları (PDF hazır, tarla olayı, Pusula notu, yeni yayın): listede en üstte durur. */
+  pusulaItems?: Array<{ key: string; badge: string; title: string; detail: string; open: () => void }>;
 }) {
+  const [showAll, setShowAll] = useState(false);
   const openTasks = useMemo(() => tasks.filter((t) => !t.completed), [tasks]);
 
   const rows = useMemo(() => {
@@ -90,14 +91,13 @@ export default function HomeTodayCard({
         open: () => onOpenAll(),
       });
     }
-    if (pusulaItem) {
-      push({ key: 'p:pusula', tone: 'warn', badge: 'PUSULA', title: pusulaItem.title, detail: pusulaItem.detail, rank: 500, open: pusulaItem.open });
-    }
+    pusulaItems.forEach((item, index) => {
+      push({ key: `p:${item.key}`, tone: 'pusula', badge: item.badge, title: item.title, detail: item.detail, rank: 500 - index, open: item.open });
+    });
     return out.sort((a, b) => b.rank - a.rank);
-  }, [decisions, openTasks, notifications, onOpenDecision, onOpenTask, onOpenAll, pusulaItem]);
+  }, [decisions, openTasks, notifications, onOpenDecision, onOpenTask, onOpenAll, pusulaItems]);
 
-  const top = rows.slice(0, 3);
-  const rest = rows.length - top.length;
+  const top = showAll ? rows : rows.slice(0, 3);
 
   return (
     <section className="tp-today-card" aria-label="Bugün ne yapmalısın">
@@ -140,9 +140,13 @@ export default function HomeTodayCard({
         <button type="button" onClick={onOpenTasks}>
           <ListTodo size={16} aria-hidden="true" /> Görevler{openTasks.length ? ` (${openTasks.length})` : ''}
         </button>
-        <button type="button" onClick={onOpenAll}>
-          Tümü{rest > 0 ? ` (+${rest})` : ''}
-        </button>
+        {rows.length > 3 ? (
+          <button type="button" onClick={() => setShowAll((value) => !value)} aria-expanded={showAll}>
+            {showAll ? 'Daha az' : `Tümü (+${rows.length - 3})`}
+          </button>
+        ) : (
+          <button type="button" onClick={onOpenAll}>Ayrıntı</button>
+        )}
       </footer>
     </section>
   );
