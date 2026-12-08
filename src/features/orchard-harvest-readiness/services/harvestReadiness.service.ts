@@ -135,7 +135,7 @@ const HARVEST_WINDOWS: Array<[RegExp, number, number, number, number]> = [
 const MONTH_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const part = (d: number) => (d <= 10 ? 'başı' : d <= 20 ? 'ortası' : 'sonu');
 
-function nextHarvestWindow(crop: unknown, now: Date) {
+export function nextHarvestWindow(crop: unknown, now: Date) {
   const name = normalize(crop);
   const w = HARVEST_WINDOWS.find(([re]) => re.test(name));
   if (!w) return null;

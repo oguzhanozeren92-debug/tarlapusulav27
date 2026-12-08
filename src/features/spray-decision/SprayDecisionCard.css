@@ -1,0 +1,18 @@
+.tp-spray-decision { margin: 0; }
+.tp-spray-detail {
+  display: grid; gap: 8px; padding: 11px 12px; border: 1px solid #e2e6ea; border-radius: 14px; background: #fff;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.tp-spray-detail.is-watch { border-color: #f0d08f; background: #fffaf0; }
+.tp-spray-detail p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #2b333c; }
+.tp-spray-detail dl { margin: 0; display: grid; gap: 5px; }
+.tp-spray-detail dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+.tp-spray-detail dt { color: #68727d; font-weight: 700; }
+.tp-spray-detail dd { margin: 0; color: #171a1f; font-weight: 750; text-align: right; }
+.tp-spray-detail ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 11.5px; color: #3b4550; line-height: 1.4; }
+.tp-spray-detail ul b { color: #171a1f; }
+.tp-spray-detail .tp-spray-source { font-size: 10.5px; color: #68727d; }
+.tp-spray-detail > button {
+  justify-self: start; min-height: 32px; padding: 0 12px; border: 1px solid #cfd5db; border-radius: 10px;
+  background: #fff; color: #171a1f; font-size: 12px; font-weight: 800; cursor: pointer;
+}
