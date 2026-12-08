@@ -5,6 +5,7 @@
 // Kullanıcı rotası yalnız { action, field_id } kabul eder; geometri sunucudan okunur.
 import { createClient } from 'npm:@supabase/supabase-js@2.112.4';
 import { alphaEarthForField, fieldYearVector, importTurkeyTiles, AEF_LATEST_YEAR, lastDebug } from './alphaearth.ts';
+import { soilLayers } from './soil.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -340,6 +341,12 @@ export async function handleSpaceAction(req: Request, body: Record<string, unkno
   if (!fieldId) return json({ success: false, error: 'field_id_required', message: 'field_id gerekli.' }, 400);
   try {
     const field = await userAndField(req, fieldId);
+    if (action === 'soil') {
+      const lat = num(field.parcel_centroid_lat) ?? num(field.latitude);
+      const lon = num(field.parcel_centroid_lng) ?? num(field.longitude);
+      if (lat === null || lon === null) return json({ success: false, error: 'no_location', message: 'Tarla konumu yok.' }, 200);
+      return json(await soilLayers(lat, lon));
+    }
     const geometry = rawGeometry(field.parcel_geometry);
     if (!geometry) return json({ success: false, error: 'no_geometry', message: 'Bu tarla için kayıtlı parsel sınırı yok.' }, 200);
     if (action === 'landsat') return json(await landsatLayers(geometry, num(field.area_decare)));
@@ -403,6 +410,15 @@ export async function handleSpaceCron(req: Request): Promise<Response> {
       const t = Date.now();
       const v = await fieldYearVector(admin(), g, lat, lon, AEF_LATEST_YEAR);
       return { ms: Date.now() - t, pixelCount: v?.pixelCount ?? null, head: v?.vector.slice(0, 4) ?? null, debug: lastDebug };
+    }));
+    out.push(await step('soil', async () => {
+      const { data } = await admin().from('fields').select('parcel_centroid_lat,parcel_centroid_lng,latitude,longitude')
+        .not('latitude', 'is', null).limit(1).maybeSingle();
+      const lat = num(data?.parcel_centroid_lat) ?? num(data?.latitude);
+      const lon = num(data?.parcel_centroid_lng) ?? num(data?.longitude);
+      if (lat === null || lon === null) return 'konum yok';
+      const s = await soilLayers(lat, lon);
+      return { nasa: s.nasa ? { ...s.nasa, series: s.nasa.series.length } : null, nasaError: s.nasaError, meteo: s.meteo, meteoError: s.meteoError };
     }));
     return json({ ok: true, out });
   }

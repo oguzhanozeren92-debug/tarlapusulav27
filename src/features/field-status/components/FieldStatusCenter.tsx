@@ -86,6 +86,7 @@ import WaterScarcityPlanPanel from '../../water-scarcity/components/WaterScarcit
 import MicroclimateSensorPanel from '../../microclimate/components/MicroclimateSensorPanel';
 
 import FieldSpaceCard from '../../space-layers/components/FieldSpaceCard';
+import PlantingReadinessCard from '../../planting-readiness/PlantingReadinessCard';
 import './FieldStatusCenter.css';
 
 export type FieldStatusTabKey =
@@ -2730,6 +2731,7 @@ export default function FieldStatusCenter({
 
           {tab === 'space' && field ? (
             <div className="tp-field-status-stack">
+              <PlantingReadinessCard field={field} />
               <FieldSpaceCard field={field} autoLoad />
             </div>
           ) : null}
