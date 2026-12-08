@@ -83,21 +83,13 @@ export function useAuthOnboardingController({
 
     setAuthMessage('');
 
-    // Anketi eski akışta doldurmuş ama hiç tarla eklememiş kullanıcılar da
-    // ana sayfada kaybolmasın: tarlası yoksa her girişte tarla ekleme açılır.
-    if (fieldCount === 0) {
-      setSurveyPending(!onboardingCompleted);
-      setScreen('addField');
-      return;
+    // Başlangıç anketi kaldırıldı (Aralık 2026): kimseye sorulmaz.
+    // Tarlası yoksa tarla ekleme, varsa doğrudan ana sayfa.
+    setSurveyPending(false);
+    if (!onboardingCompleted) {
+      void supabase.from('profiles').update({ onboarding_completed: true }).eq('id', userId);
     }
-
-    if (onboardingCompleted) {
-      setScreen('home');
-      return;
-    }
-
-    setSurveyPending(true);
-    startOnboarding();
+    setScreen(fieldCount === 0 ? 'addField' : 'home');
   };
 
   useEffect(() => {
