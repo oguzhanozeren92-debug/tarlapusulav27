@@ -95,6 +95,7 @@ export type FieldStatusTabKey =
   | 'soil'
   | 'irrigation'
   | 'risk'
+  | 'space'
   | 'data'
   | 'input';
 
@@ -164,6 +165,7 @@ const TABS: Array<{ key: FieldStatusTabKey; label: string }> = [
   { key: 'soil', label: 'Toprak' },
   { key: 'irrigation', label: 'Sulama' },
   { key: 'risk', label: 'Risk' },
+  { key: 'space', label: 'Uzay' },
   { key: 'data', label: 'Veri' },
   { key: 'input', label: 'Veri Girişi' },
 ];
@@ -2171,7 +2173,7 @@ export default function FieldStatusCenter({
                 </button>
               ) : null}
 
-              {field ? <FieldSpaceCard field={field} compact /> : null}
+              {field ? <FieldSpaceCard field={field} compact onOpen={() => setTab('space')} /> : null}
             </div>
           )}
 
@@ -2716,6 +2718,12 @@ export default function FieldStatusCenter({
               <RiskAgronomyCards field={field} />
             </div>
           )}
+
+          {tab === 'space' && field ? (
+            <div className="tp-field-status-stack">
+              <FieldSpaceCard field={field} autoLoad />
+            </div>
+          ) : null}
 
           {tab === 'data' && (
             <div className="tp-field-status-stack">

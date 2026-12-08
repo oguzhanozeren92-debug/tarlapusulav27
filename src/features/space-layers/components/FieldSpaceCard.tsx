@@ -37,7 +37,13 @@ function PassChart({ passes }: { passes: PassPoint[] }) {
   );
 }
 
-export default function FieldSpaceCard({ field, compact = false }: { field: Field; compact?: boolean }) {
+export default function FieldSpaceCard({ field, compact = false, autoLoad = false, onOpen }: {
+  field: Field;
+  compact?: boolean;
+  autoLoad?: boolean;
+  /** Özet kutucuğu: verilirse kutucuk açılmaz, "Uzay" sekmesine gider. */
+  onOpen?: () => void;
+}) {
   const f = field as any;
   const lat = f.parcelCentroidLat ?? f.parcel_centroid_lat ?? f.latitude ?? null;
   const lng = f.parcelCentroidLng ?? f.parcel_centroid_lng ?? f.longitude ?? null;
@@ -80,6 +86,11 @@ export default function FieldSpaceCard({ field, compact = false }: { field: Fiel
     }
   };
 
+  useEffect(() => {
+    if (autoLoad && hasGeometry && !landsat && !loading) void loadSatellite();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoLoad, field.id, hasGeometry]);
+
   const passSummary = useMemo(() => {
     const s2 = passes.filter((p) => p.sensor === 'Sentinel-2').length;
     const ls = passes.filter((p) => p.sensor === 'Landsat').length;
@@ -103,6 +114,7 @@ export default function FieldSpaceCard({ field, compact = false }: { field: Fiel
         style={{ gridColumn: '1 / -1' }}
         aria-expanded={open}
         onClick={() => {
+          if (onOpen) { onOpen(); return; }
           const next = !open;
           setOpen(next);
           if (next && !landsat) void loadSatellite();
