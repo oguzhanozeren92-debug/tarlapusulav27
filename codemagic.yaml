@@ -49,6 +49,23 @@ workflows:
           echo "Using iOS build number: $BUILD_NO"
           sed -i '' -E "s/CURRENT_PROJECT_VERSION = [0-9]+;/CURRENT_PROJECT_VERSION = ${BUILD_NO};/g" "$CM_BUILD_DIR/$XCODE_PROJECT/project.pbxproj"
 
+      - name: Set iOS marketing version automatically
+        script: |
+          # Yayındaki App Store sürümü kapalı "train" olur; yeni build onun bir
+          # üst yama sürümüne gitmeli. Mağazadaki sürümü okuyup +1 yapar,
+          # projedeki sürüm daha yüksekse onu korur. Elle sürüm değiştirmek gerekmez.
+          PBX="$CM_BUILD_DIR/$XCODE_PROJECT/project.pbxproj"
+          LOCAL="$(grep -m1 -oE 'MARKETING_VERSION = [0-9.]+' "$PBX" | awk '{print $3}')"
+          LIVE="$(curl -fsS 'https://itunes.apple.com/lookup?id=6819761937&country=tr' \
+            | python3 -c 'import sys,json; r=json.load(sys.stdin).get("results") or []; print(r[0].get("version","") if r else "")' || true)"
+          NEXT="$LOCAL"
+          if echo "$LIVE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            BUMPED="$(echo "$LIVE" | awk -F. '{printf "%d.%d.%d", $1, $2, $3+1}')"
+            NEXT="$(printf '%s\n%s\n' "$BUMPED" "$LOCAL" | sort -V | tail -1)"
+          fi
+          echo "App Store sürümü: ${LIVE:-bilinmiyor} | projedeki: $LOCAL | kullanılacak: $NEXT"
+          sed -i '' -E "s/MARKETING_VERSION = [0-9.]+;/MARKETING_VERSION = ${NEXT};/g" "$PBX"
+
       - name: Set up iOS code signing
         script: |
           xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT"
