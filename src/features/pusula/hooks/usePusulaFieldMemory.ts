@@ -218,12 +218,18 @@ export function usePusulaFieldMemory(input:Input){
   if(!activeUser||!fieldId)return;
   let dead=false;
   let pending=false;
-  const run=(force=false)=>{
+  let lastRunAt=0;
+  // Olay kaynaklı yenilemeler en fazla 2 dakikada bir: bir olay zinciri döngüye girerse
+  // Supabase'e saniyede birkaç kez 7 sorgu atılmasını engeller.
+  const MIN_GAP_MS=2*60_000;
+  const run=(force=false,initial=false)=>{
    if(dead||pending)return;
+   if(!initial&&Date.now()-lastRunAt<MIN_GAP_MS)return;
    pending=true;
+   lastRunAt=Date.now();
    void refresh(force).finally(()=>{pending=false});
   };
-  run(true);
+  run(true,true);
   const interval=window.setInterval(()=>{
    if(document.visibilityState==='visible')run();
   },30*60_000); // kota tasarrufu: 5 dk yerine 30 dk; odaklanınca/değişince zaten yenilenir

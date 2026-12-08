@@ -80,6 +80,11 @@ export function persistHomeNotifications(input: {
       })
       .slice(0, 80);
 
+    // İçerik değişmediyse (yalnız updatedAt farklıysa) yazma ve olay yayma: aksi hâlde
+    // 'tp:notifications-updated' dinleyicileri (Pusula hafızası vb.) sonsuz yenileme döngüsüne girer.
+    const strip = (items: any[]) => JSON.stringify(items.map(({ updatedAt: _u, ...rest }: any) => rest));
+    if (strip(next) === strip(previousItems)) return;
+
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     window.dispatchEvent(
       new CustomEvent('tp:notifications-updated', {
