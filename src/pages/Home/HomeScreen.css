@@ -56,8 +56,8 @@
           .tp-ui3d-drawer{width:23px;height:23px}
         }
         .tp-brand{text-align:center;line-height:1}
-        .tp-brand strong{display:block;font-family:Georgia,serif;font-size:22px;letter-spacing:.03em;color:#f1e6d2}
-        .tp-brand small{display:block;margin-top:5px;color:#d5b878;font-family:Georgia,serif;font-size:11px}
+        .tp-brand strong{display:block;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:22px;letter-spacing:.03em;color:#f1e6d2}
+        .tp-brand small{display:block;margin-top:5px;color:#d5b878;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:11px}
         .tp-brand-pusula-wrap{
           position:absolute;
           left:50%;
@@ -199,7 +199,7 @@
         .tp-field-gate-modal h3{
           margin:7px 0 6px;
           color:#f1e6d2;
-          font-family:Georgia,'Times New Roman',serif;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size:23px;
           font-weight:500
         }
@@ -269,7 +269,7 @@
         .tp-ai-kicker{color:#c3d7b8;font-size:10px;font-weight:850;letter-spacing:.055em}
         .tp-compass{width:48px;height:48px;border:1px solid rgba(205,177,102,.35);border-radius:50%;display:grid;place-items:center;
           font-size:28px;background:radial-gradient(circle,rgba(116,201,139,.14),transparent 60%)}
-        .tp-ai-card h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(21px,5vw,29px);line-height:1.12;margin:9px 0 5px;color:#f1e6d2;letter-spacing:-.012em}
+        .tp-ai-card h1{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-weight:500;font-size:clamp(21px,5vw,29px);line-height:1.12;margin:9px 0 5px;color:#f1e6d2;letter-spacing:-.012em}
         .tp-ai-card p{color:#bdb7aa;margin:0;line-height:1.45;font-size:12px}
         .tp-ai-card>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
         .tp-ai-open{margin-top:10px;border:1px solid rgba(172,203,160,.48);border-radius:999px;background:linear-gradient(180deg,rgba(26,38,28,.99),rgba(9,16,11,.99));color:#eee4d2;box-shadow:0 0 18px rgba(150,190,136,.08);
@@ -434,7 +434,7 @@
         .tp-field-select{
           width:100%;height:34px;padding:0 28px 0 9px;border:0;outline:0;
           appearance:none;-webkit-appearance:none;background:transparent;color:#f1e6d2;
-          font-family:Georgia,serif;font-size:14px;font-weight:700;cursor:pointer;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:14px;font-weight:700;cursor:pointer;
           white-space:nowrap;overflow:hidden;text-overflow:ellipsis
         }
         .tp-field-select option{background:#070b08;color:#f1e6d2}
@@ -551,7 +551,7 @@
         .tp-home-general-metric-head span{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#8fc29a}
         .tp-home-general-metric-head strong{font-size:11px;color:#e7ece6;text-align:right}
         .tp-home-general-metric-value{display:flex;align-items:baseline;gap:6px;margin:2px 0 5px}
-        .tp-home-general-metric-value strong{font-family:Georgia,serif;font-size:28px;line-height:1;color:#f0ede2}
+        .tp-home-general-metric-value strong{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:28px;line-height:1;color:#f0ede2}
         .tp-home-general-metric-value span{font-size:11px;font-weight:800;color:#bac4ba}
         .tp-home-general-metric>small{display:block;font-size:10px;color:#aab4ab;margin-bottom:7px}
         .tp-home-general-metric>p{margin:0;font-size:10px;line-height:1.42;color:#839086}
@@ -671,7 +671,7 @@
           padding:12px;color:#f1e6d2
         }
         .tp-soil-popover-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
-        .tp-soil-popover-head strong{font-family:Georgia,serif;font-size:15px;color:#f1e6d2}
+        .tp-soil-popover-head strong{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:15px;color:#f1e6d2}
         .tp-soil-popover-head small{display:block;margin-top:3px;color:#8e8a80;font-size:9px}
         .tp-soil-close{
           width:28px;height:28px;border-radius:9px;border:1px solid rgba(205,177,102,.18);
@@ -719,15 +719,15 @@
         .tp-field-stats strong{display:block;margin-top:4px;font-size:13px}
         .tp-today{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
         .tp-mini{border:1px solid rgba(205,177,102,.18);border-radius:18px;background:#080d0a;padding:13px}
-        .tp-mini small{color:#8e8a80;display:block}.tp-mini strong{display:block;margin-top:6px;font-family:Georgia,serif;font-size:18px}
+        .tp-mini small{color:#8e8a80;display:block}.tp-mini strong{display:block;margin-top:6px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:18px}
         .tp-drawer-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.58);backdrop-filter:blur(4px);border:0}
         .tp-drawer{position:fixed;z-index:81;left:0;top:0;bottom:0;width:min(86vw,355px);background:
           radial-gradient(circle at 20% 5%,rgba(117,199,139,.12),transparent 25%),#07130d;
           border-right:1px solid rgba(211,181,116,.34);padding:20px 14px;display:flex;flex-direction:column;box-shadow:25px 0 60px rgba(0,0,0,.38)}
-        .tp-drawer-logo{font-family:Georgia,serif;color:#d5b878;font-size:24px;text-align:center;padding:8px 0 16px}
+        .tp-drawer-logo{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;color:#d5b878;font-size:24px;text-align:center;padding:8px 0 16px}
         .tp-profile{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;border:1px solid rgba(211,181,116,.34);border-radius:20px;padding:12px;background:#0e1c15}
         .tp-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(205,177,102,.4);font-size:24px}
-        .tp-profile small{color:#8e8a80}.tp-profile strong{display:block;font-family:Georgia,serif;margin:3px 0 6px}
+        .tp-profile small{color:#8e8a80}.tp-profile strong{display:block;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;margin:3px 0 6px}
         .tp-profile span{color:#a8c79e;font-size:12px;font-weight:800}
         .tp-drawer nav{display:grid;gap:4px;margin-top:15px}
         .tp-drawer nav button{min-height:48px;border:0;border-bottom:1px solid rgba(205,177,102,.1);background:transparent;color:#ded8c8;text-align:left;
@@ -742,7 +742,7 @@
         .tp-bottom{background:rgba(2,5,3,.96)!important;border-top-color:rgba(211,181,116,.13)!important}
         .tp-bottom .active{color:#c3d7b8!important}
         .tp-mini{background:linear-gradient(180deg,rgba(11,16,12,.99),rgba(5,8,6,.995))!important;border-color:rgba(211,181,116,.34)!important}
-        .tp-mini strong{font-family:Georgia,'Times New Roman',serif!important;font-weight:500!important;color:#f1e6d2!important}
+        .tp-mini strong{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif!important;font-weight:500!important;color:#f1e6d2!important}
         .tp-drawer{background:radial-gradient(circle at 10% 5%,rgba(211,181,116,.06),transparent 26%),linear-gradient(180deg,#090e0b,#030503)!important}
         .tp-profile{background:linear-gradient(180deg,#0c120e,#050805)!important;border-color:rgba(211,181,116,.34)!important}
         @media(max-width:520px){
@@ -2419,7 +2419,7 @@
         .tp-home-today-title h2{
           margin:0;
           color:#f3eadb;
-          font-family:Georgia,"Times New Roman",serif;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size:25px;
           line-height:1.02;
           font-weight:500;
@@ -2963,7 +2963,7 @@
         .tp-map-heading-copy h2{
           margin:0;
           color:#f1f5f9;
-          font-family:Georgia,'Times New Roman',serif;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size:clamp(20px,3vw,27px);
           line-height:1.05;
           font-weight:700;
@@ -3462,7 +3462,7 @@
         }
         .tp-map-heading-copy h2{
           color:#f4f4f0!important;
-          font-family:Georgia,'Times New Roman',serif!important;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif!important;
           font-size:27px!important;
           line-height:1.05!important;
           font-weight:700!important;
@@ -4663,7 +4663,7 @@
         }
         .tp-map-heading-icon svg{filter:drop-shadow(0 0 7px rgba(34,197,94,.45))}
         .tp-map-heading-copy h2{
-          font-family:Georgia,'Times New Roman',serif!important;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif!important;
           font-weight:600!important;
           letter-spacing:-.025em!important;
           color:#f1f5f9!important;

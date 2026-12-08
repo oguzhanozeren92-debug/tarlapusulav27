@@ -2382,10 +2382,10 @@ const WEATHER_STYLES = `
   .tp-wxr-brand{text-align:center;line-height:1}
   .tp-wxr-brand>span{display:block;height:12px;color:var(--wxr-gold);font-size:16px}
   .tp-wxr-brand strong,.tp-wxr-section-title h2,.tp-wxr-alert h3{
-    font-family:Georgia,"Times New Roman",serif;font-weight:500
+    font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-weight:500
   }
   .tp-wxr-brand strong{display:block;font-size:25px;color:#f0e5d1}
-  .tp-wxr-brand small{display:block;margin-top:5px;color:#b9a88d;font-family:Georgia,serif;font-size:11px}
+  .tp-wxr-brand small{display:block;margin-top:5px;color:#b9a88d;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:11px}
 
   .tp-wxr-main{width:min(100% - 28px,760px);margin:0 auto;padding:80px 0 34px}
 
@@ -2399,12 +2399,12 @@ const WEATHER_STYLES = `
   .tp-wxr-field{display:flex;align-items:center;min-width:0;gap:9px}
   .tp-wxr-pin{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(105,207,129,.25);border-radius:11px;color:#9de3aa;background:#07110a}
   .tp-wxr-field label{min-width:0;display:block}
-  .tp-wxr-field select{max-width:230px;border:0;outline:0;background:transparent;color:var(--wxr-cream);font-family:Georgia,serif;font-size:16px}
+  .tp-wxr-field select{max-width:230px;border:0;outline:0;background:transparent;color:var(--wxr-cream);font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:16px}
   .tp-wxr-field option{background:#07100b}
   .tp-wxr-field small{display:block;margin-top:3px;color:#89c693;font-size:9px}
   .tp-wxr-compare{
     flex:0 0 auto;height:37px;border:1px solid rgba(104,206,129,.28);border-radius:999px;padding:0 13px;
-    display:flex;align-items:center;gap:7px;background:#08120b;color:#dcd1bd;font-family:Georgia,serif;font-size:11px;
+    display:flex;align-items:center;gap:7px;background:#08120b;color:#dcd1bd;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:11px;
   }
   .tp-wxr-compare span{color:#69d888}
 
@@ -2426,8 +2426,8 @@ const WEATHER_STYLES = `
   .tp-wxr-big-weather{height:120px;position:relative;display:grid;place-items:center;color:#f3c05a}
   .tp-wxr-weather-halo{position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(238,186,69,.20),transparent 68%);filter:blur(5px)}
   .tp-wxr-current-copy{min-width:0}
-  .tp-wxr-temp{display:block;font-family:Georgia,serif;font-size:45px;font-weight:500;line-height:1;color:#f2eadb}
-  .tp-wxr-current-copy h2{margin:5px 0 10px;font-family:Georgia,serif;font-size:15px;font-weight:500;color:#e5dbc9}
+  .tp-wxr-temp{display:block;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:45px;font-weight:500;line-height:1;color:#f2eadb}
+  .tp-wxr-current-copy h2{margin:5px 0 10px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:15px;font-weight:500;color:#e5dbc9}
   .tp-wxr-minmax{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tp-wxr-minmax span{display:grid;grid-template-columns:17px 1fr;column-gap:4px;align-items:center}
   .tp-wxr-minmax svg{color:#78d98b}
@@ -2438,11 +2438,11 @@ const WEATHER_STYLES = `
   .tp-wxr-weather-stats span{display:grid;grid-template-columns:18px 1fr;gap:2px 5px;align-items:center;padding:0 7px;border-right:1px solid rgba(202,171,104,.12)}
   .tp-wxr-weather-stats span:last-child{border-right:0}
   .tp-wxr-weather-stats svg{grid-row:1/3;color:#d5ddcf}
-  .tp-wxr-weather-stats b{font-family:Georgia,serif;font-size:12px;color:#eee5d6}
+  .tp-wxr-weather-stats b{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:12px;color:#eee5d6}
   .tp-wxr-weather-stats small{font-size:7px;color:#777d76}
   .tp-wxr-refresh{margin-top:8px;border:0;background:transparent;color:#7bca87;display:flex;align-items:center;gap:6px;font-size:8px}
 
-  .tp-wxr-card-title{display:flex;align-items:center;gap:7px;color:#d8d0bf;font-family:Georgia,serif;font-size:12px}
+  .tp-wxr-card-title{display:flex;align-items:center;gap:7px;color:#d8d0bf;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:12px}
   .tp-wxr-card-title span{color:#72d38a}
   .tp-wxr-card-title.gold{color:var(--wxr-gold)}
   .tp-wxr-impact-message{
@@ -2450,11 +2450,11 @@ const WEATHER_STYLES = `
     display:grid;grid-template-columns:43px 1fr;gap:10px;align-items:center;background:rgba(7,16,10,.72)
   }
   .tp-wxr-impact-message>span{width:43px;height:43px;display:grid;place-items:center;border:1px solid rgba(98,219,126,.35);border-radius:50%;color:#6ddf89;box-shadow:0 0 16px rgba(91,221,124,.14)}
-  .tp-wxr-impact-message p{margin:0;color:#e2d9c8;font-family:Georgia,serif;font-size:13px;line-height:1.35}
+  .tp-wxr-impact-message p{margin:0;color:#e2d9c8;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:13px;line-height:1.35}
   .tp-wxr-risks{margin-top:8px}
-  .tp-wxr-risks div{display:grid;grid-template-columns:1fr 58px 64px;gap:7px;align-items:center;padding:8px 1px;border-bottom:1px solid rgba(202,171,104,.11);font-family:Georgia,serif;font-size:10px}
+  .tp-wxr-risks div{display:grid;grid-template-columns:1fr 58px 64px;gap:7px;align-items:center;padding:8px 1px;border-bottom:1px solid rgba(202,171,104,.11);font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:10px}
   .tp-wxr-risks span{color:#c8beac}.tp-wxr-risks b{color:#65d485;font-weight:500}.tp-wxr-risks b.warn{color:#e4b85f}.tp-wxr-risks strong{text-align:right;color:#e8dfd0;font-weight:500}
-  .tp-wxr-detail-btn{width:100%;margin-top:8px;border:0;border-top:1px solid rgba(202,171,104,.15);padding:10px 0 0;display:flex;justify-content:space-between;background:transparent;color:#d9b979;font-family:Georgia,serif;font-size:10px}
+  .tp-wxr-detail-btn{width:100%;margin-top:8px;border:0;border-top:1px solid rgba(202,171,104,.15);padding:10px 0 0;display:flex;justify-content:space-between;background:transparent;color:#d9b979;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:10px}
 
   .tp-wxr-forecast{margin-top:18px;scroll-margin-top:90px}
   .tp-wxr-section-title{display:flex;align-items:center;gap:8px;margin:0 2px 9px}
@@ -2463,7 +2463,7 @@ const WEATHER_STYLES = `
   .tp-wxr-table-scroll{overflow-x:auto}
   .tp-wxr-table{width:100%;min-width:620px;border-collapse:collapse;table-layout:fixed}
   .tp-wxr-table th,.tp-wxr-table td{border-right:1px solid rgba(202,171,104,.12);border-bottom:1px solid rgba(202,171,104,.12)}
-  .tp-wxr-table th{height:48px;padding:7px;color:#d5cbb9;background:rgba(7,14,9,.86);font-family:Georgia,serif;font-size:11px;font-weight:500}
+  .tp-wxr-table th{height:48px;padding:7px;color:#d5cbb9;background:rgba(7,14,9,.86);font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:11px;font-weight:500}
   .tp-wxr-table th:first-child,.tp-wxr-table td:first-child{width:68px;text-align:left;padding-left:6px;padding-right:4px}
   .tp-wxr-table td{height:86px;padding:8px;text-align:center}
   .tp-wxr-provider{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -2473,7 +2473,7 @@ const WEATHER_STYLES = `
   .tp-wxr-provider small{color:#65736a;font-size:7px}
   .tp-wxr-day{display:grid;justify-items:center;gap:4px}
   .tp-wxr-day>span{height:32px;color:#efc256}
-  .tp-wxr-day strong{white-space:nowrap;color:#eee4d3;font-family:Georgia,serif;font-size:11px;font-weight:500}
+  .tp-wxr-day strong{white-space:nowrap;color:#eee4d3;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:11px;font-weight:500}
   .tp-wxr-day small{color:#68cfe3;font-size:8px}
   .tp-wxr-none{color:#47534b}
   .tp-wxr-table-footer{min-height:37px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#817d73;font-size:8px}
@@ -2491,9 +2491,9 @@ const WEATHER_STYLES = `
   .tp-wxr-details{margin-top:14px}
   .tp-wxr-detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .tp-wxr-details article{min-height:126px;border-radius:16px;padding:12px}
-  .tp-wxr-details article>span{display:flex;align-items:center;gap:5px;color:#d5cbb9;font-family:Georgia,serif;font-size:10px}
+  .tp-wxr-details article>span{display:flex;align-items:center;gap:5px;color:#d5cbb9;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:10px}
   .tp-wxr-details article>span svg{color:#74d794}
-  .tp-wxr-details article>strong{display:block;margin-top:11px;color:#ece2d1;font-family:Georgia,serif;font-size:17px;font-weight:500}
+  .tp-wxr-details article>strong{display:block;margin-top:11px;color:#ece2d1;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:17px;font-weight:500}
   .tp-wxr-details article>small{display:block;margin-top:3px;color:#797c74;font-size:7px}
   .tp-wxr-bars{height:35px;margin-top:11px;display:flex;align-items:flex-end;gap:4px}.tp-wxr-bars i{width:5px;background:#67d889;border-radius:2px}
   .tp-wxr-line{height:35px;margin-top:11px;position:relative}.tp-wxr-line:before{content:"";position:absolute;left:0;right:0;top:18px;height:1px;background:#39774a;transform:rotate(3deg)}.tp-wxr-line i{position:absolute;width:5px;height:5px;border-radius:50%;background:#78e496;right:18%;top:14px}
@@ -2502,17 +2502,17 @@ const WEATHER_STYLES = `
 
   .tp-wxr-pusula{margin-top:12px;min-height:83px;border-radius:18px;padding:12px 15px;display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
   .tp-wxr-pusula-icon{width:45px;height:45px;border:1px solid rgba(111,208,130,.30);border-radius:50%;display:grid;place-items:center;color:#a7d991;box-shadow:0 0 17px rgba(92,201,116,.08)}
-  .tp-wxr-pusula strong{color:#d6b778;font-family:Georgia,serif;font-weight:500}.tp-wxr-pusula p{margin:4px 0 0;color:#958f82;font-family:Georgia,serif;font-size:9px;line-height:1.45}.tp-wxr-pusula small{max-width:140px;color:#70c986;font-size:7px;text-align:right}
+  .tp-wxr-pusula strong{color:#d6b778;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-weight:500}.tp-wxr-pusula p{margin:4px 0 0;color:#958f82;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:9px;line-height:1.45}.tp-wxr-pusula small{max-width:140px;color:#70c986;font-size:7px;text-align:right}
 
   .tp-wxr-drawer-layer{position:fixed;inset:0;z-index:100}
   .tp-wxr-backdrop{position:absolute;inset:0;border:0;background:rgba(0,0,0,.67);backdrop-filter:blur(5px)}
   .tp-wxr-drawer{position:absolute;inset:0 auto 0 0;width:min(82vw,340px);padding:22px 16px;background:radial-gradient(circle at 20% 0,rgba(196,157,78,.07),transparent 30%),linear-gradient(180deg,#08100b,#020503);border-right:1px solid var(--wxr-line);box-shadow:22px 0 55px rgba(0,0,0,.5)}
-  .tp-wxr-drawer-brand{display:flex;align-items:center;gap:9px;padding:5px 7px 18px;border-bottom:1px solid rgba(202,171,104,.14);color:#d5b470}.tp-wxr-drawer-brand strong{font-family:Georgia,serif;font-size:18px}
+  .tp-wxr-drawer-brand{display:flex;align-items:center;gap:9px;padding:5px 7px 18px;border-bottom:1px solid rgba(202,171,104,.14);color:#d5b470}.tp-wxr-drawer-brand strong{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;font-size:18px}
   .tp-wxr-drawer nav{display:grid;gap:5px;margin-top:15px}.tp-wxr-drawer nav button{min-height:45px;border:1px solid transparent;border-bottom-color:rgba(202,171,104,.11);background:transparent;color:#c8c0b2;display:grid;grid-template-columns:35px 1fr 18px;align-items:center;text-align:left}.tp-wxr-drawer nav button.active{border-color:rgba(111,207,129,.22);border-radius:12px;background:rgba(18,37,24,.55);color:#9ed8a5}.tp-wxr-drawer nav button>span{color:#83cd90}.tp-wxr-drawer nav strong{font-size:10px}
 
   .tp-wxv2-empty-page{min-height:100vh;display:grid;place-items:center;padding:20px;background:#020503}
   .tp-wxv2-empty-card{width:min(100%,420px);border:1px solid var(--wxr-line);border-radius:20px;padding:28px;background:var(--wxr-card);color:#978f82;text-align:center}
-  .tp-wxv2-empty-card h1{font-family:Georgia,serif;color:var(--wxr-cream)}.tp-wxv2-empty-card button{border:1px solid rgba(111,207,129,.25);border-radius:999px;background:#0b170e;color:#b7dbbd;padding:9px 13px}
+  .tp-wxv2-empty-card h1{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;color:var(--wxr-cream)}.tp-wxv2-empty-card button{border:1px solid rgba(111,207,129,.25);border-radius:999px;background:#0b170e;color:#b7dbbd;padding:9px 13px}
 
   @media(max-width:620px){
     .tp-wxr-main{width:min(100% - 18px,760px)}

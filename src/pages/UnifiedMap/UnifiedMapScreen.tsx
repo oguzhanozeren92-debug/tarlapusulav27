@@ -3593,7 +3593,7 @@ function Metric({ label, value }: { label: string; value: unknown }) {
 }
 
 const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-const DISPLAY = 'Georgia, "Times New Roman", serif';
+const DISPLAY = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 const styles: Record<string, CSSProperties> = {
   page: {

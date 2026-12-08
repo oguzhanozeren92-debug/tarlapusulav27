@@ -84,7 +84,7 @@
 }
 
 .tp-intro-brand strong{
-  font-family:Georgia,Cambria,"Times New Roman",serif;
+  font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size:18px;
   letter-spacing:.01em;
   font-weight:600;
@@ -162,7 +162,7 @@
 .tp-intro-copy h1{
   margin:0;
   max-width:560px;
-  font-family:Georgia,Cambria,"Times New Roman",serif;
+  font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size:clamp(36px,4.4vw,62px);
   line-height:1.02;
   letter-spacing:-.035em;
@@ -374,7 +374,7 @@
   position:relative;
   z-index:2;
   margin-top:8px;
-  font-family:Georgia,Cambria,"Times New Roman",serif;
+  font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size:46px;
   font-weight:500;
   color:#DCE7D9;
@@ -449,7 +449,7 @@
 }
 
 .tp-intro-points-head span{
-  font-family:Georgia,Cambria,"Times New Roman",serif;
+  font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color:#DDE7DA;
   font-size:38px;
 }

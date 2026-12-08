@@ -62,7 +62,7 @@
 .tp-nutrition-brand strong {
   display: block;
   color: var(--nutrition-heading);
-  font: 600 15px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 15px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-brand small {
@@ -171,7 +171,7 @@
 .tp-nutrition-topbar strong {
   display: block;
   color: var(--nutrition-heading);
-  font: 600 16px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 16px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-topbar small {
@@ -230,7 +230,7 @@
 .tp-nutrition-heading h1 {
   margin: 6px 0 0;
   color: var(--nutrition-heading);
-  font: 500 clamp(30px,3.6vw,45px)/1.03 Georgia, Cambria, "Times New Roman", serif;
+  font: 500 clamp(30px,3.6vw,45px)/1.03 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: -.03em;
 }
 
@@ -327,7 +327,7 @@
 .tp-nutrition-section-head h2 {
   margin: 4px 0 0;
   color: var(--nutrition-heading);
-  font: 500 21px Georgia, Cambria, "Times New Roman", serif;
+  font: 500 21px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-section-head > button {
@@ -479,7 +479,7 @@
 .tp-nutrition-text-panel h3 {
   margin: 4px 0 0;
   color: var(--nutrition-heading);
-  font: 500 18px Georgia, Cambria, "Times New Roman", serif;
+  font: 500 18px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-detail-top h2 b {
@@ -579,7 +579,7 @@
   border-radius: 10px;
   background: #0A100C;
   color: var(--nutrition-sage);
-  font: 600 13px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 13px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-nutrient-list .copy {
@@ -755,7 +755,7 @@
 .tp-nutrition-definition h3 {
   margin: 4px 0 0;
   color: var(--nutrition-heading);
-  font: 500 21px Georgia, Cambria, "Times New Roman", serif;
+  font: 500 21px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-definition > p {
@@ -1175,7 +1175,7 @@
 .tp-nutrition-bottom-cta h2 {
   margin: 5px 0 0;
   color: var(--nutrition-heading);
-  font: 500 21px/1.1 Georgia, Cambria, "Times New Roman", serif;
+  font: 500 21px/1.1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-bottom-cta p {
@@ -1244,7 +1244,7 @@
 
 .tp-nutrition-drawer-head strong {
   color: var(--nutrition-heading);
-  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-drawer-head > button {

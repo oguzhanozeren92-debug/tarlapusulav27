@@ -1235,3 +1235,88 @@
   background: #f8fbf8; color: #1d3326; padding: 10px; font: inherit; font-size: 14px;
 }
 .pusula-guide__calendar-action small { color: #bfdfc9; line-height: 1.45; }
+
+/* =========================================================
+   TEK TEMA: beyaz zemin + siyah yazı (eski yeşil konuşma balonu kaldırıldı).
+   Bütün metinler koyu, butonlar siyah/beyaz; yazı tipi her yerde Inter.
+   ========================================================= */
+.pusula-guide,
+.pusula-guide * {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+.pusula-guide__speech {
+  background: #ffffff !important;
+  border: 1px solid #e2e6ea !important;
+  color: #171a1f !important;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: none !important;
+}
+.pusula-guide__speech::before,
+.pusula-guide__speech::after {
+  background: #ffffff !important;
+  border-color: #e2e6ea !important;
+}
+.pusula-guide__speech strong,
+.pusula-guide__message-heading strong,
+.pusula-guide__context strong {
+  color: #171a1f !important;
+}
+.pusula-guide__speech p,
+.pusula-guide__message p,
+.pusula-guide__section p,
+.pusula-guide__evidence p,
+.pusula-guide__calendar-action p,
+.pusula-guide__calendar-action label,
+.pusula-guide__typing {
+  color: #2b333c !important;
+}
+.pusula-guide__message-heading span,
+.pusula-guide__meta span,
+.pusula-guide__context time,
+.pusula-guide__section-label,
+.pusula-guide__feedback-label,
+.pusula-guide__calendar-action small {
+  color: #5b6570 !important;
+}
+.pusula-guide__evidence,
+.pusula-guide__calendar-action {
+  background: #f4f6f8 !important;
+  border-color: #e2e6ea !important;
+}
+.pusula-guide__wave i { background: #171a1f !important; }
+.pusula-guide__close {
+  background: #ffffff !important;
+  border: 1px solid #dce1e6 !important;
+  color: #171a1f !important;
+}
+.pusula-guide__open-action button,
+.pusula-guide__calendar-controls button,
+.pusula-guide__followup-options button[aria-pressed="true"] {
+  background: #171a1f !important;
+  border: 1px solid #171a1f !important;
+  color: #ffffff !important;
+}
+.pusula-guide__followup-options button,
+.pusula-guide__feedback-button,
+.pusula-guide__feedback-reasons button {
+  background: #ffffff !important;
+  border: 1px solid #cfd5db !important;
+  color: #171a1f !important;
+}
+.pusula-guide__feedback-button--like.is-selected,
+.pusula-guide__feedback-reasons button.is-selected {
+  background: #ddf3e4 !important;
+  border-color: #a9dcbb !important;
+  color: #17663a !important;
+}
+.pusula-guide__feedback-button--dislike.is-selected {
+  background: #fde4e1 !important;
+  border-color: #f5b8b1 !important;
+  color: #a3170f !important;
+}
+.pusula-guide__calendar-controls input,
+.pusula-guide__calendar-action textarea {
+  background: #ffffff !important;
+  border: 1px solid #cfd5db !important;
+  color: #171a1f !important;
+}

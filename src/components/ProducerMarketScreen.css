@@ -69,7 +69,7 @@
 .tp-producer-market-brand strong {
   display: block;
   color: var(--pm-heading);
-  font: 600 15px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 15px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-brand small {
@@ -223,7 +223,7 @@
 .tp-producer-market-topbar strong {
   display: block;
   color: var(--pm-heading);
-  font: 600 16px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 16px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-topbar small {
@@ -465,14 +465,14 @@
 .tp-producer-market-listing-head h1 {
   margin: 5px 0 0;
   color: var(--pm-heading);
-  font: 500 clamp(27px,3vw,38px)/1.04 Georgia, Cambria, "Times New Roman", serif;
+  font: 500 clamp(27px,3vw,38px)/1.04 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: -.03em;
 }
 
 .tp-producer-market-listing-head > strong {
   flex: 0 0 auto;
   color: var(--pm-green);
-  font: 600 26px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 26px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-listing-head > strong small {
@@ -629,7 +629,7 @@
 .tp-producer-market-profile strong {
   margin-top: 2px;
   color: var(--pm-heading);
-  font: 600 14px Georgia, Cambria, "Times New Roman", serif;
+  font: 600 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-profile span {
@@ -740,7 +740,7 @@
 .tp-producer-market-notifications-card h2 {
   margin: 4px 0 0;
   color: var(--pm-heading);
-  font: 500 18px Georgia, Cambria, "Times New Roman", serif;
+  font: 500 18px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-comments-head .controls {
@@ -1286,7 +1286,7 @@
 
 .tp-producer-market-drawer-head strong {
   color: var(--pm-heading);
-  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-drawer-head > button {
@@ -1358,7 +1358,7 @@
 .tp-producer-market-modal-head h2 {
   margin: 4px 0 0;
   color: var(--pm-heading);
-  font: 500 20px Georgia, Cambria, "Times New Roman", serif;
+  font: 500 20px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-producer-market-modal-head > button {

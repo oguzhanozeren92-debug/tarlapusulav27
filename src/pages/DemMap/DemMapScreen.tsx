@@ -903,7 +903,7 @@ const styles: Record<
   title: {
     margin: '2px 0 0',
     color: '#e4decc',
-    fontFamily: 'Georgia, serif',
+    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
     fontSize: 24,
     fontWeight: 500,
   },

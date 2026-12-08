@@ -56,7 +56,7 @@
 .tp-market-ref-heading h1 {
   margin: 5px 0 4px;
   color: var(--mpr-cream);
-  font: 500 clamp(32px,4vw,46px) Georgia, "Times New Roman", serif;
+  font: 500 clamp(32px,4vw,46px) Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: -.035em;
 }
 
@@ -192,7 +192,7 @@
 .tp-market-ref-card-head h2 {
   margin: 5px 0 0;
   color: #e9dfcc;
-  font: 500 17px Georgia, "Times New Roman", serif;
+  font: 500 17px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-card-head select,
@@ -385,7 +385,7 @@
 .tp-market-ref-crop-footer strong {
   margin-top: 7px;
   color: #ded5c5;
-  font: 500 14px Georgia, "Times New Roman", serif;
+  font: 500 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-big-price {
@@ -394,7 +394,7 @@
 
 .tp-market-ref-big-price strong {
   color: #eee4d0;
-  font: 500 27px Georgia, "Times New Roman", serif;
+  font: 500 27px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-big-price > span {
@@ -548,7 +548,7 @@
   max-width: 760px;
   margin-top: 5px;
   color: #d7cebd;
-  font: 500 11px/1.45 Georgia, "Times New Roman", serif;
+  font: 500 11px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-pusula button {
@@ -594,7 +594,7 @@
   display: block;
   margin-top: 9px;
   color: #ded5c5;
-  font: 500 13px Georgia, "Times New Roman", serif;
+  font: 500 13px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-side-stack article p {
@@ -633,7 +633,7 @@
 .tp-market-ref-empty h3 {
   margin: 0;
   color: #d8d0c0;
-  font: 500 14px Georgia, "Times New Roman", serif;
+  font: 500 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-empty p {
@@ -722,7 +722,7 @@
 .tp-market-ref-modal h2 {
   margin: 5px 0 0;
   color: #e7dece;
-  font: 500 18px Georgia, "Times New Roman", serif;
+  font: 500 18px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-market-ref-modal header > button {

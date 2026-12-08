@@ -2298,12 +2298,11 @@ export default function GlobalPusulaBand({
           width:min(calc(100vw - 24px),440px)!important;
           box-sizing:border-box!important;
           padding:17px 17px 15px!important;
-          border:1px solid rgba(166,207,160,.28)!important;
+          border:1px solid #e2e6ea!important;
           border-radius:20px!important;
-          background:
-            radial-gradient(circle at 50% 0%,rgba(90,190,112,.12),transparent 36%),
-            linear-gradient(180deg,rgba(7,17,11,.985),rgba(2,8,5,.992))!important;
-          color:#eee4d0!important;
+          background:#ffffff!important;
+          color:#171a1f!important;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif!important;
           box-shadow:
             0 22px 52px rgba(0,0,0,.46),
             inset 0 1px 0 rgba(255,255,255,.025)!important;
@@ -2319,9 +2318,9 @@ export default function GlobalPusulaBand({
           width:22px!important;
           height:22px!important;
           transform:translateX(-50%) rotate(45deg)!important;
-          border-left:1px solid rgba(166,207,160,.28)!important;
-          border-top:1px solid rgba(166,207,160,.28)!important;
-          background:#07110b!important;
+          border-left:1px solid #e2e6ea!important;
+          border-top:1px solid #e2e6ea!important;
+          background:#ffffff!important;
         }
 
         @keyframes tp-depot-card-in{
@@ -2336,9 +2335,9 @@ export default function GlobalPusulaBand({
           width:31px!important;
           height:31px!important;
           border-radius:50%!important;
-          border:1px solid rgba(210,177,111,.20)!important;
-          background:rgba(255,255,255,.025)!important;
-          color:#c8bfae!important;
+          border:1px solid #dce1e6!important;
+          background:#ffffff!important;
+          color:#171a1f!important;
           font-size:20px!important;
           line-height:1!important;
           display:grid!important;
@@ -2348,7 +2347,7 @@ export default function GlobalPusulaBand({
 
         .tp-depot-pusula-kicker{
           padding-right:38px!important;
-          color:#a6cfa0!important;
+          color:#68727d!important;
           font-family:Inter,sans-serif!important;
           font-size:9px!important;
           font-weight:800!important;
@@ -2359,19 +2358,23 @@ export default function GlobalPusulaBand({
         .tp-depot-pusula-card h2,
         .tp-interactive-pusula-card h2{
           margin:7px 38px 7px 0!important;
-          color:#f4ead7!important;
-          font-family:'Cinzel',serif!important;
+          color:#171a1f!important;
+          -webkit-text-fill-color:#171a1f!important;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif!important;
           font-size:18px!important;
           line-height:1.28!important;
-          font-weight:700!important;
+          font-weight:800!important;
+          text-transform:none!important;
+          letter-spacing:0!important;
         }
 
         .tp-depot-pusula-card p,
         .tp-interactive-pusula-card p{
           margin:0!important;
-          color:#c8bfae!important;
+          color:#3b4550!important;
+          -webkit-text-fill-color:#3b4550!important;
           font-family:Inter,sans-serif!important;
-          font-size:12.5px!important;
+          font-size:13px!important;
           line-height:1.55!important;
         }
 
@@ -2386,20 +2389,22 @@ export default function GlobalPusulaBand({
           min-height:40px!important;
           padding:0 13px!important;
           border-radius:12px!important;
-          border:1px solid rgba(166,207,160,.34)!important;
-          background:linear-gradient(180deg,rgba(36,77,45,.96),rgba(18,47,27,.98))!important;
-          color:#eaf4e8!important;
+          border:1px solid #171a1f!important;
+          background:#171a1f!important;
+          color:#ffffff!important;
+          -webkit-text-fill-color:#ffffff!important;
           font-family:Inter,sans-serif!important;
-          font-size:11px!important;
+          font-size:12px!important;
           font-weight:700!important;
           cursor:pointer!important;
           box-shadow:inset 0 1px 0 rgba(255,255,255,.025)!important;
         }
 
         .tp-depot-pusula-actions button.secondary{
-          border-color:rgba(210,177,111,.20)!important;
-          background:rgba(255,255,255,.025)!important;
-          color:#d4cbb9!important;
+          border-color:#cfd5db!important;
+          background:#ffffff!important;
+          color:#171a1f!important;
+          -webkit-text-fill-color:#171a1f!important;
         }
 
         .tp-global-pusula-anchor img{

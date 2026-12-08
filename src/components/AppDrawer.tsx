@@ -604,7 +604,7 @@ export default function AppDrawer({
         .tp-premium-drawer-brand-name{
           display:block;
           margin-bottom:5px;
-          font-family:Georgia,'Times New Roman',serif;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           color:#efe7d4;
           font-size:23px;
           line-height:1;
@@ -629,7 +629,7 @@ export default function AppDrawer({
           display:block;
           margin-top:3px;
           color:#f1eee5;
-          font-family:Georgia,'Times New Roman',serif;
+          font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size:17px;
           font-weight:600;
           white-space:nowrap;
