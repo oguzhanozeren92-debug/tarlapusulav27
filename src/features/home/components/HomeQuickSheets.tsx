@@ -74,6 +74,8 @@ type Props = {
   ) => void;
   onOpenNotifications: () => void;
   onOpenTask?: (task: FieldTask) => void;
+  /** Ana sayfadaki Bugün kartından seçilen karar: pencere doğrudan ayrıntısıyla açılır. */
+  focusDecision?: HomeTodayDecision | null;
 };
 
 type TodayDecisionKind = 'do' | 'avoid' | 'check' | 'upcoming' | 'data';
@@ -526,6 +528,7 @@ export default function HomeQuickSheets({
   onOpenDecision,
   onOpenNotifications,
   onOpenTask,
+  focusDecision = null,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastActiveRef = useRef<'today' | 'notifications'>('today');
@@ -533,6 +536,9 @@ export default function HomeQuickSheets({
   const [expandedNotificationId, setExpandedNotificationId] = useState<string | null>(null);
   const [completedDecisionIds, setCompletedDecisionIds] = useState<Set<string>>(() => new Set());
   const [missingFormOpen, setMissingFormOpen] = useState(false);
+  useEffect(() => {
+    if (active === 'today' && focusDecision) setSelectedDecision(focusDecision);
+  }, [active, focusDecision]);
   const [missingSaving, setMissingSaving] = useState(false);
   const [missingError, setMissingError] = useState<string | null>(null);
   const [missingSuccess, setMissingSuccess] = useState<string | null>(null);

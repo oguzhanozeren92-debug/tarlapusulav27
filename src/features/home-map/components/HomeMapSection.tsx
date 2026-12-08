@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Bell, ChevronDown, ClipboardList, Gauge, ListTodo, Map as MapIcon, MapPin, Plus } from 'lucide-react';
+import { Bell, ChevronDown, Gauge, Map as MapIcon, MapPin, Plus } from 'lucide-react';
 import FieldMap from '../../../components/FieldMap';
 import {
   formatHomeSatelliteDate,
@@ -60,8 +60,6 @@ export default function HomeMapSection({
   setHomeFieldId,
   setFieldControlFieldId,
   onAddField,
-  onOpenTasks,
-  onOpenToday,
   onOpenNotifications,
   onOpenFieldStatus,
   notificationCount = 0,
@@ -164,16 +162,7 @@ export default function HomeMapSection({
             </div>
             <small>{homeField?.crop || 'Ürün belirtilmedi'} · {homeField?.area || '—'} da</small>
           </div>
-          <button
-            type="button"
-            className="tp-add-field-3d tp-map-tasks-btn"
-            onClick={() => onOpenTasks?.()}
-            aria-label="Görevlerim"
-            title="Görevlerim"
-          >
-            <ListTodo size={23} strokeWidth={1.9} />
-          </button>
-
+          {/* Görevler ve Bugün artık ana sayfadaki Bugün kartında. */}
           <button
             type="button"
             className="tp-mf-quick-action tp-mf-quick-inline tp-mf-quick-field-status"
@@ -183,17 +172,6 @@ export default function HomeMapSection({
             title="Tarla Durumu"
           >
             <Gauge size={19} strokeWidth={1.9} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className="tp-mf-quick-action tp-mf-quick-inline tp-mf-quick-today"
-            onClick={() => onOpenToday?.()}
-            aria-label="Bugün ne yapmalısın?"
-            aria-haspopup="dialog"
-            title="Bugün ne yapmalısın?"
-          >
-            <ClipboardList size={19} strokeWidth={1.9} aria-hidden="true" />
           </button>
 
           <button

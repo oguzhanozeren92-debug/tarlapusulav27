@@ -1,0 +1,60 @@
+/* Ana sayfa · Bugün kartı (koyu tema, ana sayfa renkleri) */
+.tp-today-card {
+  margin: 12px 12px 10px;
+  padding: 13px 13px 11px;
+  border: 1px solid rgba(211, 181, 116, 0.26);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(16, 26, 19, 0.96), rgba(6, 11, 8, 0.98));
+  color: #f1e6d2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+.tp-today-card header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.tp-today-card header > span {
+  width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center;
+  border-radius: 11px; background: rgba(211, 181, 116, 0.14); color: #d3b574;
+}
+.tp-today-card header small {
+  display: block; color: #a9b8ad; font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tp-today-card header strong { display: block; font-size: 15.5px; font-weight: 850; color: #f4ede0; }
+
+.tp-today-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.tp-today-card li button {
+  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) 16px; align-items: center; gap: 10px;
+  padding: 10px 10px; border: 1px solid rgba(154, 191, 164, 0.16); border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035); color: inherit; text-align: left; cursor: pointer;
+}
+.tp-today-card li button > span { min-width: 0; display: grid; gap: 2px; }
+.tp-today-card li strong {
+  font-size: 13.5px; font-weight: 800; color: #f4ede0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tp-today-card li em {
+  font-style: normal; font-size: 11.5px; color: #a9b8ad; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tp-today-card li b {
+  min-width: 58px; padding: 4px 7px; border-radius: 999px; text-align: center;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.04em;
+}
+.tp-today-card b.tone-danger { background: #5a1d1d; color: #ffb4a8; }
+.tp-today-card b.tone-warn { background: #4e3a12; color: #f3cf7c; }
+.tp-today-card b.tone-ok { background: #1d4a2c; color: #9fe3b5; }
+.tp-today-card b.tone-info { background: #22303a; color: #a9c4d6; }
+
+.tp-today-empty { margin: 2px 0 4px; font-size: 12.5px; color: #a9b8ad; line-height: 1.4; }
+
+.tp-today-card footer { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; margin-top: 10px; }
+.tp-today-card footer button {
+  min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 10px; border: 1px solid rgba(211, 181, 116, 0.28); border-radius: 11px;
+  background: rgba(211, 181, 116, 0.08); color: #ecdcb8; font-size: 12px; font-weight: 800; cursor: pointer;
+  white-space: nowrap;
+}
+.tp-today-card footer button:first-child { background: #d3b574; color: #15120a; border-color: #d3b574; }
+
+@media (max-width: 360px) {
+  .tp-today-card { margin-inline: 8px; padding: 11px; }
+  .tp-today-card footer button { font-size: 11px; padding: 0 7px; }
+}

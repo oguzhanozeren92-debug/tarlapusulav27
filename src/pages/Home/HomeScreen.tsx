@@ -20,6 +20,7 @@ import PusulaFieldEventSheet from '../../features/field-events/components/Pusula
 import { usePusulaFieldEventPrompt } from '../../features/field-events/hooks/usePusulaFieldEventPrompt';
 import HomeQuickSheets from '../../features/home/components/HomeQuickSheets';
 import HomeTasksSheet from '../../features/tasks/components/HomeTasksSheet';
+import HomeTodayCard from '../../features/home/components/HomeTodayCard';
 import FieldStatusCenter from '../../features/field-status/components/FieldStatusCenter';
 import type { FieldTask } from '../../features/tasks/services/fieldTasks.service';
 import { useFieldTasks } from '../../features/tasks/hooks/useFieldTasks';
@@ -200,6 +201,7 @@ export default function HomeScreen(props: HomeScreenProps) {
   const [fieldOperationOpen, setFieldOperationOpen] = useState(false);
   const [fieldsSheetOpen, setFieldsSheetOpen] = useState(false);
   const [quickSheet, setQuickSheet] = useState<'today' | 'notifications' | null>(null);
+  const [todayFocusDecision, setTodayFocusDecision] = useState<HomeTodayDecision | null>(null);
   const [tasksOpen, setTasksOpen] = useState(false);
   // A due task discovered on another screen opens the actual task sheet
   // when Home mounts; it is not just a route to an unrelated calendar view.
@@ -1669,6 +1671,32 @@ export default function HomeScreen(props: HomeScreenProps) {
         />
 
         <main className="tp-main">
+          {homeField && !homeField.demo ? (
+            <HomeTodayCard
+              fieldName={String(homeField?.name ?? 'Tarlan')}
+              decisions={todayDecisionCards}
+              tasks={homeTasks.tasks}
+              notifications={visibleHomeSystemNotifications}
+              onOpenDecision={(decision) => {
+                setTodayFocusDecision(decision);
+                setQuickSheet('today');
+              }}
+              onOpenTask={openFieldTask}
+              onOpenAll={() => {
+                setTodayFocusDecision(null);
+                setQuickSheet('today');
+              }}
+              onOpenTasks={() => setTasksOpen(true)}
+              onOpenFieldStatus={() => {
+                setQuickSheet(null);
+                setTasksOpen(false);
+                setFieldStatusInitialTab('summary');
+                setFieldStatusInitialActionTarget(null);
+                setFieldStatusOpen(true);
+              }}
+            />
+          ) : null}
+
           <div className="tp-home-map-pusula-shell">
             <HomeMapSection
               onOpenToday={() => setQuickSheet('today')}
@@ -1912,7 +1940,11 @@ export default function HomeScreen(props: HomeScreenProps) {
 
           <HomeQuickSheets
             active={quickSheet}
-            onClose={() => setQuickSheet(null)}
+            focusDecision={todayFocusDecision}
+            onClose={() => {
+              setQuickSheet(null);
+              setTodayFocusDecision(null);
+            }}
             decisions={todayDecisionCards}
             sprayWeather={homeField && !homeField.demo ? (
               decisionPhenology?.dataStatus === 'usable' && decisionPhenology.stage === 'post_harvest'

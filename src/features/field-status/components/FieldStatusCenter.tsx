@@ -602,6 +602,7 @@ export default function FieldStatusCenter({
   fieldEventCandidate = null,
 }: Props) {
   const [tab, setTab] = useState<FieldStatusTabKey>('summary');
+  const [summaryMore, setSummaryMore] = useState(false);
   const [signals, setSignals] = useState<FieldScientificSignals>(EMPTY_SIGNALS);
   const [signalsLoading, setSignalsLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -2022,7 +2023,7 @@ export default function FieldStatusCenter({
                 </button>
               ) : null}
 
-              <div className="tp-field-status-summary-grid">
+              <div className={`tp-field-status-summary-grid${summaryMore ? '' : ' is-collapsed'}`}>
                 <button type="button" onClick={() => setTab('plant')}>
                   <Leaf size={18} />
                   <span>
@@ -2101,6 +2102,14 @@ export default function FieldStatusCenter({
                   <ChevronRight className={workabilityOpen ? 'is-open' : ''} size={17} />
                 </button>
               </div>
+              <button
+                type="button"
+                className="tp-field-status-more-toggle"
+                aria-expanded={summaryMore}
+                onClick={() => setSummaryMore((value) => !value)}
+              >
+                {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, uyarılar, veri, yabancı ot…)'}
+              </button>
 
               {workabilityOpen ? (
                 <section className="tp-field-status-workability-detail" aria-label="Tarlaya girilebilirlik ayrıntısı">

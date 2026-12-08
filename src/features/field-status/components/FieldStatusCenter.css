@@ -657,7 +657,7 @@
 
 /* Harita araç çubuğunda Tarla Durumu dahil aksiyonlar. */
 html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
-  grid-template-columns: 38px minmax(0, 1fr) repeat(5, 38px) !important;
+  grid-template-columns: 38px minmax(0, 1fr) repeat(3, 38px) !important;
   gap: 5px !important;
 }
 
@@ -670,7 +670,7 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   .tp-field-status-soil-profile span { font-size: 8.2px; }
 
   html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
-    grid-template-columns: 34px minmax(0, 1fr) repeat(5, 34px) !important;
+    grid-template-columns: 34px minmax(0, 1fr) repeat(3, 34px) !important;
     gap: 3px !important;
   }
   html body .tp-v1 .tp-map-first-shell .tp-field-toolbar .tp-mf-quick-action,
@@ -1897,4 +1897,23 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
     min-height:49px;
     padding:8px 10px;
   }
+}
+
+/* Özet sadeleştirme: günlük karar veren 4 başlık (bitki, sulama, uyarılar, tarlaya giriş) görünür;
+   verim, toprak, veri ve yabancı ot "Diğer başlıklar" ile açılır. */
+.tp-field-status-summary-grid.is-collapsed > button:nth-child(2),
+.tp-field-status-summary-grid.is-collapsed > button:nth-child(3),
+.tp-field-status-summary-grid.is-collapsed > button:nth-child(6),
+.tp-field-status-summary-grid.is-collapsed > button:nth-child(7) { display: none; }
+.tp-field-status-more-toggle {
+  width: 100%;
+  min-height: 38px;
+  margin-top: -2px;
+  border: 1px dashed #c9cfd5;
+  border-radius: 12px;
+  background: #fff;
+  color: #3b4550;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
 }
