@@ -2,7 +2,7 @@
 // Kararlar, görevler ve önemli bildirimler tek listede birleşir; yalnız en önemli 3 iş görünür.
 // Ayrıntılar mevcut ekranlarda açılır (Bugün penceresi, görevler, tarla durumu).
 import { useMemo } from 'react';
-import { ChevronRight, ClipboardList, Gauge, ListTodo } from 'lucide-react';
+import { ChevronRight, ClipboardList, Gauge, ListTodo, X } from 'lucide-react';
 import type { HomeSystemNotification, HomeTodayDecision } from '../../decision/types/homeDecision';
 import type { FieldTask } from '../../tasks/services/fieldTasks.service';
 import './HomeTodayCard.css';
@@ -39,6 +39,7 @@ export default function HomeTodayCard({
   onOpenAll,
   onOpenTasks,
   onOpenFieldStatus,
+  onClose,
 }: {
   fieldName: string;
   decisions: HomeTodayDecision[];
@@ -49,6 +50,7 @@ export default function HomeTodayCard({
   onOpenAll: () => void;
   onOpenTasks: () => void;
   onOpenFieldStatus: () => void;
+  onClose?: () => void;
 }) {
   const openTasks = useMemo(() => tasks.filter((t) => !t.completed), [tasks]);
 
@@ -99,6 +101,11 @@ export default function HomeTodayCard({
           <small>BUGÜN · {fieldName}</small>
           <strong>{top.length ? 'Bugün yapman gerekenler' : 'Bugün acil bir iş yok'}</strong>
         </div>
+        {onClose ? (
+          <button type="button" className="tp-today-close" aria-label="Kapat" onClick={onClose}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        ) : null}
       </header>
 
       {top.length ? (

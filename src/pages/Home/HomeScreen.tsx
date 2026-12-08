@@ -202,6 +202,7 @@ export default function HomeScreen(props: HomeScreenProps) {
   const [fieldsSheetOpen, setFieldsSheetOpen] = useState(false);
   const [quickSheet, setQuickSheet] = useState<'today' | 'notifications' | null>(null);
   const [todayFocusDecision, setTodayFocusDecision] = useState<HomeTodayDecision | null>(null);
+  const [todayPanelOpen, setTodayPanelOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
   // A due task discovered on another screen opens the actual task sheet
   // when Home mounts; it is not just a route to an unrelated calendar view.
@@ -1365,6 +1366,14 @@ export default function HomeScreen(props: HomeScreenProps) {
       return;
     }
 
+    // Yeni bir Pusula mesajı yoksa logo "Bugün" panelini aşağı doğru açar/kapatır.
+    if (homeField && !homeField.demo) {
+      if (pusulaDecision) setSeenHomePusulaDecisionId(pusulaDecision.id);
+      setHomeHeaderPusulaInsight(null);
+      setTodayPanelOpen((open) => !open);
+      return;
+    }
+
     if (pusulaDecision) {
       setSeenHomePusulaDecisionId(pusulaDecision.id);
       const confidence = pusulaDecision.confidence ?? 'preliminary';
@@ -1625,6 +1634,38 @@ export default function HomeScreen(props: HomeScreenProps) {
           </div>
         </header>
 
+          {todayPanelOpen && homeField && !homeField.demo ? (
+            <div className="tp-today-dropdown" onClick={(event) => { if (event.target === event.currentTarget) setTodayPanelOpen(false); }}>
+            <HomeTodayCard
+              fieldName={String(homeField?.name ?? 'Tarlan')}
+              decisions={todayDecisionCards}
+              tasks={homeTasks.tasks}
+              notifications={visibleHomeSystemNotifications}
+              onOpenDecision={(decision) => {
+                setTodayPanelOpen(false);
+                setTodayFocusDecision(decision);
+                setQuickSheet('today');
+              }}
+              onOpenTask={(task) => { setTodayPanelOpen(false); openFieldTask(task); }}
+              onOpenAll={() => {
+                setTodayPanelOpen(false);
+                setTodayFocusDecision(null);
+                setQuickSheet('today');
+              }}
+              onOpenTasks={() => { setTodayPanelOpen(false); setTasksOpen(true); }}
+              onOpenFieldStatus={() => {
+                setTodayPanelOpen(false);
+                setQuickSheet(null);
+                setTasksOpen(false);
+                setFieldStatusInitialTab('summary');
+                setFieldStatusInitialActionTarget(null);
+                setFieldStatusOpen(true);
+              }}
+              onClose={() => setTodayPanelOpen(false)}
+            />
+            </div>
+          ) : null}
+
         <PusulaFieldEventSheet
           open={fieldEventPrompt.open}
           fieldName={String(homeField?.name ?? 'Tarlan')}
@@ -1671,32 +1712,6 @@ export default function HomeScreen(props: HomeScreenProps) {
         />
 
         <main className="tp-main">
-          {homeField && !homeField.demo ? (
-            <HomeTodayCard
-              fieldName={String(homeField?.name ?? 'Tarlan')}
-              decisions={todayDecisionCards}
-              tasks={homeTasks.tasks}
-              notifications={visibleHomeSystemNotifications}
-              onOpenDecision={(decision) => {
-                setTodayFocusDecision(decision);
-                setQuickSheet('today');
-              }}
-              onOpenTask={openFieldTask}
-              onOpenAll={() => {
-                setTodayFocusDecision(null);
-                setQuickSheet('today');
-              }}
-              onOpenTasks={() => setTasksOpen(true)}
-              onOpenFieldStatus={() => {
-                setQuickSheet(null);
-                setTasksOpen(false);
-                setFieldStatusInitialTab('summary');
-                setFieldStatusInitialActionTarget(null);
-                setFieldStatusOpen(true);
-              }}
-            />
-          ) : null}
-
           <div className="tp-home-map-pusula-shell">
             <HomeMapSection
               onOpenToday={() => setQuickSheet('today')}

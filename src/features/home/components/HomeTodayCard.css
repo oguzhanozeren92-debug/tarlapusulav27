@@ -58,3 +58,33 @@
   .tp-today-card { margin-inline: 8px; padding: 11px; }
   .tp-today-card footer button { font-size: 11px; padding: 0 7px; }
 }
+
+/* Pusula logosuna basınca başlığın altından aşağı açılan panel */
+.tp-today-dropdown {
+  position: fixed;
+  inset: 0;
+  /* Başlığın (z-index 20) altında kalır: Pusula logosu panel açıkken de tıklanabilir. */
+  z-index: 19;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: calc(78px + env(safe-area-inset-top, 0px));
+  background: rgba(0, 0, 0, 0.42);
+  animation: tp-today-fade 0.16s ease-out;
+}
+.tp-today-dropdown .tp-today-card {
+  width: min(94vw, 440px);
+  margin: 8px auto 0;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  transform-origin: top center;
+  animation: tp-today-drop 0.2s ease-out;
+}
+.tp-today-card header > div { flex: 1 1 auto; min-width: 0; }
+.tp-today-close {
+  width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center;
+  border: 1px solid rgba(154, 191, 164, 0.2); border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04); color: #d8cdb6; cursor: pointer;
+}
+@keyframes tp-today-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tp-today-drop { from { opacity: 0; transform: translateY(-10px) scaleY(0.96); } to { opacity: 1; transform: none; } }
