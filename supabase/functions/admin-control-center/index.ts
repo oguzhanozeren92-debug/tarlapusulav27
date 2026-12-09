@@ -82,6 +82,7 @@ async function buildUsers() {
 
   const nativeUsers = await nativePushUserIds();
   const lastActive = await lastActiveByUser();
+  const eventsByUser = await collectUserEvents(90);
   const profiles = new Map((profileResult.data ?? []).map((p: any) => [String(p.id), p]));
   const gamification = new Map((gamificationResult.data ?? []).map((g: any) => [String(g.user_id), g]));
   const fieldsByUser = new Map<string, any[]>();
@@ -125,6 +126,7 @@ async function buildUsers() {
       lifetime_points: Number(score?.lifetime_points ?? 0),
       active_push_count: pushes.filter((p: any) => p.enabled).length + (nativeUsers.has(String(u.id)) ? 1 : 0),
       latest_push_seen_at: pushes.map((p: any) => p.last_seen_at).filter(Boolean).sort().reverse()[0] ?? null,
+      ...summarizeEvents(eventsByUser.get(String(u.id))),
     };
   });
 }
@@ -204,6 +206,72 @@ async function lastActiveByUser(userIds?: string[]) {
     if (key && !map.has(key)) map.set(key, String((row as any).created_at));
   }
   return map;
+}
+
+// Kullanıcının uygulamada yaptıkları: yeni kayıt tutmadan, zaten var olan tablolardan okunur.
+// Yalnız admin paneli açıldığında birkaç küçük okuma yapar; kullanıcı tarafına ek yük getirmez.
+type UserEvent = { at: string; label: string; kind: string };
+const EVENT_SOURCES: Array<{ table: string; kind: string; label: string; time?: string; filter?: (q: any) => any }> = [
+  { table: "gamification_transactions", kind: "open", label: "Uygulamayı açtı", filter: (q) => q.eq("rule_key", "DAILY_LOGIN") },
+  { table: "fields", kind: "field", label: "Tarla ekledi" },
+  { table: "activities", kind: "activity", label: "Tarla işlemi kaydetti" },
+  { table: "ai_image_analysis_jobs", kind: "photo_ai", label: "Fotoğrafla teşhis istedi" },
+  { table: "pusulapdf_jobs", kind: "pdf", label: "PusulaPDF raporu istedi" },
+  { table: "ai_usage", kind: "pusula_ai", label: "Pusula AI kullandı" },
+  { table: "field_todos", kind: "todo", label: "Görev tamamladı", time: "completed_at", filter: (q) => q.not("completed_at", "is", null) },
+  { table: "calendar_reminders", kind: "reminder", label: "Hatırlatma kurdu" },
+  { table: "farm_inventory_products", kind: "inventory", label: "Depoya ürün ekledi" },
+  { table: "field_observation_photos", kind: "observation", label: "Gözlem fotoğrafı ekledi" },
+  { table: "field_notes", kind: "note", label: "Not aldı" },
+  { table: "ad_reward_claims", kind: "ad", label: "Ödüllü reklam izledi" },
+  { table: "app_issue_reports", kind: "issue", label: "Sorun bildirdi" },
+];
+
+async function collectUserEvents(sinceDays: number, userIds?: string[]) {
+  const since = new Date(Date.now() - sinceDays * 86400000).toISOString();
+  const byUser = new Map<string, UserEvent[]>();
+  await Promise.all(EVENT_SOURCES.map(async (source) => {
+    const timeCol = source.time ?? "created_at";
+    let query = admin
+      .from(source.table)
+      .select(`user_id,${timeCol}`)
+      .gte(timeCol, since)
+      .order(timeCol, { ascending: false })
+      .limit(userIds?.length ? 200 : 5000);
+    if (source.filter) query = source.filter(query);
+    if (userIds?.length) query = query.in("user_id", userIds);
+    const { data, error } = await query;
+    if (error) {
+      console.warn("Kullanıcı hareketi okunamadı:", source.table, error.message);
+      return;
+    }
+    for (const row of data ?? []) {
+      const userId = String((row as any).user_id ?? "");
+      const at = (row as any)[timeCol];
+      if (!userId || !at) continue;
+      const list = byUser.get(userId) ?? [];
+      list.push({ at: String(at), label: source.label, kind: source.kind });
+      byUser.set(userId, list);
+    }
+  }));
+  for (const list of byUser.values()) list.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return byUser;
+}
+
+function turkeyDay(value: string) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date(value));
+}
+
+function summarizeEvents(events: UserEvent[] = []) {
+  const cutoff = Date.now() - 30 * 86400000;
+  const recent = events.filter((e) => Date.parse(e.at) >= cutoff);
+  const lastAction = events.find((e) => e.kind !== "open") ?? null;
+  return {
+    active_days_30: new Set(recent.map((e) => turkeyDay(e.at))).size,
+    actions_30: recent.filter((e) => e.kind !== "open").length,
+    last_action_at: lastAction?.at ?? null,
+    last_action_label: lastAction?.label ?? null,
+  };
 }
 
 async function nativePushUserIds() {
@@ -421,8 +489,19 @@ Deno.serve(async (req) => {
         admin.from("app_notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(80),
         admin.from("user_gamification").select("*").eq("user_id", userId).maybeSingle(),
       ]);
+      const timelineEvents = (await collectUserEvents(180, [userId])).get(userId) ?? [];
+      // Aynı gün tekrar eden "uygulamayı açtı" kayıtlarını tek satıra indir.
+      const seenOpenDays = new Set<string>();
+      const timeline = timelineEvents.filter((event) => {
+        if (event.kind !== "open") return true;
+        const day = turkeyDay(event.at);
+        if (seenOpenDays.has(day)) return false;
+        seenOpenDays.add(day);
+        return true;
+      }).slice(0, 60);
       return json({
         ok: true,
+        timeline,
         user: authUser.data?.user ? {
           id: authUser.data.user.id,
           email: authUser.data.user.email,

@@ -4,3 +4,5 @@
 .tp-admin-sheet.is-collapsed{bottom:auto;height:auto;max-height:none;overflow:hidden}
 .tp-admin-sheet.is-collapsed>:not(.tp-admin-sheet-head){display:none!important}
 .tp-admin-sheet.is-collapsed .tp-admin-sheet-head{position:relative;border-bottom:0}
+
+.tp-admin-user-sort{margin:0 0 10px}.tp-admin-user-list small.tp-admin-user-seen{color:#333}.tp-admin-user-list small.tp-admin-user-seen b{color:#111;font-weight:900}

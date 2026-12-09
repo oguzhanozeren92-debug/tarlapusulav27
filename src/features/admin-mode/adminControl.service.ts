@@ -32,7 +32,13 @@ export type AdminUserSummary = {
   lifetime_points: number;
   active_push_count: number;
   latest_push_seen_at: string | null;
+  active_days_30?: number;
+  actions_30?: number;
+  last_action_at?: string | null;
+  last_action_label?: string | null;
 };
+
+export type AdminUserEvent = { at: string; label: string; kind: string };
 
 export type AdminOverviewResponse = {
   ok: boolean;
@@ -54,6 +60,7 @@ export type AdminUserDetailResponse = {
   reminders: Array<Record<string, any>>;
   notifications: Array<Record<string, any>>;
   gamification: Record<string, any> | null;
+  timeline?: AdminUserEvent[];
   error?: string;
 };
 
