@@ -36,9 +36,10 @@ export type AdminUserSummary = {
   actions_30?: number;
   last_action_at?: string | null;
   last_action_label?: string | null;
+  last_action_detail?: string | null;
 };
 
-export type AdminUserEvent = { at: string; label: string; kind: string };
+export type AdminUserEvent = { at: string; label: string; kind: string; detail?: string | null };
 
 export type AdminOverviewResponse = {
   ok: boolean;

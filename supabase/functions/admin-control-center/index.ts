@@ -210,31 +210,56 @@ async function lastActiveByUser(userIds?: string[]) {
 
 // Kullanıcının uygulamada yaptıkları: yeni kayıt tutmadan, zaten var olan tablolardan okunur.
 // Yalnız admin paneli açıldığında birkaç küçük okuma yapar; kullanıcı tarafına ek yük getirmez.
-type UserEvent = { at: string; label: string; kind: string };
-const EVENT_SOURCES: Array<{ table: string; kind: string; label: string; time?: string; filter?: (q: any) => any }> = [
+type UserEvent = { at: string; label: string; kind: string; detail?: string | null };
+type EventRow = Record<string, any>;
+type EventSource = {
+  table: string;
+  kind: string;
+  label: string;
+  time?: string;
+  cols?: string;
+  filter?: (q: any) => any;
+  detail?: (row: EventRow, fieldName: (id: unknown) => string) => string;
+};
+
+const join = (...parts: unknown[]) => parts.map((p) => String(p ?? "").trim()).filter(Boolean).join(" · ");
+const short = (value: unknown, max = 80) => {
+  const text = String(value ?? "").replace(/\s+/g, " ").trim();
+  return text.length > max ? text.slice(0, max - 1) + "…" : text;
+};
+
+const EVENT_SOURCES: EventSource[] = [
   { table: "gamification_transactions", kind: "open", label: "Uygulamayı açtı", filter: (q) => q.eq("rule_key", "DAILY_LOGIN") },
-  { table: "fields", kind: "field", label: "Tarla ekledi" },
-  { table: "activities", kind: "activity", label: "Tarla işlemi kaydetti" },
-  { table: "ai_image_analysis_jobs", kind: "photo_ai", label: "Fotoğrafla teşhis istedi" },
-  { table: "pusulapdf_jobs", kind: "pdf", label: "PusulaPDF raporu istedi" },
+  { table: "fields", kind: "field", label: "Tarla ekledi", cols: "name,crop,city,district", detail: (r) => join(r.name, r.crop, join(r.city, r.district)) },
+  { table: "activities", kind: "activity", label: "Tarla işlemi kaydetti", cols: "title,activity_type,product_name,field_id", detail: (r, f) => join(r.title || r.activity_type, r.product_name, f(r.field_id)) },
+  { table: "ai_image_analysis_jobs", kind: "photo_ai", label: "Fotoğrafla teşhis istedi", cols: "crop,field_name,status", detail: (r) => join(r.crop, r.field_name) },
+  { table: "pusulapdf_jobs", kind: "pdf", label: "PusulaPDF raporu istedi", cols: "field_id,status", detail: (r, f) => f(r.field_id) },
   { table: "ai_usage", kind: "pusula_ai", label: "Pusula AI kullandı" },
-  { table: "field_todos", kind: "todo", label: "Görev tamamladı", time: "completed_at", filter: (q) => q.not("completed_at", "is", null) },
-  { table: "calendar_reminders", kind: "reminder", label: "Hatırlatma kurdu" },
-  { table: "farm_inventory_products", kind: "inventory", label: "Depoya ürün ekledi" },
-  { table: "field_observation_photos", kind: "observation", label: "Gözlem fotoğrafı ekledi" },
-  { table: "field_notes", kind: "note", label: "Not aldı" },
-  { table: "ad_reward_claims", kind: "ad", label: "Ödüllü reklam izledi" },
-  { table: "app_issue_reports", kind: "issue", label: "Sorun bildirdi" },
+  { table: "field_todos", kind: "todo", label: "Görev tamamladı", time: "completed_at", cols: "title,field_id", filter: (q) => q.not("completed_at", "is", null), detail: (r, f) => join(short(r.title), f(r.field_id)) },
+  { table: "calendar_reminders", kind: "reminder", label: "Hatırlatma kurdu", cols: "title,reminder_date", detail: (r) => join(short(r.title), r.reminder_date) },
+  { table: "farm_inventory_products", kind: "inventory", label: "Depoya ürün ekledi", cols: "product_name,category", detail: (r) => join(r.product_name, r.category) },
+  { table: "field_observation_photos", kind: "observation", label: "Gözlem fotoğrafı ekledi", cols: "field_id", detail: (r, f) => f(r.field_id) },
+  { table: "field_notes", kind: "note", label: "Not aldı", cols: "note_text,field_id", detail: (r, f) => join(short(r.note_text), f(r.field_id)) },
+  { table: "ad_reward_claims", kind: "ad", label: "Ödüllü reklam izledi", cols: "placement", detail: (r) => String(r.placement ?? "") },
+  { table: "app_issue_reports", kind: "issue", label: "Sorun bildirdi", cols: "category,message", detail: (r) => join(r.category, short(r.message)) },
 ];
 
 async function collectUserEvents(sinceDays: number, userIds?: string[]) {
   const since = new Date(Date.now() - sinceDays * 86400000).toISOString();
   const byUser = new Map<string, UserEvent[]>();
+
+  // Görev, PDF, not gibi kayıtlarda tarla adını göstermek için.
+  let fieldQuery = admin.from("fields").select("id,name");
+  if (userIds?.length) fieldQuery = fieldQuery.in("user_id", userIds);
+  const { data: fieldRows } = await fieldQuery;
+  const fieldNames = new Map((fieldRows ?? []).map((f: any) => [String(f.id), String(f.name ?? "").trim()]));
+  const fieldName = (id: unknown) => (id ? fieldNames.get(String(id)) ?? "" : "");
+
   await Promise.all(EVENT_SOURCES.map(async (source) => {
     const timeCol = source.time ?? "created_at";
     let query = admin
       .from(source.table)
-      .select(`user_id,${timeCol}`)
+      .select(`user_id,${timeCol}${source.cols ? "," + source.cols : ""}`)
       .gte(timeCol, since)
       .order(timeCol, { ascending: false })
       .limit(userIds?.length ? 200 : 5000);
@@ -249,8 +274,14 @@ async function collectUserEvents(sinceDays: number, userIds?: string[]) {
       const userId = String((row as any).user_id ?? "");
       const at = (row as any)[timeCol];
       if (!userId || !at) continue;
+      let detail: string | null = null;
+      try {
+        detail = source.detail ? source.detail(row as EventRow, fieldName) || null : null;
+      } catch {
+        detail = null;
+      }
       const list = byUser.get(userId) ?? [];
-      list.push({ at: String(at), label: source.label, kind: source.kind });
+      list.push({ at: String(at), label: source.label, kind: source.kind, detail });
       byUser.set(userId, list);
     }
   }));
@@ -271,6 +302,7 @@ function summarizeEvents(events: UserEvent[] = []) {
     actions_30: recent.filter((e) => e.kind !== "open").length,
     last_action_at: lastAction?.at ?? null,
     last_action_label: lastAction?.label ?? null,
+    last_action_detail: lastAction?.detail ?? null,
   };
 }
 
