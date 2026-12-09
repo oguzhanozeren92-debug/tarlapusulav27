@@ -7,3 +7,4 @@
 
 .tp-admin-user-sort{margin:0 0 10px}.tp-admin-user-list small.tp-admin-user-seen{color:#333}.tp-admin-user-list small.tp-admin-user-seen b{color:#111;font-weight:900}
 .tp-admin-detail-list span.tp-admin-event-detail{color:#222;font-size:9px;font-weight:600;white-space:normal}
+.tp-admin-detail-list article.tp-admin-event-with-photo{grid-template-columns:56px minmax(0,1fr) auto}.tp-admin-event-photo{display:block;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid #ddd;background:#f1f1f1}.tp-admin-event-photo img{width:100%;height:100%;object-fit:cover;display:block}.tp-admin-event-link{justify-self:start;margin-top:4px;border:1px solid #111;border-radius:8px;padding:5px 9px;background:#111;color:#fff;font-size:9px;font-weight:800;text-decoration:none}

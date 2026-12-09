@@ -2,6 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { sendNativePushToUser } from "../_shared/nativePush.ts";
+import { GetObjectCommand, S3Client } from "npm:@aws-sdk/client-s3@3.883.0";
+import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3.883.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -210,7 +212,16 @@ async function lastActiveByUser(userIds?: string[]) {
 
 // Kullanıcının uygulamada yaptıkları: yeni kayıt tutmadan, zaten var olan tablolardan okunur.
 // Yalnız admin paneli açıldığında birkaç küçük okuma yapar; kullanıcı tarafına ek yük getirmez.
-type UserEvent = { at: string; label: string; kind: string; detail?: string | null };
+type EventFileRef = { reportId?: string; namespace?: string; bucket?: string | null; path?: string | null; type: "pdf" | "image" };
+type UserEvent = {
+  at: string;
+  label: string;
+  kind: string;
+  detail?: string | null;
+  ref?: EventFileRef | null;
+  url?: string | null;
+  url_type?: "pdf" | "image" | null;
+};
 type EventRow = Record<string, any>;
 type EventSource = {
   table: string;
@@ -220,6 +231,7 @@ type EventSource = {
   cols?: string;
   filter?: (q: any) => any;
   detail?: (row: EventRow, fieldName: (id: unknown) => string) => string;
+  ref?: (row: EventRow) => EventFileRef | null;
 };
 
 const join = (...parts: unknown[]) => parts.map((p) => String(p ?? "").trim()).filter(Boolean).join(" · ");
@@ -232,13 +244,13 @@ const EVENT_SOURCES: EventSource[] = [
   { table: "gamification_transactions", kind: "open", label: "Uygulamayı açtı", filter: (q) => q.eq("rule_key", "DAILY_LOGIN") },
   { table: "fields", kind: "field", label: "Tarla ekledi", cols: "name,crop,city,district", detail: (r) => join(r.name, r.crop, join(r.city, r.district)) },
   { table: "activities", kind: "activity", label: "Tarla işlemi kaydetti", cols: "title,activity_type,product_name,field_id", detail: (r, f) => join(r.title || r.activity_type, r.product_name, f(r.field_id)) },
-  { table: "ai_image_analysis_jobs", kind: "photo_ai", label: "Fotoğrafla teşhis istedi", cols: "crop,field_name,status", detail: (r) => join(r.crop, r.field_name) },
-  { table: "pusulapdf_jobs", kind: "pdf", label: "PusulaPDF raporu istedi", cols: "field_id,status", detail: (r, f) => f(r.field_id) },
+  { table: "ai_image_analysis_jobs", kind: "photo_ai", label: "Fotoğrafla teşhis istedi", cols: "crop,field_name,status,storage_bucket,storage_path", detail: (r) => join(r.crop, r.field_name), ref: (r) => (r.storage_path ? { type: "image", namespace: "field-activity-photos", bucket: r.storage_bucket, path: r.storage_path } : null) },
+  { table: "pusulapdf_jobs", kind: "pdf", label: "PusulaPDF raporu istedi", cols: "field_id,status,report_id", detail: (r, f) => f(r.field_id), ref: (r) => (r.report_id && r.status === "ready" ? { type: "pdf", reportId: String(r.report_id) } : null) },
   { table: "ai_usage", kind: "pusula_ai", label: "Pusula AI kullandı" },
   { table: "field_todos", kind: "todo", label: "Görev tamamladı", time: "completed_at", cols: "title,field_id", filter: (q) => q.not("completed_at", "is", null), detail: (r, f) => join(short(r.title), f(r.field_id)) },
   { table: "calendar_reminders", kind: "reminder", label: "Hatırlatma kurdu", cols: "title,reminder_date", detail: (r) => join(short(r.title), r.reminder_date) },
   { table: "farm_inventory_products", kind: "inventory", label: "Depoya ürün ekledi", cols: "product_name,category", detail: (r) => join(r.product_name, r.category) },
-  { table: "field_observation_photos", kind: "observation", label: "Gözlem fotoğrafı ekledi", cols: "field_id", detail: (r, f) => f(r.field_id) },
+  { table: "field_observation_photos", kind: "observation", label: "Gözlem fotoğrafı ekledi", cols: "field_id,storage_path", detail: (r, f) => f(r.field_id), ref: (r) => (r.storage_path ? { type: "image", namespace: "field-observation-photos", bucket: "field-observation-photos", path: r.storage_path } : null) },
   { table: "field_notes", kind: "note", label: "Not aldı", cols: "note_text,field_id", detail: (r, f) => join(short(r.note_text), f(r.field_id)) },
   { table: "ad_reward_claims", kind: "ad", label: "Ödüllü reklam izledi", cols: "placement", detail: (r) => String(r.placement ?? "") },
   { table: "app_issue_reports", kind: "issue", label: "Sorun bildirdi", cols: "category,message", detail: (r) => join(r.category, short(r.message)) },
@@ -280,13 +292,91 @@ async function collectUserEvents(sinceDays: number, userIds?: string[]) {
       } catch {
         detail = null;
       }
+      let ref: EventFileRef | null = null;
+      try {
+        ref = userIds?.length && source.ref ? source.ref(row as EventRow) : null;
+      } catch {
+        ref = null;
+      }
       const list = byUser.get(userId) ?? [];
-      list.push({ at: String(at), label: source.label, kind: source.kind, detail });
+      list.push({ at: String(at), label: source.label, kind: source.kind, detail, ref });
       byUser.set(userId, list);
     }
   }));
   for (const list of byUser.values()) list.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   return byUser;
+}
+
+// Admin, kullanıcının PusulaPDF raporunu ve yüklediği fotoğrafları açabilsin diye
+// yalnız o an için 10 dakikalık özel bağlantı üretilir; dosyalar herkese açılmaz.
+const R2_MARKER = "r2:";
+const SIGNED_URL_SECONDS = 600;
+let r2Cache: { client: S3Client; bucket: string } | null | undefined;
+
+function r2() {
+  if (r2Cache !== undefined) return r2Cache;
+  const accountId = String(Deno.env.get("R2_ACCOUNT_ID") ?? "").trim()
+    .replace(/^https?:\/\//i, "").replace(/\.r2\.cloudflarestorage\.com.*$/i, "").replace(/\/+$/g, "");
+  const accessKeyId = String(Deno.env.get("R2_ACCESS_KEY_ID") ?? "").trim();
+  const secretAccessKey = String(Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "").trim();
+  const bucket = String(Deno.env.get("R2_BUCKET_NAME") ?? "").trim();
+  r2Cache = accountId && accessKeyId && secretAccessKey && bucket
+    ? {
+      bucket,
+      client: new S3Client({
+        region: "auto",
+        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+        credentials: { accessKeyId, secretAccessKey },
+      }),
+    }
+    : null;
+  return r2Cache;
+}
+
+async function signStoredFile(namespace: string, legacyBucket: string | null | undefined, storedPath: string) {
+  if (!storedPath) return null;
+  if (storedPath.startsWith(R2_MARKER)) {
+    const raw = storedPath.slice(R2_MARKER.length).replace(/^\/+/, "");
+    if (!raw || raw.includes("..")) return null;
+    const store = r2();
+    if (!store) return null;
+    return await getSignedUrl(
+      store.client,
+      new GetObjectCommand({ Bucket: store.bucket, Key: `${namespace}/${raw}` }),
+      { expiresIn: SIGNED_URL_SECONDS },
+    );
+  }
+  const bucket = String(legacyBucket ?? "").trim();
+  if (!bucket || bucket.startsWith(R2_MARKER)) return null;
+  const { data } = await admin.storage.from(bucket).createSignedUrl(storedPath, SIGNED_URL_SECONDS);
+  return data?.signedUrl ?? null;
+}
+
+async function attachFileLinks(events: UserEvent[]) {
+  const reportIds = Array.from(new Set(events.map((e) => e.ref?.reportId).filter(Boolean))) as string[];
+  const reports = new Map<string, any>();
+  if (reportIds.length) {
+    const { data } = await admin.from("weekly_field_reports").select("id,pdf_bucket,pdf_path").in("id", reportIds);
+    for (const row of data ?? []) reports.set(String((row as any).id), row);
+  }
+  await Promise.all(events.map(async (event) => {
+    const ref = event.ref;
+    event.ref = undefined;
+    if (!ref) return;
+    try {
+      if (ref.type === "pdf" && ref.reportId) {
+        const report = reports.get(ref.reportId);
+        if (!report?.pdf_path) return;
+        event.url = await signStoredFile("reports", report.pdf_bucket, String(report.pdf_path));
+      } else if (ref.type === "image" && ref.path) {
+        event.url = await signStoredFile(String(ref.namespace ?? ""), ref.bucket, String(ref.path));
+      }
+      if (event.url) event.url_type = ref.type;
+    } catch (error) {
+      console.warn("Dosya bağlantısı hazırlanamadı:", ref.type, error instanceof Error ? error.message : error);
+    }
+  }));
+  return events;
 }
 
 function turkeyDay(value: string) {
@@ -531,6 +621,7 @@ Deno.serve(async (req) => {
         seenOpenDays.add(day);
         return true;
       }).slice(0, 60);
+      await attachFileLinks(timeline);
       return json({
         ok: true,
         timeline,

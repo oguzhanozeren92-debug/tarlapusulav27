@@ -39,7 +39,14 @@ export type AdminUserSummary = {
   last_action_detail?: string | null;
 };
 
-export type AdminUserEvent = { at: string; label: string; kind: string; detail?: string | null };
+export type AdminUserEvent = {
+  at: string;
+  label: string;
+  kind: string;
+  detail?: string | null;
+  url?: string | null;
+  url_type?: 'pdf' | 'image' | null;
+};
 
 export type AdminOverviewResponse = {
   ok: boolean;
