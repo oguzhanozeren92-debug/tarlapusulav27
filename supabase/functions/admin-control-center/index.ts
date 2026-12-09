@@ -81,6 +81,7 @@ async function buildUsers() {
   }
 
   const nativeUsers = await nativePushUserIds();
+  const lastActive = await lastActiveByUser();
   const profiles = new Map((profileResult.data ?? []).map((p: any) => [String(p.id), p]));
   const gamification = new Map((gamificationResult.data ?? []).map((g: any) => [String(g.user_id), g]));
   const fieldsByUser = new Map<string, any[]>();
@@ -108,7 +109,9 @@ async function buildUsers() {
       email: u.email ?? null,
       phone: u.phone ?? null,
       created_at: u.created_at ?? null,
-      last_sign_in_at: u.last_sign_in_at ?? null,
+      // "Son giriş": auth'taki last_sign_in_at yalnız şifreyle girişte güncellenir;
+      // kayıtlı oturumla açılan uygulama da sayılsın diye günlük puan kaydıyla birleştirilir.
+      last_sign_in_at: latestIso(u.last_sign_in_at, lastActive.get(String(u.id))),
       email_confirmed_at: u.email_confirmed_at ?? null,
       full_name: profile?.full_name ?? null,
       username: profile?.username ?? null,
@@ -164,6 +167,43 @@ async function sendPushToUser(userId: string, payload: Record<string, unknown>) 
     failed,
     reachable: webAvailable || native.registered > 0,
   };
+}
+
+function latestIso(...values: Array<string | null | undefined>) {
+  let best: string | null = null;
+  let bestTime = -Infinity;
+  for (const value of values) {
+    if (!value) continue;
+    const t = Date.parse(value);
+    if (Number.isFinite(t) && t > bestTime) {
+      bestTime = t;
+      best = new Date(t).toISOString();
+    }
+  }
+  return best;
+}
+
+// Uygulama her açılışta (kayıtlı oturumla da) günlük giriş puanını dener; bu kayıtlar
+// kullanıcının uygulamayı en son ne zaman açtığını gösterir.
+async function lastActiveByUser(userIds?: string[]) {
+  const map = new Map<string, string>();
+  let query = admin
+    .from("gamification_transactions")
+    .select("user_id,created_at")
+    .gte("created_at", new Date(Date.now() - 180 * 86400000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(10000);
+  if (userIds?.length) query = query.in("user_id", userIds);
+  const { data, error } = await query;
+  if (error) {
+    console.warn("Son aktiflik okunamadı:", error.message);
+    return map;
+  }
+  for (const row of data ?? []) {
+    const key = String((row as any).user_id ?? "");
+    if (key && !map.has(key)) map.set(key, String((row as any).created_at));
+  }
+  return map;
 }
 
 async function nativePushUserIds() {
@@ -388,7 +428,10 @@ Deno.serve(async (req) => {
           email: authUser.data.user.email,
           phone: authUser.data.user.phone,
           created_at: authUser.data.user.created_at,
-          last_sign_in_at: authUser.data.user.last_sign_in_at,
+          last_sign_in_at: latestIso(
+            authUser.data.user.last_sign_in_at,
+            (await lastActiveByUser([userId])).get(userId),
+          ),
         } : null,
         profile: profile.data ?? null,
         fields: fields.data ?? [],
