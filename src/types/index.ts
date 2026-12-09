@@ -6,8 +6,6 @@ export type Screen =
   | 'emailRegister'
   | 'emailLogin'
   | 'emailVerification'
-  | 'onboarding'
-  | 'ready'
   | 'addField'
   | 'fieldDetail'
   | 'aiAnalysis'

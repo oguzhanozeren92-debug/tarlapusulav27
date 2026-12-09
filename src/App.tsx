@@ -8,8 +8,6 @@ import ProducerMarketScreen from './components/ProducerMarketScreen';
 import PestGuideScreen from './components/PestGuideScreen';
 import AdminPageBuilder from './pages/Admin/AdminPageBuilder';
 import AuthScreens from './pages/Auth/AuthScreens';
-import OnboardingScreen from './pages/Onboarding/OnboardingScreen';
-import ReadyScreen from './pages/Onboarding/ReadyScreen';
 import HomeScreen from './pages/Home/HomeScreen';
 import NativeLocalReminderOffer from './mobile/NativeLocalReminderOffer';
 import WebPushOffer from './mobile/WebPushOffer';
@@ -28,6 +26,7 @@ import PlaceholderScreen from './pages/Placeholder/PlaceholderScreen';
 import NotificationsHubScreen from './pages/Notifications/NotificationsHubScreen';
 import FieldDetailScreen from './pages/FieldDetailScreen';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { maybeShowFreeInterstitial } from './monetization/adRuntime';
 import { FALLBACK_DESKTOP_MENU_ITEMS, BASE_PLACEHOLDER_META, weatherIcon } from './data/navigation';
 import PusulaIntroTrailer from './components/PusulaIntroTrailer';
 import AppDrawer from './components/AppDrawer';
@@ -104,6 +103,28 @@ export default function App() {
   const { isNewUserPreview } = useEntitlementStore();
   const [screen, setScreen] = useState<Screen>('welcome');
   const [sideMenuOpen, setSideMenuOpen] = useState(false);
+
+  // Doğal geçiş noktası: tarla detayından veya bir bölümden ana sayfaya dönüşte
+  // seyrek tam ekran reklam (sınırlar adRuntime'da: 6/gün, 12 dk ara, ilk 30 dk yok).
+  // Tarla ekleme, giriş ve admin ekranlarından dönüşte asla gösterilmez.
+  const previousScreenRef = useRef<Screen>(screen);
+  useEffect(() => {
+    const previous = previousScreenRef.current;
+    previousScreenRef.current = screen;
+    if (screen !== 'home' || previous === 'home' || isNewUserPreview) return;
+    const noAdFrom = new Set<string>([
+      'welcome',
+      'login',
+      'emailRegister',
+      'emailLogin',
+      'emailVerification',
+      'addField',
+      'adminHub',
+    ]);
+    if (noAdFrom.has(String(previous))) return;
+    const placement = previous === 'fieldDetail' ? 'field_detail_back' : 'section_back';
+    void maybeShowFreeInterstitial(placement).catch(() => null);
+  }, [screen, isNewUserPreview]);
   const [pusulaIntroOpen, setPusulaIntroOpen] = useState(false);
 
   const { goBackInMenu } = useMenuHistory({
@@ -122,21 +143,9 @@ export default function App() {
     authMessage,
     setAuthMessage,
     verificationEmail,
-    onboardingStep,
-    setOnboardingStep,
-    answers,
-    setAnswers,
-    otherProduct,
-    setOtherProduct,
-    selectAnswer,
-    startOnboarding,
-    surveyPending,
-    saveOnboarding,
-    nextOnboardingStep,
-    skipOnboardingStep,
     handleEmailRegister,
     handleEmailLogin,
-  } = useAuthOnboardingController({ isNewUserPreview, setScreen });
+  } = useAuthOnboardingController({ setScreen });
   const [era5MapOpen, setEra5MapOpen] = useState(false);
   const [demMapOpen, setDemMapOpen] = useState(false);
   useEffect(() => {
@@ -188,20 +197,16 @@ export default function App() {
         'emailRegister',
         'emailLogin',
         'emailVerification',
-        'onboarding',
-        'ready',
       ];
 
       newUserPreviewReturnScreenRef.current = nonAppScreens.includes(String(screen))
         ? 'home'
         : screen;
 
+      // Anket kaldırıldı: yeni kullanıcı önizlemesi doğrudan tarla ekleme formunu açar.
       setPusulaIntroOpen(false);
-      setOnboardingStep(0);
-      setAnswers({});
-      setOtherProduct('');
       setAuthMessage('');
-      setScreen('onboarding');
+      setScreen('addField');
       return;
     }
 
@@ -287,11 +292,6 @@ export default function App() {
     setScreen,
     isNewUserPreview,
     setPusulaIntroOpen,
-    onFieldCreated: () => {
-      if (isNewUserPreview || !surveyPending) return false;
-      startOnboarding();
-      return true;
-    },
   });
 
   // Kayıtlı parsel sınırı olan gerçek tarlaların AgStack GeoID eşlemesini
@@ -585,19 +585,11 @@ export default function App() {
         return;
       }
 
-      if (screen === 'onboarding' && onboardingStep > 0) {
-        detail.handled = true;
-        setOnboardingStep((step) => Math.max(0, step - 1));
-        return;
-      }
-
       const rootScreens = new Set<string>([
         'home',
         'welcome',
         'login',
         'emailLogin',
-        'onboarding',
-        'ready',
       ]);
 
       if (!rootScreens.has(String(screen))) {
@@ -626,7 +618,6 @@ export default function App() {
     pusulaIntroOpen,
     fieldFabOpen,
     screen,
-    onboardingStep,
   ]);
 
   const statusInfo = {
@@ -1142,33 +1133,6 @@ export default function App() {
     );
   }
 
-  if (screen === 'onboarding') {
-    return (
-      <OnboardingScreen
-        cmsRuntimeCss={cmsRuntimeCss}
-        onboardingStep={onboardingStep}
-        answers={answers}
-        otherProduct={otherProduct}
-        authMessage={authMessage}
-        authLoading={authLoading}
-        onOtherProductChange={setOtherProduct}
-        onBack={() => {
-          if (onboardingStep === 0) {
-            if (isNewUserPreview) return;
-            // Tarla zaten eklendi; anketi geri tuşuyla geçen kullanıcıyı
-            // giriş ekranına atmak yerine anketi boş kaydedip ana sayfaya al.
-            void saveOnboarding();
-          } else {
-            setOnboardingStep(onboardingStep - 1);
-          }
-        }}
-        onSelectAnswer={selectAnswer}
-        onSkip={skipOnboardingStep}
-        onNext={nextOnboardingStep}
-      />
-    );
-  }
-
   if (screen === 'addField') {
     return (
       <AddFieldScreen
@@ -1232,33 +1196,6 @@ export default function App() {
     );
   }
 
-  if (screen === 'ready') {
-    return (
-      <ReadyScreen
-        cmsRuntimeCss={cmsRuntimeCss}
-        onContinue={() => {
-          // Onboarding'in son adımı artık ana sayfaya uğramadan
-          // doğrudan "Yeni Tarla Ekle" akışını açar.
-          if (isNewUserPreview) {
-            // Test önizlemesinde gerçek hesabın mevcut tarlaları / plan limiti
-            // yeni kullanıcı deneyimini bozmasın; yalnız formu gösteririz.
-            resetFieldForm();
-            setFieldFormMessage('');
-            setPusulaIntroOpen(false);
-            setScreen('addField');
-
-            if (provinceOptions.length === 0) {
-              void loadProvinceOptions();
-            }
-            return;
-          }
-
-          setPusulaIntroOpen(false);
-          openAddField();
-        }}
-      />
-    );
-  }
 
   if (screen === 'fieldDetail' && selectedField) {
     return (

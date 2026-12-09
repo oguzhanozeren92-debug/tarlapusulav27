@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { supabase } from '../../../supabaseClient';
-import { onboardingQuestions } from '../../../data/onboarding';
 import type { Screen } from '../../../types';
 
 type UseAuthOnboardingControllerOptions = {
-  isNewUserPreview: boolean;
   setScreen: Dispatch<SetStateAction<Screen>>;
 };
 
@@ -19,7 +17,6 @@ function blurFocusedAuthField() {
 }
 
 export function useAuthOnboardingController({
-  isNewUserPreview,
   setScreen,
 }: UseAuthOnboardingControllerOptions) {
   const [email, setEmail] = useState('');
@@ -28,44 +25,6 @@ export function useAuthOnboardingController({
   const [authLoading, setAuthLoading] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
   const [verificationEmail, setVerificationEmail] = useState('');
-
-  const [onboardingStep, setOnboardingStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, string[]>>({});
-  const [otherProduct, setOtherProduct] = useState('');
-
-  const currentQuestion = onboardingQuestions[onboardingStep];
-
-  const selectAnswer = (value: string) => {
-    const current = answers[onboardingStep] || [];
-
-    if (currentQuestion.multi) {
-      const exists = current.includes(value);
-      setAnswers({
-        ...answers,
-        [onboardingStep]: exists
-          ? current.filter((item) => item !== value)
-          : [...current, value],
-      });
-
-      if (value === 'Diğer ürün' && exists) setOtherProduct('');
-      return;
-    }
-
-    setAnswers({ ...answers, [onboardingStep]: [value] });
-  };
-
-  const startOnboarding = () => {
-    setOnboardingStep(0);
-    setAnswers({});
-    setOtherProduct('');
-    setAuthMessage('');
-    setScreen('onboarding');
-  };
-
-  // Yeni akış: kayıt → doğrudan ilk tarla → (tarla eklendikten sonra) kısa anket.
-  // Tarla eklemeden çıkan kullanıcı, uygulamayı her açtığında yeniden tarla
-  // ekleme ekranına yönlenir; tarlası olup anketi yarım kalan kullanıcıya anket sorulur.
-  const [surveyPending, setSurveyPending] = useState(false);
 
   const routeAfterAuth = async (userId: string, onboardingCompleted: boolean) => {
     // Sayı okunamazsa eski kullanıcıyı yanlışlıkla tarla ekrana atmayalım.
@@ -83,9 +42,8 @@ export function useAuthOnboardingController({
 
     setAuthMessage('');
 
-    // Başlangıç anketi kaldırıldı (Aralık 2026): kimseye sorulmaz.
+    // Başlangıç anketi tamamen kaldırıldı (Aralık 2026).
     // Tarlası yoksa tarla ekleme, varsa doğrudan ana sayfa.
-    setSurveyPending(false);
     if (!onboardingCompleted) {
       void supabase.from('profiles').update({ onboarding_completed: true }).eq('id', userId);
     }
@@ -215,72 +173,6 @@ export function useAuthOnboardingController({
     };
   }, []);
 
-  const saveOnboarding = async () => {
-    if (isNewUserPreview) {
-      setAuthMessage('');
-      setScreen('ready');
-      return true;
-    }
-
-    setAuthLoading(true);
-    setAuthMessage('');
-
-    try {
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError) throw userError;
-      if (!user) {
-        setScreen('home');
-        return true;
-      }
-
-      const { error: onboardingError } = await supabase
-        .from('onboarding_answers')
-        .upsert(
-          {
-            user_id: user.id,
-            usage_type: answers[0]?.[0] ?? null,
-            production_types: [],
-            products: [],
-            other_product: null,
-            production_area: null,
-            interests: answers[1] ?? [],
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id' },
-        );
-      if (onboardingError) throw onboardingError;
-
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({ onboarding_completed: true, updated_at: new Date().toISOString() })
-        .eq('id', user.id);
-      if (profileError) throw profileError;
-
-      setSurveyPending(false);
-      setScreen('home');
-      return true;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Onboarding kaydedilemedi.';
-      console.error('Onboarding kayıt hatası:', error);
-      setAuthMessage(message);
-      return false;
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const nextOnboardingStep = async () => {
-    if (onboardingStep === onboardingQuestions.length - 1) {
-      await saveOnboarding();
-      return;
-    }
-    setOnboardingStep((step) => step + 1);
-  };
-
-  const skipOnboardingStep = async () => {
-    await nextOnboardingStep();
-  };
-
   const handleEmailRegister = async (event: FormEvent) => {
     event.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
@@ -393,18 +285,6 @@ export function useAuthOnboardingController({
     authMessage,
     setAuthMessage,
     verificationEmail,
-    onboardingStep,
-    setOnboardingStep,
-    answers,
-    setAnswers,
-    otherProduct,
-    setOtherProduct,
-    selectAnswer,
-    startOnboarding,
-    surveyPending,
-    saveOnboarding,
-    nextOnboardingStep,
-    skipOnboardingStep,
     handleEmailRegister,
     handleEmailLogin,
   };

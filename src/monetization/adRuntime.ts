@@ -4,7 +4,9 @@ export type AdPlacement =
   | 'points_hub'
   | 'ai_extra_analysis'
   | 'satellite_history'
-  | 'agenda_deep_read';
+  | 'agenda_deep_read'
+  | 'field_detail_back'
+  | 'section_back';
 
 type BridgeAdResult = {
   completed: boolean;
@@ -44,11 +46,30 @@ export type RewardedAdClaimResult = {
   aiCreditGranted: boolean;
 };
 
-// 2026-12: reklam sıklığı artırıldı (önce 2/gün, 45 dk ara).
-const INTERSTITIAL_MIN_GAP_MS = 20 * 60 * 1000;
-const INTERSTITIAL_DAILY_LIMIT = 4;
+// 2026-12: reklam sıklığı artırıldı (önce 2/gün 45 dk ara, sonra 4/gün 20 dk ara).
+const INTERSTITIAL_MIN_GAP_MS = 12 * 60 * 1000;
+const INTERSTITIAL_DAILY_LIMIT = 6;
 const INTERSTITIAL_STORAGE_KEY = 'tp_free_interstitial_policy_v1';
+// Yeni kullanıcıyı ilk dakikalarda reklamla kaçırmayalım: ilk açılıştan sonraki 30 dk reklamsız.
+const FIRST_OPEN_KEY = 'tp_first_open_at_v1';
+const NEW_USER_GRACE_MS = 30 * 60 * 1000;
 let interstitialInFlight = false;
+
+function inNewUserGrace() {
+  try {
+    const raw = window.localStorage.getItem(FIRST_OPEN_KEY);
+    if (!raw) {
+      window.localStorage.setItem(FIRST_OPEN_KEY, String(Date.now()));
+      return true;
+    }
+    const firstAt = Number(raw) || 0;
+    return Date.now() - firstAt < NEW_USER_GRACE_MS;
+  } catch {
+    return false;
+  }
+}
+
+if (typeof window !== 'undefined') inNewUserGrace();
 
 function turkeyDayKey() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -86,6 +107,7 @@ function writeInterstitialState(next: { day: string; count: number; lastAt: numb
 
 function canShowInterstitialNow() {
   if (typeof window === 'undefined') return false;
+  if (inNewUserGrace()) return false;
   const state = readInterstitialState();
   if (state.count >= INTERSTITIAL_DAILY_LIMIT) return false;
   if (state.lastAt && Date.now() - state.lastAt < INTERSTITIAL_MIN_GAP_MS) return false;
@@ -174,7 +196,7 @@ export async function showRewardedAdAndClaim(placement: AdPlacement) {
 
 /**
  * Ücretsiz kullanıcıda seyrek tam ekran reklam.
- * En fazla 4/gün, iki reklam arası en az 20 dakika.
+ * En fazla 6/gün, iki reklam arası en az 12 dakika; ilk açılıştan sonraki 30 dk reklamsız.
  * Reklam kapatılırsa kullanıcının hedef ekranı yine açılır.
  */
 export async function maybeShowFreeInterstitial(placement: AdPlacement) {

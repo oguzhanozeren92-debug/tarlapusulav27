@@ -199,6 +199,10 @@ async function sendFcmNotification(
   const credentials = fcmCredentials();
 
   if (!credentials) {
+    // Önceden sessizce düşüyordu; Android bildirimlerinin neden gitmediği loglarda görünsün.
+    console.error(
+      "FCM push error: FCM_SERVICE_ACCOUNT_JSON secret tanımlı değil, Android bildirimi gönderilemedi.",
+    );
     return {
       sent: false,
       unavailable: true,
