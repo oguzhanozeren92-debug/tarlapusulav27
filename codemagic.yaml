@@ -54,6 +54,9 @@ workflows:
           # Yayındaki App Store sürümü kapalı "train" olur; yeni build onun bir
           # üst yama sürümüne gitmeli. Mağazadaki sürümü okuyup +1 yapar,
           # projedeki sürüm daha yüksekse onu korur. Elle sürüm değiştirmek gerekmez.
+          # Not: Apple'ın arama servisi onaylanmış ama henüz görünmeyen sürümü geç
+          # gösterir; bu yüzden her mağaza gönderiminden sonra projedeki
+          # MARKETING_VERSION bir üst sürüme çekilir (taban değer).
           PBX="$CM_BUILD_DIR/$XCODE_PROJECT/project.pbxproj"
           LOCAL="$(grep -m1 -oE 'MARKETING_VERSION = [0-9.]+' "$PBX" | awk '{print $3}')"
           LIVE="$(curl -fsS 'https://itunes.apple.com/lookup?id=6819761937&country=tr' \
