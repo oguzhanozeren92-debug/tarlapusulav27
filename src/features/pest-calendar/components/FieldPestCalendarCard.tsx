@@ -140,6 +140,13 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
         <ul className="tp-pest-list">{thisMonth.map((e) => <EntryRow key={e.id} entry={e} open={open === e.id} onToggle={() => toggle(e.id)} />)}</ul>
       ) : <p className="tp-pest-empty">Kaynaklarda bu ay için adı geçen bir izleme yok.</p>}
 
+      {/* Ayı değil bitki dönemini (sürgün boyu, çiçeklenme, ben düşme) esas alan kayıtlar:
+          külleme, mildiyö, ölükol gibi hastalıklar çoğunlukla burada. Gizli listede kalmasın. */}
+      {phenology.length > 0 && (<>
+        <h4>Bitki dönemine ve havaya bağlı</h4>
+        <ul className="tp-pest-list">{phenology.map((e) => <EntryRow key={e.id} entry={e} open={open === e.id} onToggle={() => toggle(e.id)} />)}</ul>
+      </>)}
+
       {weather && (() => {
         const dry = dryDays(weather.forecast.map((d) => ({ date: d.date, rain: d.rain ?? null })), todayIso);
         return (
@@ -193,15 +200,13 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
       })}
       {weatherError && <p className="tp-pest-empty">{weatherError}</p>}
 
-      <button type="button" className="tp-pest-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
-        {showAll ? 'Listeyi kapat' : `Tüm liste (${calendar.girdiler.length})`}
-      </button>
+      {other.length > 0 && (
+        <button type="button" className="tp-pest-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+          {showAll ? 'Listeyi kapat' : `Diğer aylarda izlenecekler (${other.length})`}
+        </button>
+      )}
       {showAll && (
         <>
-          {phenology.length > 0 && (<>
-            <h4>Bitki dönemine ve hava durumuna bağlı</h4>
-            <ul className="tp-pest-list">{phenology.map((e) => <EntryRow key={e.id} entry={e} open={open === e.id} onToggle={() => toggle(e.id)} />)}</ul>
-          </>)}
           {other.length > 0 && (<>
             <h4>Diğer aylarda</h4>
             <ul className="tp-pest-list">{other.map((e) => <EntryRow key={e.id} entry={e} open={open === e.id} onToggle={() => toggle(e.id)} />)}</ul>
