@@ -21,9 +21,9 @@ const RADAR_SIGNED_URL_SECONDS = 8 * 24 * 60 * 60;
 // zamanlanmış görev (pusulapdf-data-retry) ile tekrar denenir.
 const DATA_RETRY_MINUTES = 20;
 const MAX_DATA_ATTEMPTS = 9; // ≈ 3 saat bekleme
-// Otomatik tekrar deneme yalnız zamanlanmış görev kuruluysa açılır; kapalıysa eksik veride
-// iş "hazır" denmeden, açık bir mesajla durdurulur (kullanıcı sonra tekrar ister).
-const DATA_RETRY_ENABLED = Deno.env.get('PUSULAPDF_DATA_RETRY') === '1';
+// Otomatik tekrar deneme varsayılan olarak açık (görev yalnız bekleyen rapor varken kurulur).
+// Kapatmak için PUSULAPDF_DATA_RETRY=0; kapalıyken eksik veride iş açık mesajla durdurulur.
+const DATA_RETRY_ENABLED = Deno.env.get('PUSULAPDF_DATA_RETRY') !== '0';
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
