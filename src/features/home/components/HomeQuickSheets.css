@@ -823,3 +823,91 @@ html body .tp-home-quick-sheet .tp-home-notification-tools button svg{
   border-radius:12px;
   font-size:9px;
 }
+
+/* ---- Bildirim kartları v2: ikon, kategori, tek satır özet ---- */
+.tp-notif-card {
+  display: block;
+  padding: 0;
+  border: 1px solid #e6e9ed;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  overflow: hidden;
+}
+.tp-notif-card.is-unread { border-color: #d5dbe1; box-shadow: 0 2px 8px rgba(16, 24, 40, .07); }
+.tp-notif-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.tp-notif-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--notif-bg, #eef1f4);
+  color: var(--notif-fg, #4b5563);
+}
+.tp-notif-unread {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #6b7280;
+}
+.tp-notif-unread.is-warning { background: #d97706; }
+.tp-notif-unread.is-danger { background: #dc2626; }
+.tp-notif-text { display: grid; gap: 1px; min-width: 0; }
+.tp-notif-text small {
+  color: var(--notif-fg, #6b7280);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .07em;
+}
+.tp-notif-text strong {
+  color: #171a1f;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.tp-notif-text em {
+  overflow: hidden;
+  color: #5b6672;
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tp-notif-card.is-read .tp-notif-text strong { font-weight: 650; color: #3a424b; }
+.tp-notif-card.is-read .tp-notif-icon { opacity: .75; }
+.tp-notif-chevron { color: #9aa3ad; transition: transform .18s ease; }
+.tp-notif-head[aria-expanded='true'] .tp-notif-chevron { transform: rotate(180deg); }
+.tp-notif-detail { padding: 0 14px 13px 63px; }
+.tp-notif-detail p { margin: 0 0 10px; color: #3b4550; font-size: 13px; line-height: 1.5; }
+
+.tp-notif-card.is-tone-green  { --notif-bg: #e8f5ec; --notif-fg: #1f7a3d; }
+.tp-notif-card.is-tone-blue   { --notif-bg: #e7f0fb; --notif-fg: #1d5fa8; }
+.tp-notif-card.is-tone-amber  { --notif-bg: #fdf1de; --notif-fg: #a85d07; }
+.tp-notif-card.is-tone-red    { --notif-bg: #fdeaea; --notif-fg: #b42323; }
+.tp-notif-card.is-tone-violet { --notif-bg: #efeafd; --notif-fg: #5b3fc4; }
+.tp-notif-card.is-tone-slate  { --notif-bg: #eef1f4; --notif-fg: #4b5563; }
+.tp-notif-card.is-tone-ink    { --notif-bg: #171a1f; --notif-fg: #ffffff; }
+.tp-notif-card.is-tone-ink .tp-notif-text small { color: #4b5563; }
+.tp-home-quick-list > .tp-notification-swipe { border-radius: 16px; }
+.tp-home-quick-list > .tp-notification-swipe + .tp-notification-swipe { margin-top: 8px; }
+.tp-home-quick-list > .tp-notification-swipe .tp-notification-swipe-content,
+.tp-home-quick-list > .tp-notification-swipe.is-zebra .tp-notification-swipe-content { background: transparent; }

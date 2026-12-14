@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Bell,
+  Bug,
+  CloudRain,
   ClipboardList,
   CalendarDays,
   CheckCheck,
@@ -15,7 +17,9 @@ import {
   MapPin,
   Radar,
   Satellite,
+  Snowflake,
   Sprout,
+  Tractor,
   Wind,
   X,
 } from 'lucide-react';
@@ -57,6 +61,41 @@ import {
 
 import './HomeQuickSheets.css';
 import './HomeTodayDecisionSystem.css';
+
+
+type NotificationLook = {
+  Icon: typeof Bell;
+  tone: 'green' | 'blue' | 'amber' | 'red' | 'violet' | 'slate' | 'ink';
+  kicker: string;
+  title: string;
+  subtitle: string;
+};
+
+/** Bildirimi kategoriye göre ikon, renk ve okunur bir başlık/alt satıra çevirir. */
+function notificationLook(item: HomeSystemNotification): NotificationLook {
+  const text = `${item.id} ${item.source} ${item.title}`.toLocaleLowerCase('tr-TR');
+  const firstSentence = (value: string) => {
+    const clean = String(value ?? '').replace(/\s+/g, ' ').trim();
+    const cut = clean.search(/[.!?](\s|$)/);
+    return cut > 20 ? clean.slice(0, cut + 1) : clean;
+  };
+  if (item.id.startsWith('task-notice:')) {
+    const [taskTitle, reward] = String(item.detail ?? '').split(' · ');
+    return { Icon: ClipboardList, tone: 'ink', kicker: 'YENİ GÖREV', title: taskTitle || item.title, subtitle: reward ?? 'Görevlerim listesine eklendi' };
+  }
+  const look = (Icon: typeof Bell, tone: NotificationLook['tone'], kicker: string): NotificationLook =>
+    ({ Icon, tone, kicker, title: item.title, subtitle: firstSentence(item.detail) });
+  if (/weed|yabancı ot|yabanci ot/.test(text)) return look(Sprout, 'green', 'YABANCI OT');
+  if (/frost|don\b|zirai don/.test(text)) return look(Snowflake, 'blue', 'DON');
+  if (/yağış|yagis|rain/.test(text)) return look(CloudRain, 'blue', 'YAĞIŞ');
+  if (/workab|makine|tarlaya gir/.test(text)) return look(Tractor, 'amber', 'TARLA İŞİ');
+  if (/irrigation|sulama|water/.test(text)) return look(Droplets, 'blue', 'SULAMA');
+  if (/zararlı|zararli|pest|hastalık|ilaçlama/.test(text)) return look(Bug, 'red', 'ZARARLI');
+  if (/satellite|uydu|ndvi/.test(text)) return look(Satellite, 'violet', 'UYDU');
+  if (/weather|hava|rüzgâr|rüzgar/.test(text)) return look(CloudSun, 'amber', 'HAVA');
+  if (/phenology|evre|çiçek/.test(text)) return look(Leaf, 'green', 'BİTKİ');
+  return look(Bell, 'slate', 'BİLGİ');
+}
 
 type Props = {
   active: 'today' | 'notifications' | null;
@@ -1193,6 +1232,7 @@ export default function HomeQuickSheets({
             const notificationId = `info:${item.id}`;
             const expanded = expandedNotificationId === notificationId;
             const read = isNotificationRead(item.id);
+            const look = notificationLook(item);
 
             return (
               <SwipeDismissNotification
@@ -1202,61 +1242,63 @@ export default function HomeQuickSheets({
                 className={index % 2 === 1 ? 'is-zebra' : ''}
               >
                 <article
-                  className={`tp-home-quick-notification${expanded ? ' is-expanded' : ''}${read ? ' is-read' : ' is-unread'}`}
+                  className={`tp-notif-card is-tone-${look.tone}${expanded ? ' is-expanded' : ''}${read ? ' is-read' : ' is-unread'}`}
                 >
-                  <span
-                    className={`tp-home-quick-severity is-${item.severity}`}
-                    aria-hidden="true"
-                  />
-                  <div className="tp-home-quick-notification-copy">
-                    <button
-                      type="button"
-                      className="tp-home-quick-notification-toggle"
-                      aria-expanded={expanded}
-                      aria-controls={`${notificationId}:detail`}
-                      onClick={() => {
-                        void markNotificationRead(item.id);
-                        setNotificationInboxRevision((value) => value + 1);
-                        setExpandedNotificationId((current) =>
-                          current === notificationId ? null : notificationId,
-                        );
-                      }}
+                  <button
+                    type="button"
+                    className="tp-notif-head"
+                    aria-expanded={expanded}
+                    aria-controls={`${notificationId}:detail`}
+                    onClick={() => {
+                      void markNotificationRead(item.id);
+                      setNotificationInboxRevision((value) => value + 1);
+                      setExpandedNotificationId((current) =>
+                        current === notificationId ? null : notificationId,
+                      );
+                    }}
+                  >
+                    <span className="tp-notif-icon" aria-hidden="true">
+                      <look.Icon size={18} />
+                      {!read ? <i className={`tp-notif-unread is-${item.severity}`} /> : null}
+                    </span>
+                    <span className="tp-notif-text">
+                      <small>{look.kicker}</small>
+                      <strong>{look.title}</strong>
+                      {!expanded && look.subtitle ? <em>{look.subtitle}</em> : null}
+                    </span>
+                    <ChevronDown className="tp-notif-chevron" size={16} aria-hidden="true" />
+                  </button>
+
+                  {expanded ? (
+                    <div
+                      id={`${notificationId}:detail`}
+                      className="tp-notif-detail"
                     >
-                      <strong>{item.title}</strong>
-                      <ChevronDown className="tp-home-quick-chevron" size={16} aria-hidden="true" />
-                    </button>
+                      <p>{item.detail}</p>
+                      <button
+                        type="button"
+                        className="tp-home-quick-task-action"
+                        onClick={() => {
+                          void markNotificationRead(item.id);
+                          const linkedTask = item.id.startsWith('task-notice:')
+                            ? tasks.find((task) => `task-notice:${task.id}` === item.id)
+                            : null;
 
-                    {expanded ? (
-                      <div
-                        id={`${notificationId}:detail`}
-                        className="tp-home-quick-notification-detail"
+                          close();
+
+                          if (linkedTask && onOpenTask) {
+                            onOpenTask(linkedTask);
+                            return;
+                          }
+
+                          onOpenDecision(item.target);
+                        }}
                       >
-                        <p>{item.detail}</p>
-                        <button
-                          type="button"
-                          className="tp-home-quick-task-action"
-                          onClick={() => {
-                            void markNotificationRead(item.id);
-                            const linkedTask = item.id.startsWith('task-notice:')
-                              ? tasks.find((task) => `task-notice:${task.id}` === item.id)
-                              : null;
-
-                            close();
-
-                            if (linkedTask && onOpenTask) {
-                              onOpenTask(linkedTask);
-                              return;
-                            }
-
-                            onOpenDecision(item.target);
-                          }}
-                        >
-                          <span>{item.id.startsWith('task-notice:') ? 'Göreve git' : 'Detaya git'}</span>
-                          <span aria-hidden="true">→</span>
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
+                        <span>{item.id.startsWith('task-notice:') ? 'Göreve git' : 'Detaya git'}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  ) : null}
                 </article>
               </SwipeDismissNotification>
             );
