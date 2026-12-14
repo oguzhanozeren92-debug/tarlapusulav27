@@ -24,6 +24,7 @@ export const TURKEY_CROPS: CropCatalogueItem[] = ([
   { name: 'Brokoli', cycle: 'annual' },
   { name: 'Brüksel Lahanası', cycle: 'annual' },
   { name: 'Buğday', cycle: 'annual' },
+  { name: 'Ceviz', cycle: 'perennial' },
   { name: 'Çavdar', cycle: 'annual' },
   { name: 'Çay', cycle: 'perennial' },
   { name: 'Çayır Otu', cycle: 'perennial' },

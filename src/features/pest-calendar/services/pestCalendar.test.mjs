@@ -4,10 +4,10 @@ import { PEST_CALENDARS, calendarForCrop, entryMonths, splitByMonth } from '../d
 import { PEST_SOURCES } from '../data/sources.ts';
 import { effectiveTemperatureSum, dayReachingTarget, isMildiyoDay } from './pestWeather.service.ts';
 
-test('12 ürün grubu, uygulamadaki ürün adlarıyla eşleşir', () => {
-  assert.equal(PEST_CALENDARS.length, 12);
+test('16 ürün grubu, uygulamadaki ürün adlarıyla eşleşir', () => {
+  assert.equal(PEST_CALENDARS.length, 16);
   for (const name of ['Elma', 'Armut', 'Ayva', 'Buğday', 'Arpa', 'Üzüm', 'Domates', 'Zeytin', 'Kiraz', 'Vişne',
-    'Mısır', 'Patates', 'Fındık', 'Kayısı', 'Pamuk', 'Çukurova Pamuğu', 'Ayçiçeği']) {
+    'Mısır', 'Patates', 'Fındık', 'Kayısı', 'Pamuk', 'Çukurova Pamuğu', 'Ayçiçeği', 'Ceviz', 'Badem', 'Antep Fıstığı', 'Portakal', 'Mandalina', 'Limon', 'Greyfurt']) {
     assert.ok(calendarForCrop(name), name);
   }
   assert.equal(calendarForCrop('Marul'), null);

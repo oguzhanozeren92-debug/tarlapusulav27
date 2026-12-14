@@ -142,4 +142,24 @@ export const PEST_SOURCES: Record<string, PestSource> = {
     baslik: 'Ayçiçeği Tarımı',
     url: 'https://arastirma.tarimorman.gov.tr/ttae/Sayfalar/Detay.aspx?SayfaId=54',
   },
+  cevizEMTT: {
+    id: 'cevizEMTT', kurum: 'TAGEM',
+    baslik: 'Ceviz Entegre Mücadele Teknik Talimatı (2018)',
+    url: 'https://www.tarimorman.gov.tr/TAGEM/Belgeler/yayin/Ceviz-Entegre%20M%C3%BCcadele%20%20Teknik%20Tal%C4%B1mat%C4%B1.pdf',
+  },
+  bademEMTT: {
+    id: 'bademEMTT', kurum: 'TAGEM',
+    baslik: 'Badem Entegre Mücadele Teknik Talimatı (2023)',
+    url: 'https://www.tarimorman.gov.tr/TAGEM/Sayfalar/Detay.aspx?SayfaId=29',
+  },
+  antepEMTT: {
+    id: 'antepEMTT', kurum: 'TAGEM',
+    baslik: 'Antepfıstığı Entegre Mücadele Teknik Talimatı (2022)',
+    url: 'https://www.tarimorman.gov.tr/TAGEM/Belgeler/Entegre/Antepf%C4%B1st%C4%B1%C4%9F%C4%B1%20Entegre%20M%C3%BCcadele%20Teknik%20Talimat%C4%B1.pdf',
+  },
+  turuncgilEMTT: {
+    id: 'turuncgilEMTT', kurum: 'TAGEM',
+    baslik: 'Turunçgil Entegre Mücadele Teknik Talimatı (2022)',
+    url: 'https://www.tarimorman.gov.tr/TAGEM/Belgeler/Entegre/Turun%C3%A7gil%20Entegre%20M%C3%BCcadele%20Teknik%20Talimat%C4%B1.pdf',
+  },
 };
