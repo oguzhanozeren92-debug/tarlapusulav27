@@ -854,7 +854,8 @@ export default function FieldStatusCenter({
     const geometry = areaGeometry ?? importantArea?.geometry ?? null;
     const area = direction ?? (String(importantArea?.area ?? '').trim() || null);
 
-    if (typeof window === 'undefined' || (!area && !geometry)) return;
+    // Uydu yabancı ot taramasında alan adı olmasa da harita bütün aday noktaları kendisi çizer.
+    if (typeof window === 'undefined' || (!area && !geometry && source !== 'weed-satellite')) return;
 
     window.setTimeout(() => {
       window.dispatchEvent(
@@ -2178,7 +2179,7 @@ export default function FieldStatusCenter({
                   aria-expanded={summaryMore}
                   onClick={() => setSummaryMore((value) => !value)}
                 >
-                  {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, uyarılar, veri, yabancı ot…)'}
+                  {summaryMore ? 'Daha az göster' : 'Diğer başlıklar (toprak, verim, veri…)'}
                 </button>
               </section>
 

@@ -83,3 +83,24 @@ export function weakerRelativeNdviAreas(
 ) {
   return weakerRelativeNdviZones(zones).map((zone) => zone.area);
 }
+
+/**
+ * Göreli olarak DAHA YEŞİL (status === "stronger") alanlar.
+ * Yabancı ot uydu taraması bu alanları aday sayar; en yüksek farktan başlar.
+ */
+export function strongerRelativeNdviZones(
+  zones: EarthSearchNdviRelativeZone[] | null | undefined,
+): EarthSearchNdviRelativeZone[] {
+  const byArea = new Map<EarthSearchNdviRelativeZone['area'], EarthSearchNdviRelativeZone>();
+  for (const zone of Array.isArray(zones) ? zones : []) {
+    if (!zone || zone.status !== 'stronger' || !zone.area) continue;
+    const current = byArea.get(zone.area);
+    if (!current || Number(zone.deltaFromFieldMean) > Number(current.deltaFromFieldMean)) {
+      byArea.set(zone.area, zone);
+    }
+  }
+  return Array.from(byArea.values()).sort((a, b) => {
+    const diff = Number(b.deltaFromFieldMean) - Number(a.deltaFromFieldMean);
+    return Number.isFinite(diff) && diff !== 0 ? diff : areaOrder(a.area) - areaOrder(b.area);
+  });
+}

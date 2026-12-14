@@ -1903,8 +1903,7 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
    verim, toprak, veri ve yabancı ot "Diğer başlıklar" ile açılır. */
 .tp-field-status-summary-grid.is-collapsed > button:nth-child(2),
 .tp-field-status-summary-grid.is-collapsed > button:nth-child(3),
-.tp-field-status-summary-grid.is-collapsed > button:nth-child(6),
-.tp-field-status-summary-grid.is-collapsed > button:nth-child(7) { display: none; }
+.tp-field-status-summary-grid.is-collapsed > button:nth-child(6) { display: none; }
 .tp-field-status-more-toggle {
   width: 100%;
   min-height: 38px;

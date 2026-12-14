@@ -40,6 +40,7 @@ import { canonicalizeNdviRaster, CANONICAL_NDVI_CACHE_VERSION, CANONICAL_NDVI_PA
 import {
   findRelativeNdviZone,
   weakerRelativeNdviZones,
+  strongerRelativeNdviZones,
 } from './services/relativeNdviZones';
 import type { OrchardTrackingZonePolygon, OrchardTrackingZoneRecord } from '../orchard-tracking-zones/types/orchardTrackingZone';
 import {
@@ -6338,13 +6339,23 @@ export function HomeInlineLayerMap({
        * değiştiremez. Takip modalından tek alan istenmişse yalnız o weaker
        * hücreyi; Pusula kartından gelmişse bütün weaker hücreleri göster.
        */
+      /*
+       * Yabancı ot odağı: aday alanlar tarladan DAHA YEŞİL (stronger) hücrelerdir.
+       * Bu durumda zayıf değil güçlü hücreler, hepsi birlikte nokta olarak gösterilir.
+       */
+      const weedFocus =
+        layer === 'vegetation' &&
+        String(detail?.source ?? '') === 'weed-satellite';
+
       const canonicalWeakZones =
         layer === 'vegetation'
-          ? weakerRelativeNdviZones(ndviStats?.relativeZones)
+          ? (weedFocus
+              ? strongerRelativeNdviZones(ndviStats?.relativeZones)
+              : weakerRelativeNdviZones(ndviStats?.relativeZones))
           : [];
 
       const requestedRelativeDirection =
-        layer === 'vegetation'
+        layer === 'vegetation' && !weedFocus
           ? normalizeHomePusulaDirection(importantArea?.area)
           : null;
 
@@ -6551,7 +6562,9 @@ export function HomeInlineLayerMap({
           focusItems;
 
         const layerFocusLabel =
-          layer === 'vegetation'
+          weedFocus
+            ? 'Yabancı ot şüphesi'
+            : layer === 'vegetation'
             ? 'Göreli düşük NDVI'
             : layer === 'radar-water'
               ? 'Su riski'
@@ -6649,14 +6662,24 @@ export function HomeInlineLayerMap({
               id: 'home-pusula-focus-center-dots',
               type: 'circle',
               source: 'home-pusula-focus-centers',
-              paint: {
-                'circle-radius': 7,
-                'circle-color': focusPalette.fill,
-                'circle-opacity': 0.14,
-                'circle-stroke-width': 1.2,
-                'circle-stroke-color': focusPalette.line,
-                'circle-stroke-opacity': 0.22,
-              },
+              paint: weedFocus
+                ? {
+                    // Yabancı ot: her aday alan belirgin nokta olarak görünür.
+                    'circle-radius': 9,
+                    'circle-color': '#F59E0B',
+                    'circle-opacity': 0.92,
+                    'circle-stroke-width': 2,
+                    'circle-stroke-color': '#FFFFFF',
+                    'circle-stroke-opacity': 0.95,
+                  }
+                : {
+                    'circle-radius': 7,
+                    'circle-color': focusPalette.fill,
+                    'circle-opacity': 0.14,
+                    'circle-stroke-width': 1.2,
+                    'circle-stroke-color': focusPalette.line,
+                    'circle-stroke-opacity': 0.22,
+                  },
             },
           );
 
