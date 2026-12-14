@@ -1971,3 +1971,92 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   color:#697586;
   font-size:14px;
 }
+
+/* ---- Renkli kategoriler (bildirimlerle aynı dil): ikon kutusu, renkli etiket, renkli vurgu ---- */
+.is-tone-green,  [data-tone='green']  { --tp-bg: #e8f5ec; --tp-fg: #1f7a3d; --tp-line: #cfe8d7; }
+.is-tone-blue,   [data-tone='blue']   { --tp-bg: #e7f0fb; --tp-fg: #1d5fa8; --tp-line: #cddff3; }
+.is-tone-amber,  [data-tone='amber']  { --tp-bg: #fdf1de; --tp-fg: #a85d07; --tp-line: #f4dfbb; }
+.is-tone-red,    [data-tone='red']    { --tp-bg: #fdeaea; --tp-fg: #b42323; --tp-line: #f6cfcf; }
+.is-tone-violet, [data-tone='violet'] { --tp-bg: #efeafd; --tp-fg: #5b3fc4; --tp-line: #dcd2f7; }
+.is-tone-brown,  [data-tone='brown']  { --tp-bg: #f6ede4; --tp-fg: #8a5a2b; --tp-line: #e8d6c2; }
+.is-tone-teal,   [data-tone='teal']   { --tp-bg: #e2f4f3; --tp-fg: #0f766e; --tp-line: #c2e6e3; }
+.is-tone-slate,  [data-tone='slate']  { --tp-bg: #eef1f4; --tp-fg: #4b5563; --tp-line: #dde2e7; }
+
+/* Özet: kart satırları */
+.tp-field-status-summary-grid.is-tone-green > button,
+.tp-field-status-summary-grid.is-tone-blue > button,
+.tp-field-status-summary-grid.is-tone-amber > button,
+.tp-field-status-summary-grid.is-tone-red > button,
+.tp-field-status-summary-grid.is-tone-violet > button,
+.tp-field-status-summary-grid.is-tone-brown > button,
+.tp-field-status-summary-grid.is-tone-teal > button,
+.tp-field-status-summary-grid.is-tone-slate > button,
+.tp-field-status-summary-grid button[data-tone] {
+  grid-template-columns: 36px minmax(0, 1fr) 14px !important;
+  gap: 10px !important;
+  border-color: var(--tp-line) !important;
+  background: linear-gradient(90deg, var(--tp-bg) 0, #fff 62%) !important;
+}
+.tp-field-status-summary-grid.is-tone-green > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-blue > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-amber > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-red > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-violet > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-brown > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-teal > button:nth-child(even),
+.tp-field-status-summary-grid.is-tone-slate > button:nth-child(even),
+.tp-field-status-summary-grid button[data-tone]:nth-child(even) {
+  background: linear-gradient(90deg, var(--tp-bg) 0, #fff 62%) !important;
+}
+.tp-field-status-summary-grid[class*='is-tone-'] > button > svg:first-child,
+.tp-field-status-summary-grid button[data-tone] > svg:first-child {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 11px;
+  background: var(--tp-bg);
+  color: var(--tp-fg);
+  box-shadow: inset 0 0 0 1px var(--tp-line);
+}
+.tp-field-status-summary-grid[class*='is-tone-'] > button > span > small,
+.tp-field-status-summary-grid button[data-tone] > span > small {
+  color: var(--tp-fg) !important;
+  font-weight: 850;
+  letter-spacing: .04em;
+}
+.tp-field-status-summary-grid[class*='is-tone-'] > button > svg:last-child,
+.tp-field-status-summary-grid button[data-tone] > svg:last-child { color: var(--tp-fg); opacity: .8; }
+
+/* Sekme sayfaları: sonuç kartı ve katlanır başlıklar */
+.tp-field-status-stack[class*='is-tone-'] > .tp-field-status-result-card {
+  border-color: var(--tp-line);
+  background: linear-gradient(90deg, var(--tp-bg) 0, #fff 70%);
+}
+.tp-field-status-stack[class*='is-tone-'] > .tp-field-status-result-card > div > span { color: var(--tp-fg); }
+.tp-field-status-stack[class*='is-tone-'] .tp-field-status-detail-fold {
+  position: relative;
+  border-color: var(--tp-line);
+}
+.tp-field-status-stack[class*='is-tone-'] .tp-field-status-detail-fold > summary {
+  padding-left: 17px;
+  background: linear-gradient(90deg, var(--tp-bg) 0, #fff 72%);
+}
+.tp-field-status-stack[class*='is-tone-'] .tp-field-status-detail-fold > summary::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--tp-fg);
+  opacity: .85;
+}
+.tp-field-status-stack[class*='is-tone-'] .tp-field-status-detail-fold > summary small { color: var(--tp-fg); }
+.tp-field-status-stack[class*='is-tone-'] .tp-field-status-detail-fold > summary > svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--tp-bg);
+  color: var(--tp-fg);
+}

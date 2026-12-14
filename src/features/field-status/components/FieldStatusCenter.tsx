@@ -2040,7 +2040,7 @@ export default function FieldStatusCenter({
                 {field ? <FertilizerDecisionCard field={field} soilAnalyses={soilAnalyses as any} onOpenDetail={() => setTab('soil')} /> : null}
                 {field ? <FrostBurnPlanCard field={field} onBeforeMap={onClose} /> : null}
                 <div className={`tp-field-status-summary-grid tp-summary-main-grid${summaryMore ? '' : ' is-collapsed'}`}>
-                  <button type="button" onClick={() => setTab('plant')}>
+                  <button data-tone="green" type="button" onClick={() => setTab('plant')}>
                     <Leaf size={18} />
                     <span>
                       <small>Bitki</small>
@@ -2056,7 +2056,7 @@ export default function FieldStatusCenter({
                     </span>
                     <ChevronRight size={17} />
                   </button>
-                  <button
+                  <button data-tone="amber"
                     type="button"
                     onClick={() => setTab('crop')}
                     className="tp-field-status-yield-summary"
@@ -2069,27 +2069,27 @@ export default function FieldStatusCenter({
                     </span>
                     <ChevronRight size={17} />
                   </button>
-                  <button type="button" onClick={() => setTab('soil')}>
+                  <button data-tone="brown" type="button" onClick={() => setTab('soil')}>
                     <LandPlot size={18} />
                     <span><small>Toprak</small><strong>{soilProfile ? textureClass(soilProfile) : 'Tahmini profil'}</strong></span>
                     <ChevronRight size={17} />
                   </button>
-                  <button type="button" onClick={() => setTab('irrigation')}>
+                  <button data-tone="blue" type="button" onClick={() => setTab('irrigation')}>
                     <Droplets size={18} />
                     <span><small>Sulama</small><strong>{irrigationResult?.display?.headline ?? (irrigationStatus === 'loading' ? 'Hesaplanıyor…' : 'Sulama durumu')}</strong></span>
                     <ChevronRight size={17} />
                   </button>
-                  <button type="button" onClick={() => setTab('risk')}>
+                  <button data-tone="red" type="button" onClick={() => setTab('risk')}>
                     <AlertTriangle size={18} />
                     <span><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} gerçek risk uyarısı` : 'Aktif risk yok'}</strong></span>
                     <ChevronRight size={17} />
                   </button>
-                  <button type="button" onClick={() => setTab('data')}>
+                  <button data-tone="slate" type="button" onClick={() => setTab('data')}>
                     <Database size={18} />
                     <span><small>Veri</small><strong>{modelAlignment === null ? 'Kaynak durumu' : `Model uyumu ${Math.round(modelAlignment)}/100`}</strong></span>
                     <ChevronRight size={17} />
                   </button>
-                  <button
+                  <button data-tone="green"
                     type="button"
                     onClick={openWeedSummary}
                     aria-label={`Yabancı ot durumu: ${weedSummary}`}
@@ -2098,7 +2098,7 @@ export default function FieldStatusCenter({
                     <span><small>Yabancı Ot</small><strong>{weedSummary}</strong></span>
                     <ChevronRight size={17} />
                   </button>
-                  <button
+                  <button data-tone="slate"
                     type="button"
                     onClick={() => setWorkabilityOpen((value) => !value)}
                     aria-expanded={workabilityOpen}
@@ -2192,7 +2192,7 @@ export default function FieldStatusCenter({
 
           {tab === 'plant' && (
             <PlantTabErrorBoundary resetKey={`${fieldId}:${recordsRefreshNonce}:${String(phenology?.stage ?? '')}`}>
-              <div className="tp-field-status-stack">
+              <div className="tp-field-status-stack is-tone-green">
               <section className="tp-field-status-result-card">
                 <div>
                   <span>BİTKİ</span>
@@ -2371,7 +2371,7 @@ export default function FieldStatusCenter({
           )}
 
           {tab === 'crop' && (
-            <div className="tp-field-status-stack">
+            <div className="tp-field-status-stack is-tone-amber">
               <section className="tp-field-status-result-card">
                 <div>
                   <span>VERİM • HASAT • KALİTE</span>
@@ -2509,7 +2509,7 @@ export default function FieldStatusCenter({
           )}
 
           {tab === 'soil' && (
-            <div className="tp-field-status-stack">
+            <div className="tp-field-status-stack is-tone-brown">
               <section className="tp-field-status-result-card">
                 <div>
                   <span>TOPRAK</span>
@@ -2632,7 +2632,7 @@ export default function FieldStatusCenter({
           )}
 
           {tab === 'irrigation' && (
-            <div className="tp-field-status-stack">
+            <div className="tp-field-status-stack is-tone-blue">
               <section className="tp-field-status-result-card">
                 <div>
                   <span>SULAMA</span>
@@ -2710,7 +2710,7 @@ export default function FieldStatusCenter({
           )}
 
           {tab === 'risk' && (
-            <div className="tp-field-status-stack">
+            <div className="tp-field-status-stack is-tone-red">
               <section className="tp-field-status-result-card">
                 <div>
                   <span>RİSK</span>
@@ -2755,13 +2755,13 @@ export default function FieldStatusCenter({
           )}
 
           {tab === 'space' && field ? (
-            <div className="tp-field-status-stack">
+            <div className="tp-field-status-stack is-tone-violet">
               <FieldSpaceCard field={field} autoLoad />
             </div>
           ) : null}
 
           {tab === 'data' && (
-            <div className="tp-field-status-stack">
+            <div className="tp-field-status-stack is-tone-slate">
               <section className="tp-field-status-result-card">
                 <div>
                   <span>VERİ</span>

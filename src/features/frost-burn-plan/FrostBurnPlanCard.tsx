@@ -107,7 +107,7 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
         : 'Önümüzdeki 36 saatte don yok';
 
   return (
-    <div className="tp-field-status-summary-grid tp-burn-plan">
+    <div className="tp-field-status-summary-grid tp-burn-plan is-tone-teal">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Flame size={18} />
         <span><small>Don gecesi planı · ısıtma / dumanlama</small><strong>{short}</strong></span>

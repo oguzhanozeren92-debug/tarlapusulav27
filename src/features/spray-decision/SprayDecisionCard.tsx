@@ -74,7 +74,7 @@ export default function SprayDecisionCard({ field, perennial, stageKey, stageLab
 
   return (
     <>
-      <div className="tp-field-status-summary-grid tp-spray-decision">
+      <div className="tp-field-status-summary-grid tp-spray-decision is-tone-amber">
         <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <SprayCan size={18} />
           <span><small>İlaçlama · Pusula kararı</small><strong>{decision.short}</strong></span>

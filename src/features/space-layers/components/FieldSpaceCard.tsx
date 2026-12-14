@@ -108,7 +108,7 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
         ? `Yangın ${nearest.distanceKm < 1 ? 'çok yakında' : `${dec(nearest.distanceKm)} km ${nearest.direction}`}`
         : 'Yakında yangın yok · sıcaklık, parmak izi';
   const tile = compact ? (
-    <div className="tp-field-status-summary-grid">
+    <div className="tp-field-status-summary-grid is-tone-violet">
       <button
         type="button"
         style={{ gridColumn: '1 / -1' }}

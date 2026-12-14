@@ -86,7 +86,7 @@ export default function IrrigationDecisionCard({ field, perennial, stageKey, sta
   if (!crop || field?.demo) return null;
 
   return (
-    <div className="tp-field-status-summary-grid tp-spray-decision">
+    <div className="tp-field-status-summary-grid tp-spray-decision is-tone-blue">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Droplets size={18} />
         <span><small>Sulama · Pusula kararı</small><strong>{decision?.short ?? 'Toprak suyu hesaplanıyor…'}</strong></span>

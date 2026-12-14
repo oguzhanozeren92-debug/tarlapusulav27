@@ -60,7 +60,7 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
   if (!crop || field?.demo) return null;
 
   return (
-    <div className="tp-field-status-summary-grid tp-spray-decision">
+    <div className="tp-field-status-summary-grid tp-spray-decision is-tone-brown">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <FlaskConical size={18} />
         <span><small>Gübre · Pusula kararı</small><strong>{decision.short}</strong></span>

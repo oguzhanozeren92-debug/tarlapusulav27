@@ -73,7 +73,7 @@ export default function PlantSummaryCard({ field, perennial, stageKey, stageLabe
   }, [stageKey, stageLabel, insight, perennial, chillHours, required, latestDate]);
 
   return (
-    <div className="tp-field-status-summary-grid tp-plant-summary">
+    <div className="tp-field-status-summary-grid tp-plant-summary is-tone-green">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Leaf size={18} />
         <span>

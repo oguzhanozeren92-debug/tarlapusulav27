@@ -72,7 +72,7 @@ export default function PlantingReadinessCard({ field, compact = false }: { fiel
   };
 
   const tile = compact ? (
-    <div className="tp-field-status-summary-grid tp-plant-ready-tile">
+    <div className="tp-field-status-summary-grid tp-plant-ready-tile is-tone-green">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Sprout size={18} />
         <span>
