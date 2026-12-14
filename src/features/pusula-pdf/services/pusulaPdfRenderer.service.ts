@@ -710,7 +710,14 @@ function footerSocial(ctx: CanvasRenderingContext2D, x: number, y: number, symbo
   text(ctx, value, x + 38, y + 26, 11, 850, INK);
 }
 
+/** Rapor artık vektör (gerçek yazılı, çok sayfalı) üretilir. */
 export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
+  const { generatePusulaPdfVector } = await import('./pusulaPdfVector.service');
+  return generatePusulaPdfVector(snapshot);
+}
+
+/** Eski tek sayfalık resim çıktısı (yedek). */
+export async function generatePusulaPdfCanvas(snapshot: PusulaPdfSnapshot) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const { canvas, ctx } = makeCanvas();
   const guidance = buildPusulaPdfGuidance(snapshot);
@@ -1430,3 +1437,10 @@ export async function downloadPusulaPdf(
   window.setTimeout(() => URL.revokeObjectURL(url), 2 * 60 * 1000);
   return { fileName, openedInPreview };
 }
+
+export {
+  fmt as pdfFmt, valid as pdfValid, wd as pdfWd, numTr as pdfNumTr,
+  irrigationNeed as pdfIrrigationNeed, yieldSummary as pdfYieldSummary, photoDiagnosis as pdfPhotoDiagnosis,
+  latestSoilValues as pdfLatestSoilValues, soilGridsProfile as pdfSoilGridsProfile,
+  periodWeatherSummary as pdfPeriodWeatherSummary, englishFree as pdfEnglishFree,
+};
