@@ -24,11 +24,23 @@ const MUTED: RGB = [112, 112, 112];
 const LINE: RGB = [226, 226, 226];
 const SOFT: RGB = [246, 246, 246];
 const WHITE: RGB = [255, 255, 255];
+// Bölüm renkleri: her konunun kendi rengi var, açık zemin + koyu değer.
+const C = {
+  green: { main: [16, 122, 74] as RGB, dark: [9, 78, 48] as RGB, soft: [232, 245, 237] as RGB },
+  blue: { main: [21, 101, 192] as RGB, dark: [13, 66, 128] as RGB, soft: [231, 241, 252] as RGB },
+  sky: { main: [0, 131, 176] as RGB, dark: [0, 88, 120] as RGB, soft: [226, 244, 250] as RGB },
+  amber: { main: [196, 110, 0] as RGB, dark: [140, 76, 0] as RGB, soft: [253, 242, 225] as RGB },
+  brown: { main: [133, 88, 52] as RGB, dark: [96, 61, 34] as RGB, soft: [244, 236, 228] as RGB },
+  purple: { main: [106, 61, 170] as RGB, dark: [74, 40, 122] as RGB, soft: [240, 234, 250] as RGB },
+  red: { main: [198, 40, 40] as RGB, dark: [140, 25, 25] as RGB, soft: [252, 232, 232] as RGB },
+};
+type Accent = typeof C.green;
+const TONE_ACCENT: Record<string, Accent> = { danger: C.red, warning: C.amber, ok: C.green, info: C.blue };
 const TONE: Record<string, RGB> = {
   danger: [198, 40, 40],
   warning: [204, 120, 0],
   ok: [46, 125, 50],
-  info: [90, 90, 90],
+  info: [21, 101, 192],
 };
 type RGB = [number, number, number];
 
@@ -180,23 +192,36 @@ class Pdf {
     this.y = M + 4;
   }
 
-  section(title: string, subtitle?: string, keepWith = 26) {
+  section(title: string, subtitle?: string, keepWith = 26, accent: Accent = C.green) {
     this.ensure(keepWith);
     this.y += 3;
-    this.text(title, M, this.y, 13, 'bold', INK);
+    this.doc.setFillColor(...accent.main);
+    this.doc.roundedRect(M, this.y - 0.2, 1.6, 6.2, 0.8, 0.8, 'F');
+    this.text(title, M + 4.2, this.y, 13, 'bold', accent.dark);
     this.y += 6.6;
     if (subtitle) {
-      this.y += this.para(subtitle, M, this.y, CW, 8.6, 'normal', MUTED) + 0.6;
+      this.y += this.para(subtitle, M + 4.2, this.y, CW - 4.2, 8.6, 'normal', MUTED) + 0.6;
     }
-    this.rule(this.y + 0.8, INK);
+    this.rule(this.y + 0.8, accent.main);
     this.y += 5;
+  }
+
+  /** Renkli bilgi kutusu: açık zemin, renkli değer. */
+  tile(x: number, y: number, w: number, h: number, accent: Accent, label: string, value: string, sub = '', valueSize = 14) {
+    this.box(x, y, w, h, accent.soft, null, 2.2);
+    this.doc.setFillColor(...accent.main);
+    this.doc.rect(x, y + 2.2, 1.1, h - 4.4, 'F');
+    this.text(label, x + 4, y + 3.2, 7.2, 'semibold', accent.dark);
+    this.text(value, x + 4, y + 8, valueSize, 'bold', accent.main);
+    if (sub) this.para(sub, x + 4, y + 8 + valueSize * 0.42 + 1.4, w - 7, 6.7, 'normal', MUTED, 1.2, 2);
   }
 
   footers() {
     const total = this.doc.getNumberOfPages();
     for (let i = 1; i <= total; i++) {
       this.doc.setPage(i);
-      this.rule(PAGE_H - 12.5);
+      if (i > 1) { this.doc.setFillColor(...C.green.main); this.doc.rect(0, 0, PAGE_W, 2.2, 'F'); }
+      this.rule(PAGE_H - 12.5, C.green.main);
       this.text(this.footerLabel, M, PAGE_H - 10.5, 7.4, 'normal', MUTED);
       this.text(`${i} / ${total}`, PAGE_W - M, PAGE_H - 10.5, 7.4, 'semibold', MUTED, 'right');
     }
@@ -257,14 +282,21 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   ]);
 
   // ── SAYFA 1: Başlık + özet + yapılacaklar + riskler ──────────────────
-  if (logo) doc.addImage(logo.data, 'PNG', M, M - 1, 11, 11);
-  pdf.text('TarlaPusula', M + (logo ? 13.5 : 0), M - 0.4, 13, 'bold', INK);
-  pdf.text('Tarlanın aklı, yanında.', M + (logo ? 13.5 : 0), M + 5.6, 7.6, 'normal', MUTED);
-  pdf.text('Dönem Raporu', PAGE_W - M, M - 0.4, 13, 'bold', INK, 'right');
-  pdf.text(`${fmt(snapshot.period.start)} – ${fmt(snapshot.period.end)}`, PAGE_W - M, M + 5.6, 7.6, 'normal', MUTED, 'right');
-  pdf.y = M + 14;
-  pdf.rule(pdf.y, INK);
-  pdf.y += 6;
+  // Yeşil başlık bandı
+  doc.setFillColor(...C.green.dark);
+  doc.rect(0, 0, PAGE_W, 30, 'F');
+  doc.setFillColor(...C.green.main);
+  doc.rect(0, 30, PAGE_W, 1.4, 'F');
+  if (logo) {
+    doc.setFillColor(...WHITE);
+    doc.circle(M + 6, 15, 7, 'F');
+    doc.addImage(logo.data, 'PNG', M + 0.5, 9.5, 11, 11);
+  }
+  pdf.text('TarlaPusula', M + (logo ? 16 : 0), 9.6, 15, 'bold', WHITE);
+  pdf.text('Tarlanın aklı, yanında.', M + (logo ? 16 : 0), 17.2, 8, 'normal', [200, 230, 212]);
+  pdf.text('Dönem Raporu', PAGE_W - M, 9.6, 15, 'bold', WHITE, 'right');
+  pdf.text(`${fmt(snapshot.period.start)} – ${fmt(snapshot.period.end)}`, PAGE_W - M, 17.2, 8, 'normal', [200, 230, 212], 'right');
+  pdf.y = 37;
 
   // Tarla bilgi şeridi
   const meta: Array<[string, string]> = [
@@ -274,13 +306,14 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     ['Konum', location],
   ];
   const colW = [34, 30, 30, CW - 94];
-  let mx = M;
+  pdf.box(M, pdf.y - 3, CW, 16, C.green.soft, null, 2.2);
+  let mx = M + 4;
   meta.forEach(([label, value], i) => {
-    pdf.text(label.toLocaleUpperCase('tr-TR'), mx, pdf.y, 6.6, 'semibold', MUTED);
-    pdf.para(value, mx, pdf.y + 4, colW[i] - 3, 9.6, 'semibold', INK, 1.25, 2);
+    pdf.text(label.toLocaleUpperCase('tr-TR'), mx, pdf.y, 6.6, 'semibold', C.green.main);
+    pdf.para(value, mx, pdf.y + 4, colW[i] - 5, 9.6, 'semibold', INK, 1.25, 2);
     mx += colW[i];
   });
-  pdf.y += 14;
+  pdf.y += 19;
 
   // Uydu görüntüsü (varsa) + özet
   const summaryText = (narrative?.summary && narrative.summary.length > 40 && measured.length ? narrative.summary : brief.summary) + ndviNote;
@@ -288,36 +321,32 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     const imgW = 56, imgH = Math.min(48, imgW * (hero.h / hero.w));
     doc.addImage(hero.data, 'JPEG', PAGE_W - M - imgW, pdf.y, imgW, imgH, undefined, 'FAST');
     pdf.text(`Uydu görüntüsü · ${fmt(imagePoint?.date, false)}`, PAGE_W - M - imgW, pdf.y + imgH + 1.5, 6.8, 'normal', MUTED);
-    pdf.text('Bu dönemin özeti', M, pdf.y, 15, 'bold', INK);
+    pdf.text('Bu dönemin özeti', M, pdf.y, 15, 'bold', C.green.dark);
     const h = pdf.para(summaryText, M, pdf.y + 9, CW - imgW - 8, 10.2, 'normal', BODY, 1.5);
     pdf.y += Math.max(imgH + 6, h + 12);
   } else {
-    pdf.text('Bu dönemin özeti', M, pdf.y, 15, 'bold', INK);
+    pdf.text('Bu dönemin özeti', M, pdf.y, 15, 'bold', C.green.dark);
     pdf.y += 9;
     pdf.y += pdf.para(summaryText, M, pdf.y, CW, 10.2, 'normal', BODY, 1.5) + 5;
   }
 
   // Ana sayılar
-  const tiles: Array<[string, string, string]> = [
-    ['Toplam yağış', brief.totalRain === null ? '—' : `${n1(brief.totalRain)} mm`, `${brief.rainyDays} yağışlı gün`],
-    ['En düşük sıcaklık', brief.coldest ? `${n1(brief.coldest.value)} °C` : '—', brief.coldest ? fmt(brief.coldest.date, false) : ''],
-    ['Don gecesi', String(brief.frostNights), '0 °C ve altı'],
+  const tiles: Array<[string, string, string, Accent]> = [
+    ['Toplam yağış', brief.totalRain === null ? '—' : `${n1(brief.totalRain)} mm`, `${brief.rainyDays} yağışlı gün`, C.blue],
+    ['En düşük sıcaklık', brief.coldest ? `${n1(brief.coldest.value)} °C` : '—', brief.coldest ? fmt(brief.coldest.date, false) : '', C.sky],
+    ['Don gecesi', String(brief.frostNights), '0 °C ve altı', brief.frostNights ? C.amber : C.green],
     brief.chill
-      ? ['Kış soğuklaması', brief.chill.hours === null ? `${n1(brief.chill.portions)} CP` : `${Math.round(brief.chill.hours)} saat`, '0–7,2 °C birikimi']
-      : ['Bitki canlılığı', latestMeasured && valid(latestMeasured.ndvi) ? n1(latestMeasured.ndvi, 3) : '—', latestMeasured ? `NDVI · ${fmt(latestMeasured.date, false)}` : 'Uydu ölçümü yok'],
+      ? ['Kış soğuklaması', brief.chill.hours === null ? `${n1(brief.chill.portions)} CP` : `${Math.round(brief.chill.hours)} saat`, '0–7,2 °C birikimi', C.purple]
+      : ['Bitki canlılığı', latestMeasured && valid(latestMeasured.ndvi) ? n1(latestMeasured.ndvi, 3) : '—', latestMeasured ? `NDVI · ${fmt(latestMeasured.date, false)}` : 'Uydu ölçümü yok', C.green],
   ];
   const tw = (CW - 3 * 3) / 4;
-  tiles.forEach(([label, value, sub], i) => {
-    const x = M + i * (tw + 3);
-    pdf.box(x, pdf.y, tw, 21, null, LINE);
-    pdf.text(label, x + 3.5, pdf.y + 3.2, 7.2, 'normal', MUTED);
-    pdf.text(value, x + 3.5, pdf.y + 8, 14, 'bold', INK);
-    pdf.text(sub, x + 3.5, pdf.y + 15.4, 6.8, 'normal', MUTED);
+  tiles.forEach(([label, value, sub, accent], i) => {
+    pdf.tile(M + i * (tw + 3), pdf.y, tw, 21, accent, label, value, sub);
   });
   pdf.y += 28;
 
   // Yapılacaklar
-  pdf.section('Yapılacaklar', 'Bu dönemin verilerine ve ürünün resmî takvimine göre öncelik sırasıyla.');
+  pdf.section('Yapılacaklar', 'Bu dönemin verilerine ve ürünün resmî takvimine göre öncelik sırasıyla.', 26, C.green);
   const todo = [brief.headlineAction, ...brief.actions]
     .map((a) => clean(a))
     .filter((a, i, arr) => a && arr.findIndex((b) => b.slice(0, 40) === a.slice(0, 40)) === i)
@@ -326,7 +355,7 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   todo.forEach((item, i) => {
     const h = pdf.measure(item, CW - 12, 9.8, 'normal');
     pdf.ensure(h + 5);
-    doc.setFillColor(...INK);
+    doc.setFillColor(...C.green.main);
     doc.circle(M + 2.6, pdf.y + 2.2, 2.6, 'F');
     pdf.text(String(i + 1), M + 2.6, pdf.y + 0.75, 7.6, 'bold', WHITE, 'center');
     pdf.y += pdf.para(item, M + 9, pdf.y, CW - 9, 9.8, i === 0 ? 'semibold' : 'normal', i === 0 ? INK : BODY) + 4;
@@ -334,15 +363,20 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   pdf.y += 2;
 
   // Riskler
-  pdf.section('Risk değerlendirmesi', 'Renkli nokta durumu gösterir: kırmızı acil, turuncu dikkat, yeşil sorun yok, gri bilgi.');
+  pdf.section('Risk değerlendirmesi', 'Kırmızı acil, turuncu dikkat, yeşil sorun yok, mavi bilgi.', 26, C.red);
   brief.risks.forEach((risk, i) => {
     const dh = pdf.measure(risk.detail, CW - 78, 8.8);
     const rowH = Math.max(9, dh + 4.5);
     pdf.ensure(rowH + 1);
-    if (i % 2 === 0) pdf.box(M, pdf.y - 1.5, CW, rowH, SOFT, null, 1.2);
-    pdf.dot(M + 3.2, pdf.y + 2.1, risk.tone);
-    pdf.text(risk.label, M + 6.5, pdf.y + 0.4, 9.2, 'semibold', INK);
-    pdf.text(risk.status, M + 46, pdf.y + 0.4, 8.6, 'semibold', TONE[risk.tone] ?? INK);
+    const ra = TONE_ACCENT[risk.tone] ?? C.blue;
+    pdf.box(M, pdf.y - 1.8, CW, rowH, i % 2 === 0 ? SOFT : WHITE, null, 1.2);
+    doc.setFillColor(...ra.main);
+    doc.rect(M, pdf.y - 1.8, 1.1, rowH, 'F');
+    pdf.text(risk.label, M + 4, pdf.y + 0.4, 9.2, 'semibold', INK);
+    pdf.font(8, 'semibold');
+    const pillW = Math.min(30, doc.getTextWidth(clean(risk.status)) + 5);
+    pdf.box(M + 44, pdf.y - 0.9, pillW, 5.2, ra.soft, null, 2.6);
+    pdf.text(risk.status, M + 44 + pillW / 2, pdf.y + 0.15, 8, 'semibold', ra.dark, 'center');
     pdf.para(risk.detail, M + 76, pdf.y + 0.5, CW - 78, 8.8, 'normal', BODY, 1.36);
     pdf.y += rowH;
   });
@@ -353,16 +387,17 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   // ── Ölçümler ─────────────────────────────────────────────────────────
   pdf.y += 4;
   pdf.ensure(70);
-  pdf.section('Bitki sağlığı · uydu', 'Sentinel-2 uydu indeksleri. 0’a yakın değer çıplak toprak/uyku dönemi, 0,6 üstü yoğun yeşil örtü anlamına gelir.');
+  pdf.section('Bitki sağlığı · uydu', 'Sentinel-2 uydu indeksleri. 0’a yakın değer çıplak toprak/uyku dönemi, 0,6 üstü yoğun yeşil örtü anlamına gelir.', 26, C.green);
   if (measured.length) {
     const cols = ['Tarih', 'NDVI', 'NDRE', 'GNDVI', 'SAVI', 'NDMI'];
     const cx = [M, M + 38, M + 66, M + 94, M + 122, M + 150];
-    cols.forEach((c, i) => pdf.text(c, cx[i], pdf.y, 7.4, 'semibold', MUTED));
-    pdf.y += 5;
+    pdf.box(M, pdf.y - 1.6, CW, 6, C.green.soft, null, 1);
+    cols.forEach((c, i) => pdf.text(c, cx[i] + 1.5, pdf.y, 7.4, 'semibold', C.green.dark));
+    pdf.y += 6;
     pdf.rule(pdf.y - 1);
     measured.slice(-8).forEach((p) => {
-      pdf.text(fmt(p.date, false), cx[0], pdf.y, 9, 'normal', INK);
-      (['ndvi', 'ndre', 'gndvi', 'savi', 'ndmi'] as const).forEach((k, i) => pdf.text(n1((p as any)[k], 3), cx[i + 1], pdf.y, 9, i === 0 ? 'semibold' : 'normal', INK));
+      pdf.text(fmt(p.date, false), cx[0] + 1.5, pdf.y, 9, 'normal', INK);
+      (['ndvi', 'ndre', 'gndvi', 'savi', 'ndmi'] as const).forEach((k, i) => pdf.text(n1((p as any)[k], 3), cx[i + 1] + 1.5, pdf.y, 9, i === 0 ? 'bold' : 'normal', i === 0 ? C.green.main : INK));
       pdf.y += 5.6;
     });
     if (measured.length >= 2) {
@@ -371,14 +406,14 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
       if (series.length >= 2) {
         pdf.y += 2;
         const gx = M, gy = pdf.y, gw = CW, gh = 28;
-        pdf.box(gx, gy, gw, gh, null, LINE);
+        pdf.box(gx, gy, gw, gh, C.green.soft, null);
         const vals = series.map((p) => p.ndvi as number);
         const lo = Math.min(0, ...vals), hi = Math.max(0.8, ...vals);
-        doc.setDrawColor(...INK); doc.setLineWidth(0.5);
+        doc.setDrawColor(...C.green.main); doc.setLineWidth(0.7);
         const px = (i: number) => gx + 6 + (i * (gw - 12)) / (series.length - 1);
         const py = (v: number) => gy + gh - 4 - ((v - lo) / (hi - lo)) * (gh - 8);
         for (let i = 1; i < series.length; i++) doc.line(px(i - 1), py(vals[i - 1]), px(i), py(vals[i]));
-        series.forEach((_p, i) => { doc.setFillColor(...INK); doc.circle(px(i), py(vals[i]), 0.8, 'F'); });
+        series.forEach((_p, i) => { doc.setFillColor(...C.green.dark); doc.circle(px(i), py(vals[i]), 1, 'F'); });
         pdf.text('NDVI eğilimi', gx + 3, gy + 2, 7, 'semibold', MUTED);
         pdf.y += gh + 4;
       }
@@ -388,8 +423,8 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   }
   pdf.y += 3;
 
-  pdf.section('Su durumu', 'Yağış ile bitkinin su tüketimi (Kc × referans buharlaşma ET₀) karşılaştırması.', 48);
-  const water: Array<[string, string, string]> = [
+  pdf.section('Su durumu', 'Yağış ile bitkinin su tüketimi (Kc × referans buharlaşma ET₀) karşılaştırması.', 48, C.blue);
+  const water: Array<[string, string, string, Accent?]> = [
     ['Dönem yağışı', brief.totalRain === null ? '—' : `${n1(brief.totalRain)} mm`, `${brief.rainyDays} yağışlı gün · en uzun kuru dönem ${brief.longestDry} gün`],
     ['Bitki tüketimi', brief.etc === null ? '—' : `≈ ${n1(brief.etc)} mm`, brief.kc === null ? 'Kc kaydı yok' : `Kc ${numTr(brief.kc, 2)}${brief.stageLabel ? ` · ${brief.stageLabel}` : ''}`],
     ['Su dengesi', brief.balance === null ? '—' : `${brief.balance >= 0 ? '+' : '−'}${n1(Math.abs(brief.balance))} mm`, brief.balance === null ? 'Hesaplanamadı' : brief.balance >= 0 ? 'Yağış yetti' : 'Açık birikti'],
@@ -397,18 +432,15 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
       ? ['Sulama ihtiyacı', `${numTr(need.mm, 0)} mm`, 'Sulama motoru kararı']
       : ['Bitki su sinyali', latestMeasured && valid(latestMeasured.ndmi) ? n1(latestMeasured.ndmi, 3) : '—', 'NDMI (uydu)'],
   ];
+  const waterAccents = [C.blue, C.sky, brief.balance !== null && brief.balance < 0 ? C.amber : C.green, C.blue];
   water.forEach(([label, value, sub], i) => {
-    const x = M + i * (tw + 3);
-    pdf.box(x, pdf.y, tw, 21, null, LINE);
-    pdf.text(label, x + 3.5, pdf.y + 3.2, 7.2, 'normal', MUTED);
-    pdf.text(value, x + 3.5, pdf.y + 8, 13, 'bold', INK);
-    pdf.para(sub, x + 3.5, pdf.y + 15, tw - 6, 6.6, 'normal', MUTED, 1.2, 2);
+    pdf.tile(M + i * (tw + 3), pdf.y, tw, 21, waterAccents[i], label, value, sub, 13);
   });
   pdf.y += 29;
 
   // Soğuklama / verim
   if (brief.chill) {
-    pdf.section('Kış soğuklaması', 'Ağaçların uykudan düzenli uyanması için biriken soğuk. Çeşidin ihtiyacı karşılanınca çiçeklenme toplu ve düzenli olur.', 48);
+    pdf.section('Kış soğuklaması', 'Ağaçların uykudan düzenli uyanması için biriken soğuk. Çeşidin ihtiyacı karşılanınca çiçeklenme toplu ve düzenli olur.', 48, C.purple);
     const chill: Array<[string, string]> = [
       ['Soğuklama saati (0–7,2 °C)', brief.chill.hours === null ? '—' : `${Math.round(brief.chill.hours)} saat`],
       ['Soğuklama porsiyonu (dinamik model)', brief.chill.portions === null ? '—' : `${n1(brief.chill.portions)} CP`],
@@ -417,14 +449,11 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     const w3 = (CW - 6) / 3;
     pdf.ensure(20);
     chill.forEach(([label, value], i) => {
-      const x = M + i * (w3 + 3);
-      pdf.box(x, pdf.y, w3, 17, null, LINE);
-      pdf.text(label, x + 3.5, pdf.y + 3, 7, 'normal', MUTED);
-      pdf.text(value, x + 3.5, pdf.y + 8.3, 13, 'bold', INK);
+      pdf.tile(M + i * (w3 + 3), pdf.y, w3, 17, [C.purple, C.sky, C.blue][i], label, value, '', 13);
     });
     pdf.y += 24;
   } else if (yieldInfo.yieldKgDa !== null || yieldInfo.harvest !== 'Doğrulanmadı') {
-    pdf.section('Verim ve hasat');
+    pdf.section('Verim ve hasat', undefined, 26, C.amber);
     const rows: Array<[string, string]> = [
       ['Verim', yieldInfo.yieldKgDa === null ? '—' : `${numTr(yieldInfo.yieldKgDa, 0)} kg/da`],
       ['Hasat', `${yieldInfo.harvest} · ${yieldInfo.harvestNote}`],
@@ -436,7 +465,7 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
 
   // Toprak
   if (soilRows.length || soil.available) {
-    pdf.section('Toprak', soilRows.length ? 'Kayıtlı laboratuvar analizi.' : 'SoilGrids bölgesel model değeri (0–30 cm). Laboratuvar analizi değildir.', 48);
+    pdf.section('Toprak', soilRows.length ? 'Kayıtlı laboratuvar analizi.' : 'SoilGrids bölgesel model değeri (0–30 cm). Laboratuvar analizi değildir.', 48, C.brown);
     const rows: Array<[string, string]> = soilRows.length
       ? soilRows.map((r) => [r.label, r.text])
       : [
@@ -447,10 +476,7 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     const w3 = (CW - 6) / 3;
     pdf.ensure(20);
     rows.slice(0, 3).forEach(([label, value], i) => {
-      const x = M + i * (w3 + 3);
-      pdf.box(x, pdf.y, w3, 17, null, LINE);
-      pdf.text(label, x + 3.5, pdf.y + 3, 7, 'normal', MUTED);
-      pdf.text(value, x + 3.5, pdf.y + 8.3, 13, 'bold', INK);
+      pdf.tile(M + i * (w3 + 3), pdf.y, w3, 17, C.brown, label, value, '', 13);
     });
     pdf.y += 24;
   }
@@ -458,41 +484,53 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   const weatherRows = weather.length > 16 ? weeklyRows(weather) : weather.map((r) => ({
     label: fmt(wd(r), false), tmin: num(r.tempMin), tmax: num(r.tempMax), rain: num(r.precipitation), wind: num(r.windSpeed), et0: num(r.et0),
   }));
-  pdf.section('Hava kaydı', `${climate.observedDays}/${climate.days} gün kayıtlı · Open-Meteo`, weatherRows.length <= 20 ? weatherRows.length * 5.2 + 30 : 50);
+  pdf.section('Hava kaydı', `${climate.observedDays}/${climate.days} gün kayıtlı · Open-Meteo`, weatherRows.length <= 20 ? weatherRows.length * 5.2 + 30 : 50, C.sky);
   const wcols = ['Tarih', 'En düşük', 'En yüksek', 'Yağış', 'Rüzgâr', 'ET₀'];
   const wx = [M, M + 34, M + 62, M + 92, M + 120, M + 150];
   pdf.ensure(weatherRows.length <= 20 ? weatherRows.length * 5.2 + 8 : 12);
-  wcols.forEach((c, i) => pdf.text(c, wx[i], pdf.y, 7.4, 'semibold', MUTED));
-  pdf.y += 5;
-  pdf.rule(pdf.y - 1);
+  pdf.box(M, pdf.y - 1.6, CW, 6, C.sky.soft, null, 1);
+  wcols.forEach((c, i) => pdf.text(c, wx[i] + 1.5, pdf.y, 7.4, 'semibold', C.sky.dark));
+  pdf.y += 6;
   weatherRows.forEach((r, i) => {
     pdf.ensure(5.4);
     if (i % 2 === 1) pdf.box(M, pdf.y - 1.2, CW, 5.2, SOFT, null, 0.6);
     const frost = r.tmin !== null && r.tmin <= 0;
-    pdf.text(r.label, wx[0], pdf.y, 8.6, 'normal', INK);
-    pdf.text(r.tmin === null ? '—' : `${n1(r.tmin)} °C`, wx[1], pdf.y, 8.6, frost ? 'semibold' : 'normal', frost ? TONE.warning : INK);
-    pdf.text(r.tmax === null ? '—' : `${n1(r.tmax)} °C`, wx[2], pdf.y, 8.6, 'normal', INK);
-    pdf.text(r.rain === null ? '—' : `${n1(r.rain)} mm`, wx[3], pdf.y, 8.6, 'normal', INK);
-    pdf.text(r.wind === null ? '—' : `${n1(r.wind, 0)} km/sa`, wx[4], pdf.y, 8.6, 'normal', INK);
-    pdf.text(r.et0 === null ? '—' : `${n1(r.et0)} mm`, wx[5], pdf.y, 8.6, 'normal', INK);
+    const wet = r.rain !== null && r.rain >= 5;
+    const windy = r.wind !== null && r.wind >= 30;
+    if (frost) pdf.box(wx[1], pdf.y - 1, 22, 4.6, C.sky.soft, null, 1.2);
+    if (wet) pdf.box(wx[3], pdf.y - 1, 22, 4.6, C.blue.soft, null, 1.2);
+    pdf.text(r.label, wx[0] + 1.5, pdf.y, 8.6, 'normal', INK);
+    pdf.text(r.tmin === null ? '—' : `${n1(r.tmin)} °C`, wx[1] + 1.5, pdf.y, 8.6, frost ? 'bold' : 'normal', frost ? C.sky.dark : INK);
+    pdf.text(r.tmax === null ? '—' : `${n1(r.tmax)} °C`, wx[2] + 1.5, pdf.y, 8.6, 'normal', r.tmax !== null && r.tmax >= 30 ? C.red.main : INK);
+    pdf.text(r.rain === null ? '—' : `${n1(r.rain)} mm`, wx[3] + 1.5, pdf.y, 8.6, wet ? 'bold' : 'normal', wet ? C.blue.dark : INK);
+    pdf.text(r.wind === null ? '—' : `${n1(r.wind, 0)} km/sa`, wx[4] + 1.5, pdf.y, 8.6, windy ? 'bold' : 'normal', windy ? C.amber.dark : INK);
+    pdf.text(r.et0 === null ? '—' : `${n1(r.et0)} mm`, wx[5] + 1.5, pdf.y, 8.6, 'normal', INK);
     pdf.y += 5.2;
   });
-  pdf.y += 4;
+  pdf.y += 1;
+  pdf.text('Açık mavi: don gecesi · mavi: 5 mm üstü yağış · turuncu: 30 km/sa üstü rüzgâr', M, pdf.y, 7, 'normal', MUTED);
+  pdf.y += 7;
 
   // ── Takvim + değerlendirme + kayıtlar ──────────────────────────────
   const cal = [...brief.periodEntries.slice(0, 4).map((e) => ({ e, next: false })), ...brief.nextEntries.slice(0, 2).map((e) => ({ e, next: true }))];
   if (cal.length) {
     pdf.ensure(60);
-    pdf.section('Zararlı ve hastalık takvimi', `${brief.calendarName} · Tarım ve Orman Bakanlığı Entegre Mücadele Teknik Talimatı`);
+    pdf.section('Zararlı ve hastalık takvimi', `${brief.calendarName} · Tarım ve Orman Bakanlığı Entegre Mücadele Teknik Talimatı`, 26, C.amber);
     cal.forEach(({ e, next }) => {
       const body = [e.izleme ? `İzleme: ${e.izleme}` : '', `Zaman: ${e.zaman}`, e.esik ? `Karar eşiği: ${e.esik}` : '']
         .filter(Boolean).map(clean);
       const h = 6 + body.reduce((s, b) => s + pdf.measure(b, CW - 6, 8.8, 'normal', 1.38) + 1.2, 0);
       pdf.ensure(h + 4);
-      pdf.text(`${next ? `${brief.nextMonthName} · ` : ''}${e.ad}`, M, pdf.y, 10.4, 'bold', INK);
-      if (next) pdf.text('Gelecek ay', PAGE_W - M, pdf.y + 0.4, 7.4, 'semibold', MUTED, 'right');
+      const kind = e.tur === 'hastalik' ? C.purple : e.tur === 'yabanciot' ? C.green : C.amber;
+      doc.setFillColor(...kind.main); doc.circle(M + 1.4, pdf.y + 1.9, 1.4, 'F');
+      pdf.text(`${next ? `${brief.nextMonthName} · ` : ''}${e.ad}`, M + 5, pdf.y, 10.4, 'bold', kind.dark);
+      const tag = next ? 'Gelecek ay' : e.tur === 'hastalik' ? 'Hastalık' : e.tur === 'yabanciot' ? 'Yabancı ot' : 'Zararlı';
+      pdf.font(7.4, 'semibold');
+      const tagW = doc.getTextWidth(tag) + 5;
+      pdf.box(PAGE_W - M - tagW, pdf.y - 0.6, tagW, 4.8, next ? C.blue.soft : kind.soft, null, 2.4);
+      pdf.text(tag, PAGE_W - M - tagW / 2, pdf.y + 0.2, 7.4, 'semibold', next ? C.blue.dark : kind.dark, 'center');
       pdf.y += 5.6;
-      body.forEach((b) => { pdf.y += pdf.para(b, M + 3, pdf.y, CW - 6, 8.8, 'normal', BODY, 1.38) + 1.2; });
+      body.forEach((b) => { pdf.y += pdf.para(b, M + 5, pdf.y, CW - 8, 8.8, 'normal', BODY, 1.38) + 1.2; });
       pdf.y += 2.4;
       pdf.rule(pdf.y - 1.2);
       pdf.y += 2.4;
@@ -500,12 +538,16 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     pdf.y += pdf.para('İlaç adı ve dozu için ruhsatlı ürün etiketi ile il/ilçe tarım müdürlüğünün güncel uyarıları esastır.', M, pdf.y, CW, 7.6, 'normal', MUTED) + 4;
   }
 
-  pdf.section('Dönem sonu değerlendirmesi');
-  pdf.ensure(20);
-  pdf.y += pdf.para(brief.verdict, M, pdf.y, CW, 10, 'normal', INK, 1.5) + 5;
+  pdf.section('Dönem sonu değerlendirmesi', undefined, 26, C.green);
+  const vh = pdf.measure(brief.verdict, CW - 12, 10, 'normal', 1.5);
+  pdf.ensure(vh + 12);
+  pdf.box(M, pdf.y - 1, CW, vh + 9, C.green.soft, null, 2.4);
+  doc.setFillColor(...C.green.main); doc.rect(M, pdf.y + 1, 1.2, vh + 5, 'F');
+  pdf.para(brief.verdict, M + 6, pdf.y + 3, CW - 12, 10, 'normal', C.green.dark, 1.5);
+  pdf.y += vh + 14;
 
   if (latestPhoto) {
-    pdf.section('Saha fotoğrafı', fmt(latestPhoto.capturedAt));
+    pdf.section('Saha fotoğrafı', fmt(latestPhoto.capturedAt), 26, C.purple);
     const txt = clean(diagnosis.headline || diagnosis.summary || latestPhoto.notes || 'Fotoğraf yüklendi; teşhis kaydı henüz yok.');
     if (photoImg) {
       const iw = 60, ih = Math.min(70, iw * (photoImg.h / photoImg.w));
@@ -518,7 +560,7 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     }
   }
 
-  pdf.section('Bu rapordaki kayıtlar', 'Sulama, budama ve ilaçlamayı uygulamaya kaydettikçe rapor daha isabetli olur.', 80);
+  pdf.section('Bu rapordaki kayıtlar', 'Sulama, budama ve ilaçlamayı uygulamaya kaydettikçe rapor daha isabetli olur.', 80, C.blue);
   const records: Array<[string, string]> = [
     ['Tarla işlemi (sulama, gübre, ilaç, budama)', `${snapshot.activities?.length ?? 0} kayıt`],
     ['Toprak laboratuvar analizi', `${snapshot.soilAnalyses?.length ?? 0} kayıt`],
@@ -529,7 +571,7 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
   records.forEach(([k, v]) => {
     pdf.ensure(6);
     pdf.text(k, M, pdf.y, 9.2, 'normal', BODY);
-    pdf.text(v, PAGE_W - M, pdf.y, 9.2, 'semibold', INK, 'right');
+    pdf.text(v, PAGE_W - M, pdf.y, 9.2, 'semibold', v.startsWith('0 ') ? C.amber.main : C.green.main, 'right');
     pdf.y += 4.6;
     pdf.rule(pdf.y);
     pdf.y += 2;
@@ -538,14 +580,15 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
 
   // Uygulama bağlantıları
   pdf.ensure(40);
-  pdf.box(M, pdf.y, CW, 34, SOFT, null, 2.5);
-  pdf.text('TarlaPusula', M + 6, pdf.y + 6, 12, 'bold', INK);
-  pdf.para('Tarlanı her gün takip et: uydu, hava, toprak ve resmî takvim tek uygulamada.', M + 6, pdf.y + 12.5, 88, 8.6, 'normal', BODY);
-  pdf.text('Instagram @tarlapusula  ·  tarlapusula@gmail.com', M + 6, pdf.y + 25, 7.6, 'normal', MUTED);
+  pdf.box(M, pdf.y, CW, 34, C.green.dark, null, 2.5);
+  pdf.text('TarlaPusula', M + 6, pdf.y + 6, 13, 'bold', WHITE);
+  pdf.para('Tarlanı her gün takip et: uydu, hava, toprak ve resmî takvim tek uygulamada.', M + 6, pdf.y + 12.5, 88, 8.8, 'normal', [220, 240, 228]);
+  pdf.text('Instagram @tarlapusula  ·  tarlapusula@gmail.com', M + 6, pdf.y + 25, 7.6, 'normal', [180, 220, 196]);
   [[qrAndroid, 'Android'], [qrIos, 'iPhone']].forEach(([qr, label], i) => {
     const x = PAGE_W - M - 6 - (2 - i) * 30 + 4;
+    pdf.box(x - 1.2, pdf.y + 2.8, 24.4, 24.4, WHITE, null, 1.6);
     if (qr && typeof qr === 'object') doc.addImage(qr.data, 'PNG', x, pdf.y + 4, 22, 22);
-    pdf.text(label as string, x + 11, pdf.y + 27.5, 7.4, 'semibold', INK, 'center');
+    pdf.text(label as string, x + 11, pdf.y + 28.4, 7.4, 'semibold', WHITE, 'center');
   });
   pdf.y += 40;
 
