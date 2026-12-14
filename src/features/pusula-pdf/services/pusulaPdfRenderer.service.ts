@@ -865,6 +865,10 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
       :delta>0?'artış gösteriyor':'azalış gösteriyor';
     ndviNote=`NDVI ${fmt(prev.date,false)} tarihinde ${numericIndexText(prev.ndvi)}, ${fmt(last.date,false)} tarihinde ${numericIndexText(last.ndvi)}: ${signal}. Tek başına hastalık, su stresi veya verim kanıtı değildir.`;
   }
+  // Dönem içinde temiz görüntü yoksa kullanılan ölçümler dönemden önceki en son ölçümlerdir; bunu açıkça belirt.
+  if(ndviSeries.length&&ndviSeries.every((point:any)=>point.outsidePeriod)){
+    ndviNote=`Seçilen dönemde temiz uydu görüntüsü alınamadı (bulut). Dönemden önceki en son ölçüm gösteriliyor: ${ndviNote}`;
+  }
   const summary=!hasSatelliteMeasurements
     ? 'Bu geçmiş dönemde yalnızca doğrulanmış kaynakların desteklediği çıkarımlar yapılabilir. İklim koşullarının bağın gelişimine etkisi, saha gözlemleri ve sulama kayıtları olmadan kesinleştirilemez.'
     : (narrative?.summary||guidance.weeklySummary)+' '+ndviNote;

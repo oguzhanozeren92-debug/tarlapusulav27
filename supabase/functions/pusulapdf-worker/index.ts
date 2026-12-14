@@ -295,7 +295,15 @@ async function collectSatellite(userId:string,fieldId:string,geometry:any,archiv
 
   const archiveDates=archivedPoints.map((point:any)=>point.date);
   const dates=[...new Set([...liveDates,...archiveDates])].sort().reverse();
-  const selected=dates.filter(d=>d>=period.start&&d<=period.end&&new Date(`${d}T00:00:00Z`)>=historyStart).slice(0,MAX_HISTORICAL_SCENES);
+  let selected=dates.filter(d=>d>=period.start&&d<=period.end&&new Date(`${d}T00:00:00Z`)>=historyStart).slice(0,MAX_HISTORICAL_SCENES);
+  // Kışın bulutlu dönemde seçilen aralıkta hiç temiz Sentinel-2 sahnesi olmayabilir.
+  // Bu durumda dönemden önceki en son 3 gerçek ölçüm alınır ve 'outsidePeriod' ile açıkça işaretlenir
+  // (dönem içi ölçüm gibi gösterilmez; tarihleri raporda görünür).
+  const lookbackStart=new Date(`${period.start}T00:00:00Z`);lookbackStart.setUTCDate(lookbackStart.getUTCDate()-75);
+  const lookbackIso=lookbackStart.toISOString().slice(0,10);
+  if(!selected.length){
+    selected=dates.filter(d=>d<period.start&&d>=lookbackIso&&new Date(`${d}T00:00:00Z`)>=historyStart).slice(0,3);
+  }
   const archiveByDate=new Map(archivedPoints.map((point:any)=>[point.date,point]));
   const points:any[]=[];let archiveUsed=0;let liveUsed=0;
   const isNumeric=(p:any)=>[p?.ndvi,p?.ndmi,p?.ndre,p?.savi,p?.gndvi]
@@ -362,6 +370,7 @@ async function collectSatellite(userId:string,fieldId:string,geometry:any,archiv
   }
 
   if(!points.length&&recentArchived.length){for(const point of recentArchived.slice(0,10)){points.push(point);archiveUsed+=1}}
+  for(const point of points){if(point.date<period.start)point.outsidePeriod=true}
   return {points:points.sort((a,b)=>a.date.localeCompare(b.date)),availableDates:dates,
     archiveUsed,liveUsed,numericDates:points.filter(isNumeric).length,
     examinedDates:points.length,historyDays:SATELLITE_HISTORY_DAYS};
@@ -469,6 +478,7 @@ async function buildGroundedNarrative(snapshot:any){
   const satellite=(snapshot.satellite?.points??[]).slice(-12).map((p:any)=>({
     date:p.date,ndvi:numberOrNull(p.ndvi),ndre:numberOrNull(p.ndre),
     gndvi:numberOrNull(p.gndvi),savi:numberOrNull(p.savi),ndmi:numberOrNull(p.ndmi),
+    outsidePeriod:p.outsidePeriod?true:undefined,
   }));
   const bio=(snapshot.biophysical??[]).slice(0,2).map((p:any)=>({
     date:p.date,quality:p.qc?.quality,metrics:p.metrics,
@@ -516,6 +526,7 @@ async function buildGroundedNarrative(snapshot:any){
   const system=[
     'Sen TarlaPusula Pusula AI rapor yorumcususun.',
     'Yalnız iletilen tarihli kaynakların desteklediği çıkarımları doğal Türkçe ile açıkla.',
+    "Uydu noktasında outsidePeriod:true varsa o ölçüm seçilen dönemden ÖNCEDİR (dönem içinde temiz görüntü yoktu): 'dönem içinde uydu ölçümü alınamadı; en son ölçüm <tarih>' diye açıkça belirt, dönem içi ölçüm gibi sunma.",
     'Verilmeyen sayısal değer, değişim, eşik, neden, sulama/gübre/ilaç dozu, hastalık teşhisi veya hasat tarihi ASLA uydurma.',
     'Sadece NDVI değişimi hastalık, su stresi, azot eksikliği, hasat veya sulama ihtiyacı kanıtı değildir.',
     'SL2P düşük kalite ise teşhis/karar için kullanma; SoilGrids laboratuvar sonucu değildir.',
@@ -699,7 +710,12 @@ async function collectRadar(userId:string,fieldId:string,latitude:number|null,lo
   if(latitude===null||longitude===null)return fallback;
   try{
     const datesResult=await withRetry('radar tarihleri',()=>invokeFunction('sentinel1-radar',{action:'dates',latitude,longitude,geometry:normalizeGeometry(geometry),days:90,mode:'composite',radiusKm:3.5}),2);
-    const scenes=(Array.isArray(datesResult?.scenes)?datesResult.scenes:[]).filter((s:any)=>dateOnly(s?.datetime)&&dateOnly(s?.datetime)!>=period.start).slice(0,8);
+    const radarLookback=new Date(`${period.start}T00:00:00Z`);radarLookback.setUTCDate(radarLookback.getUTCDate()-45);
+    const radarLookbackIso=radarLookback.toISOString().slice(0,10);
+    const allScenes=(Array.isArray(datesResult?.scenes)?datesResult.scenes:[]).filter((s:any)=>dateOnly(s?.datetime)&&dateOnly(s?.datetime)!<=period.end);
+    // Dönem içinde sahne varsa yalnız onlar; yoksa dönemden önceki en son sahneler (işaretli) kullanılır.
+    const inPeriodScenes=allScenes.filter((s:any)=>dateOnly(s?.datetime)!>=period.start);
+    const scenes=(inPeriodScenes.length?inPeriodScenes:allScenes.filter((s:any)=>dateOnly(s?.datetime)!>=radarLookbackIso).slice(0,3)).slice(0,8);
     if(!scenes.length)return fallback;
     const current=scenes[0];const previous=scenes[1]??null;
     const metricScenes=scenes.slice(0,5);
@@ -763,7 +779,9 @@ async function collectRadar(userId:string,fieldId:string,latitude:number|null,lo
       const d=dateOnly(data?.scene?.datetime??data?.dataDate)??String(imageScenes[i]?.date??'');if(!d)continue;
       const stored=await storeReportImage(userId,fieldId,'radar',d,`composite-${i}`,data.imageDataUrl);if(stored?.url)images.push({date:d,imageUrl:stored.url});
     }
-    const points=[...byDate.values()].filter((p)=>p.date>=period.start&&p.date<=period.end).sort((a,b)=>a.date.localeCompare(b.date));
+    const sceneDates=new Set(scenes.map((s:any)=>dateOnly(s?.datetime??s?.date)));
+    const points=[...byDate.values()].filter((p)=>(p.date>=period.start&&p.date<=period.end)||(!inPeriodScenes.length&&sceneDates.has(p.date)))
+      .map((p:any)=>p.date<period.start?{...p,outsidePeriod:true}:p).sort((a:any,b:any)=>a.date.localeCompare(b.date));
     return {points,images,availableDates:scenes.map((s:any)=>String(s.date??dateOnly(s.datetime)??'')).filter(Boolean),archiveUsed:cached.length,liveUsed};
   }catch(error){console.warn('[PUSULAPDF] radar geçmişi alınamadı:',error);return {...fallback,error:error instanceof Error?error.message:String(error)}}
 }
@@ -892,7 +910,7 @@ async function processJob(jobId:string,userId:string){
       throw new Error('Seçilen dönemde güvenilir sayısal uydu veya yeterli hava ölçümü bulunamadı. Daha geniş ya da başka bir dönem seç.');
     }
 
-    const missing:string[]=[];if(!geometry)missing.push('parcel_geometry');if(!satellite.points.length)missing.push('satellite_period');if(weather.history.length<2)missing.push('weather_history_period');if(!radar.points.length)missing.push('radar_history');if(!activities.length)missing.push('activities');if(!soilAnalyses.length)missing.push('soil_analysis');
+    const missing:string[]=[];if(!geometry)missing.push('parcel_geometry');if(!satellite.points.some((p:any)=>!p.outsidePeriod))missing.push('satellite_period');if(weather.history.length<2)missing.push('weather_history_period');if(!radar.points.some((p:any)=>!p.outsidePeriod))missing.push('radar_history');if(!activities.length)missing.push('activities');if(!soilAnalyses.length)missing.push('soil_analysis');
     const resolved=diagnoses.filter((d:any)=>d.status==='resolved');if(!resolved.length)missing.push('resolved_diagnosis');if(!kcSnapshots.length)missing.push('irrigation_kc');
 
     const snapshot={

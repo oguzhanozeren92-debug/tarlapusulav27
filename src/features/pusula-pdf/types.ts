@@ -16,6 +16,7 @@ export type PusulaPdfSatellitePoint = {
   ndviSource?: string | null;
   dataQuality?: string | null;
   fromArchive?: boolean;
+  outsidePeriod?: boolean;
 };
 
 export type PusulaPdfRadarPoint = {
