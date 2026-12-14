@@ -4,6 +4,8 @@ import { calendarForCrop, splitByMonth } from '../pest-calendar/data/pestCalenda
 import { fetchHourlySprayForecast } from '../weather/services/hourlySprayForecast';
 import { nextHarvestWindow } from '../orchard-harvest-readiness/services/harvestReadiness.service';
 import { buildSprayDecision, type SprayHourIn } from './sprayDecision';
+import FieldPestCalendarCard from '../pest-calendar/components/FieldPestCalendarCard';
+import type { Field } from '../../types';
 import './SprayDecisionCard.css';
 
 type Activity = { type: string; activityDate: string };
@@ -19,13 +21,14 @@ function bloomMonth(crop: string) {
 const localIso = (ms: number) =>
   new Date(ms).toLocaleString('sv-SE', { timeZone: 'Europe/Istanbul' }).slice(0, 16).replace(' ', 'T');
 
-export default function SprayDecisionCard({ field, perennial, stageKey, stageLabel, activities, onOpenDetail }: {
+export default function SprayDecisionCard({ field, perennial, stageKey, stageLabel, activities }: {
   field: any;
   perennial: boolean;
   stageKey: string | null;
   stageLabel: string | null;
   activities: Activity[];
-  onOpenDetail: () => void;
+  /** Eski çağrılarla uyum için; kart artık takvimi kendi içinde açıyor. */
+  onOpenDetail?: () => void;
 }) {
   const crop = String(field?.crop ?? '');
   const lat = Number(field?.parcelCentroidLat ?? field?.parcel_centroid_lat ?? field?.latitude);
@@ -70,29 +73,20 @@ export default function SprayDecisionCard({ field, perennial, stageKey, stageLab
   if (!crop || field?.demo) return null;
 
   return (
-    <div className="tp-field-status-summary-grid tp-spray-decision">
-      <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <SprayCan size={18} />
-        <span><small>İlaçlama · Pusula kararı</small><strong>{decision.short}</strong></span>
-        <ChevronRight className={open ? 'is-open' : ''} size={17} />
-      </button>
+    <>
+      <div className="tp-field-status-summary-grid tp-spray-decision">
+        <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <SprayCan size={18} />
+          <span><small>İlaçlama · Pusula kararı</small><strong>{decision.short}</strong></span>
+          <ChevronRight className={open ? 'is-open' : ''} size={17} />
+        </button>
+      </div>
+      {/* Takvim, özet ızgarasının dışında: ızgaranın düğme stilleri takvimin düğmelerine bulaşmasın. */}
       {open ? (
-        <section className={`tp-spray-detail is-${decision.tone}`} style={{ gridColumn: '1 / -1' }}>
-          <p>{decision.text}</p>
-          <dl>
-            {decision.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-          </dl>
-          {decision.pests.length ? (
-            <ul>
-              {decision.pests.slice(0, 4).map((p) => (
-                <li key={p.id}><b>{p.ad}</b>{p.esik ? ` · Eşik: ${p.esik}` : p.izleme ? ` · ${p.izleme}` : ` · ${p.zaman}`}</li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="tp-spray-source">Takvim: Tarım ve Orman Bakanlığı Zirai Mücadele Teknik Talimatları. İlaç ve doz için e-reçete gerekir; bu bölüm reçete yerine geçmez.</p>
-          <button type="button" onClick={onOpenDetail}>Zararlı takvimini aç</button>
-        </section>
+        <div className="tp-spray-calendar">
+          <FieldPestCalendarCard field={field as Field} />
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }

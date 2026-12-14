@@ -132,10 +132,11 @@ export function buildSprayDecision(input: {
   if (bloom) notes.push('Çiçeklenme döneminde arıya zararlı ilaç kullanma; uygulama gerekiyorsa arıların uçmadığı akşam serinliğini seç ve arıcıları haberdar et.');
   if (daysToHarvest !== null && daysToHarvest <= 30) notes.push(`Hasada yaklaşık ${daysToHarvest} gün var; kullanacağın ilacın etiketindeki son ilaçlama ile hasat arası süreyi mutlaka kontrol et.`);
   const lead = pests[0];
+  const leadName = lead.ad.replace(/\s*\([^)]*\)/g, '').trim();
   const how = lead.esik ? `Eşik: ${lead.esik}` : lead.izleme ? `İzleme: ${lead.izleme}` : `Zaman: ${lead.zaman}`;
   return {
     tone: bloom || (daysToHarvest !== null && daysToHarvest <= 30) ? 'watch' : 'watch',
-    short: window ? `${lead.ad} kontrolü · uygun saat ${dayHourLabel(window.from, now)}` : `${lead.ad} kontrolü · 48 saatte uygun hava yok`,
+    short: window ? `${leadName} kontrolü · uygun saat ${dayHourLabel(window.from, now)}` : `${leadName} kontrolü · 48 saatte uygun hava yok`,
     text: `Takvime göre bu ay ${pests.map((p) => p.ad).slice(0, 3).join(', ')} izlenmeli. Önce say ya da tuzağa bak; eşik aşılırsa ilaçla. ${how} ${windowText}${notes.length ? ` ${notes.join(' ')}` : ''}`,
     facts, pests, window,
   };
