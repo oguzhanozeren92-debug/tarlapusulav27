@@ -417,7 +417,7 @@ export const PEST_CALENDARS: CropCalendar[] = [
       { id: 'badem-et-lekesi', ad: 'Et lekesi', latince: 'Polystigma amygdalinum', tur: 'hastalik', aylar: [3, 4],
         zaman: 'Birinci karar çiçek taç yaprakları dökülünce, ikincisi 15 gün sonra. Belirtiler mayıstan itibaren görülür, kontroller haziran–ekim. Sonbaharda dökülen yapraklar toplanıp imha edilir; erken çiçeklenen çeşitler daha hassastır.',
         kaynak: 'bademEMTT', sayfa: '19–20, 99' },
-      { id: 'badem-monilya', ad: 'Çiçek monilyası', latince: 'Monilinia spp.', tur: 'hastalik', mevsim: ['kis', 'ilkbahar'],
+      { id: 'badem-monilya', ad: 'Çiçek monilyası', latince: 'Monilinia spp.', tur: 'hastalik', aylar: [2, 3],
         zaman: 'Çiçeklenme başlangıcında (%5–10) ve tam çiçeklenmede (%90–100) karar verilir.', kaynak: 'bademEMTT', sayfa: '60–61' },
       { id: 'badem-yaprak-delen', ad: 'Yaprak delen (çil)', latince: 'Wilsonomyces carpophilus', tur: 'hastalik', mevsim: ['sonbahar', 'ilkbahar'],
         zaman: 'Sonbaharda yaprak dökümünden hemen sonra birinci, ilkbaharda çiçek tomurcukları kabardığında çiçekler açmadan ikinci karar. Hastalıklı tomurcuklu dallar budanıp imha edilir.',
