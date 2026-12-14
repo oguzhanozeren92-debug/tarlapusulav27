@@ -37,6 +37,11 @@ import FieldIrrigationMethod from '../../field-detail/components/FieldIrrigation
 import FieldWaterMeasurements from '../../irrigation/components/FieldWaterMeasurements';
 import IrrigationResultPanel from '../../irrigation/components/IrrigationResultPanel';
 import OrchardChillPanel from '../../orchard-chill/components/OrchardChillPanel';
+import PollinationWindowPanel from '../../orchard-pollination/components/PollinationWindowPanel';
+import OrchardTrackingZonesPanel from '../../orchard-tracking-zones/components/OrchardTrackingZonesPanel';
+import FruitLoadRadarPanel from '../../orchard-fruit-load/components/FruitLoadRadarPanel';
+import HarvestReadinessPanel from '../../orchard-harvest-readiness/components/HarvestReadinessPanel';
+import OrchardQualityPanel from '../../orchard-quality/components/OrchardQualityPanel';
 import SoilProfileChart from './SoilProfileChart';
 import { IrrigationAgronomyCards, RiskAgronomyCards, SummaryAgronomyCards, useAgronomyActivities } from './FieldAgronomyCards';
 import type { FieldSeason } from '../../../types';
@@ -131,6 +136,20 @@ const EMPTY_SIGNALS: FieldScientificSignals = {
   rscm: null,
   dataConfidence: null,
 };
+
+/** Bitki sekmesinde tek başlık: dokununca açılır, içerik yalnız açıkken yüklenir (gereksiz istek olmaz). */
+function PlantTopicFold({ kicker, title, hint, children }: { kicker: string; title: string; hint: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="tp-field-status-detail-fold" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        <span><small>{kicker}</small><strong>{title}</strong><em>{hint}</em></span>
+        <ChevronRight size={18} />
+      </summary>
+      {open ? <div className="tp-field-status-detail-fold-body tp-plant-topic-body">{children}</div> : null}
+    </details>
+  );
+}
 
 class PlantTabErrorBoundary extends Component<
   { children: ReactNode; resetKey: string },
@@ -2200,7 +2219,6 @@ export default function FieldStatusCenter({
 
 
               <FieldGrowthStatusView field={field} phenology={phenology} />
-              <OrchardChillPanel field={field} />
 
               <section className="tp-field-status-section-head">
                 <div>
@@ -2324,6 +2342,29 @@ export default function FieldStatusCenter({
 
                 </div>
               </details>
+
+              {field && !field.demo && (field.cropCycle ?? 'annual') === 'perennial' ? (
+                <>
+                  <PlantTopicFold kicker="KIŞ DİNLENMESİ" title="Ağaç yeterince soğuk gördü mü?" hint="Bu kış biriken soğuklama">
+                    <OrchardChillPanel field={field} chillOnly />
+                  </PlantTopicFold>
+                  <PlantTopicFold kicker="ÇİÇEKLENME HAVA KONTROLÜ" title="Çiçeklenmede hava uygun mu?" hint="Tozlaşma için hava penceresi">
+                    <PollinationWindowPanel field={field} />
+                  </PlantTopicFold>
+                  <PlantTopicFold kicker="BAHÇE TAKİP ALANLARI" title="Bahçede önce nereye bakmalısın?" hint="Haritada çizdiğin bölgeler">
+                    <OrchardTrackingZonesPanel field={field} />
+                  </PlantTopicFold>
+                  <PlantTopicFold kicker="MEYVE YÜKÜ" title="Ağaçta ne kadar meyve var?" hint="Meyve sayımı ve hasat yükü">
+                    <FruitLoadRadarPanel field={field} />
+                  </PlantTopicFold>
+                  <PlantTopicFold kicker="HASAT ZAMANI" title="Hasada ne kadar yakınız?" hint="Beklenen hasat penceresi">
+                    <HarvestReadinessPanel field={field} />
+                  </PlantTopicFold>
+                  <PlantTopicFold kicker="HASAT KALİTESİ" title="Ürünün ölçülen kalitesi ne durumda?" hint="Saha ve laboratuvar ölçümleri">
+                    <OrchardQualityPanel field={field} />
+                  </PlantTopicFold>
+                </>
+              ) : null}
               </div>
             </PlantTabErrorBoundary>
           )}

@@ -7,13 +7,17 @@ import OrchardQualityPanel from '../../orchard-quality/components/OrchardQuality
 import OrchardTrackingZonesPanel from '../../orchard-tracking-zones/components/OrchardTrackingZonesPanel';
 import './OrchardChillPanel.css';
 
-type Props = { field: Field | null | undefined };
+type Props = {
+  field: Field | null | undefined;
+  /** Yalnız soğuklama kartı; tozlaşma, takip alanı, meyve yükü ve hasat kartları ayrı başlıklarda gösterilir. */
+  chillOnly?: boolean;
+};
 
 function metric(value: number | null | undefined, suffix: string) {
   return value === null || value === undefined ? '—' : `${value.toLocaleString('tr-TR')} ${suffix}`;
 }
 
-export default function OrchardChillPanel({ field }: Props) {
+export default function OrchardChillPanel({ field, chillOnly = false }: Props) {
   const eligibleField =
     field &&
     !field.demo &&
@@ -117,11 +121,15 @@ export default function OrchardChillPanel({ field }: Props) {
           </>
         ) : null}
       </section>
-      <PollinationWindowPanel field={field} />
-      <OrchardTrackingZonesPanel field={field} />
-      <FruitLoadRadarPanel field={field} />
-      <HarvestReadinessPanel field={field} />
-      <OrchardQualityPanel field={field} />
+      {chillOnly ? null : (
+        <>
+          <PollinationWindowPanel field={field} />
+          <OrchardTrackingZonesPanel field={field} />
+          <FruitLoadRadarPanel field={field} />
+          <HarvestReadinessPanel field={field} />
+          <OrchardQualityPanel field={field} />
+        </>
+      )}
     </div>
   );
 }

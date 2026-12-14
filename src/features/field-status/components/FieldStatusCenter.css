@@ -1963,3 +1963,12 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   justify-self: start; min-height: 32px; padding: 0 12px; border: 1px solid #cfd5db; border-radius: 10px;
   background: #fff; color: #171a1f; font-size: 12px; font-weight: 800; cursor: pointer;
 }
+
+/* Bitki sekmesindeki başlık katlamaları: ürün için geçerli değilse boş kalmasın */
+.tp-plant-topic-body:empty::before{
+  content:'Bu ürün ya da bu dönem için gösterilecek bilgi yok.';
+  display:block;
+  padding:14px 16px;
+  color:#697586;
+  font-size:14px;
+}
