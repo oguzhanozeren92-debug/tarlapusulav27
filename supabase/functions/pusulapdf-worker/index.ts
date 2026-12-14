@@ -17,6 +17,13 @@ const MAX_HISTORICAL_SCENES = 16;
 const MIN_NUMERIC_DATES = 4;
 const ARCHIVE_RETENTION_MS = 20 * 365 * 24 * 60 * 60 * 1000;
 const RADAR_SIGNED_URL_SECONDS = 8 * 24 * 60 * 60;
+// Veriler tamamlanmadan rapor "hazır" denmez: eksikse iş beklemeye alınır ve
+// zamanlanmış görev (pusulapdf-data-retry) ile tekrar denenir.
+const DATA_RETRY_MINUTES = 20;
+const MAX_DATA_ATTEMPTS = 9; // ≈ 3 saat bekleme
+// Otomatik tekrar deneme yalnız zamanlanmış görev kuruluysa açılır; kapalıysa eksik veride
+// iş "hazır" denmeden, açık bir mesajla durdurulur (kullanıcı sonra tekrar ister).
+const DATA_RETRY_ENABLED = Deno.env.get('PUSULAPDF_DATA_RETRY') === '1';
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -800,7 +807,7 @@ async function notifyPdfOutcome(
     title:succeeded?'PusulaPDF raporun hazır':'PusulaPDF hazırlanamadı',
     message:succeeded
       ? `${fieldName} raporunu açıp PDF olarak kaydedebilirsin.`
-      : `${fieldName} raporu henüz hazır değil. Tekrar deneyebilirsin.`,
+      : `${fieldName} raporu için gerekli veriler (uydu görüntüsü/hava kaydı) tamamlanamadı. Tekrar deneyebilirsin.`,
     target:succeeded?'pusulapdf':'home',
     data:{fieldId,reportId,jobId},
     dedupe_key:`pusulapdf:${succeeded?'ready':'failed'}:${jobId}`,
@@ -829,6 +836,53 @@ function modelSoilReference(archive:CloudLayerSnapshot[]){
     historicalMeasurement:false,
   };
 }
+
+function periodDayCount(period:{start:string;end:string}){
+  return Math.round((Date.parse(`${period.end}T00:00:00Z`)-Date.parse(`${period.start}T00:00:00Z`))/86400000)+1;
+}
+
+/** Hiç görüntüsü olmayan uydu sonucuna en yakın sahne için önizleme görüntüsü arar. */
+async function rescueSatelliteImage(userId:string,fieldId:string,geometry:unknown,satellite:any,period:{start:string;end:string}){
+  const hasImage=(p:any)=>Boolean(p?.trueColorImage||p?.ndviImage);
+  if((satellite.points??[]).some(hasImage)||!geometry)return;
+  const g=normalizeGeometry(geometry);
+  const candidates=[...new Set<string>([
+    ...(satellite.points??[]).map((p:any)=>String(p.date)),
+    ...((satellite.availableDates??[]) as string[]),
+  ])].filter((d)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=period.end).sort().reverse().slice(0,3);
+  for(const date of candidates){
+    try{
+      const preview=await invokeFunction('satellite-history-preview',{geometry:g,imageDate:date,maxCloudCoverage:60});
+      const trueStored=typeof preview?.trueColorImage==='string'?await storeReportImage(userId,fieldId,'sentinel2',date,'truecolor-preview',preview.trueColorImage):null;
+      const ndviStored=typeof preview?.ndviImage==='string'?await storeReportImage(userId,fieldId,'sentinel2',date,'ndvi-preview',preview.ndviImage):null;
+      const trueColorImage=trueStored?.url??(typeof preview?.trueColorImage==='string'?preview.trueColorImage:null);
+      const ndviImage=ndviStored?.url??(typeof preview?.ndviImage==='string'?preview.ndviImage:null);
+      if(!trueColorImage&&!ndviImage)continue;
+      const existing=(satellite.points??[]).find((p:any)=>p.date===date);
+      if(existing){existing.trueColorImage=existing.trueColorImage??trueColorImage;existing.ndviImage=existing.ndviImage??ndviImage;}
+      else satellite.points.push({date,ndvi:null,ndmi:null,ndre:null,savi:null,gndvi:null,trueColorImage,ndviImage,source:'live-preview',fromArchive:false,outsidePeriod:date<period.start});
+      satellite.points.sort((a:any,b:any)=>a.date.localeCompare(b.date));
+      return;
+    }catch(error){console.warn(`[PUSULAPDF] ${date} görüntü kurtarma başarısız:`,error)}
+  }
+}
+
+/** Rapor için zorunlu veriler: en az bir uydu görüntüsü + dönemin hava kaydı. */
+function missingRequiredData(satellite:any,weather:any,period:{start:string;end:string}){
+  const missing:string[]=[];
+  if(!(satellite.points??[]).some((p:any)=>p?.trueColorImage||p?.ndviImage))missing.push('satellite_image');
+  const days=periodDayCount(period);
+  const weatherDays=new Set((weather?.history??[])
+    .map((r:any)=>String(r?.date??'').slice(0,10))
+    .filter((d:string)=>d>=period.start&&d<=period.end)).size;
+  if(weatherDays<Math.max(2,Math.floor(days*0.8)))missing.push('weather_history');
+  return missing;
+}
+
+const MISSING_LABEL:Record<string,string>={
+  satellite_image:'uydu görüntüsü',
+  weather_history:'dönemin hava kayıtları',
+};
 
 async function processJob(jobId:string,userId:string){
   try{
@@ -881,6 +935,24 @@ async function processJob(jobId:string,userId:string){
 
     await setJob(jobId,{stage:'weather',progress_meta:{satelliteScenes:satellite.points.length,numericSatellitePoints,satelliteArchiveUsed:Number(satellite.archiveUsed??0),satelliteLiveUsed:Number(satellite.liveUsed??0),message:'Seçilen dönemin gerçek hava kayıtları toplanıyor'}});
     const weather=await collectWeather(userId,fieldId,lat,lng,layerArchive,period);
+
+    // Eksik veriyle "hazır" deme: önce görüntüyü kurtarmayı dene, olmazsa beklemeye al.
+    await rescueSatelliteImage(userId,fieldId,geometry,satellite,period);
+    const requiredMissing=missingRequiredData(satellite,weather,period);
+    if(requiredMissing.length){
+      const attempt=(job.attempts??0)+1;
+      const what=requiredMissing.map((k)=>MISSING_LABEL[k]??k).join(' ve ');
+      if(DATA_RETRY_ENABLED&&attempt<MAX_DATA_ATTEMPTS){
+        const retryAfter=new Date(Date.now()+DATA_RETRY_MINUTES*60000).toISOString();
+        await setJob(jobId,{status:'queued',stage:'queued',progress_meta:{
+          waitingForData:true,missingData:requiredMissing,retryAfter,dataAttempt:attempt,maxDataAttempts:MAX_DATA_ATTEMPTS,
+          satelliteScenes:satellite.points.length,numericSatellitePoints,weatherDays:weather.history.length,
+          message:`${what[0].toLocaleUpperCase('tr-TR')}${what.slice(1)} henüz gelmedi. Gelince rapor otomatik hazırlanacak; tekrar deneme ${DATA_RETRY_MINUTES} dk sonra.`,
+        }});
+        return;
+      }
+      throw Object.assign(new Error(`Rapor henüz hazır değil: seçilen dönem için ${what} gelmedi (bulut veya kaynak gecikmesi). Birkaç saat sonra ya da daha geniş bir dönemle tekrar dene.`),{code:'DATA_NOT_READY'});
+    }
 
     layerArchive=(await collectCloudLayerArchive(userId,fieldId))
       .filter((row:any)=>{ const observed=dateOnly(row.observedAt??row.archivedAt); return !observed||observed<=period.end; });
@@ -944,7 +1016,7 @@ async function processJob(jobId:string,userId:string){
     await setJob(jobId,{report_id:report.id,status:'ready',stage:'ready',finished_at:new Date().toISOString(),progress_meta:{satelliteScenes:satellite.points.length,numericSatellitePoints,satelliteArchiveUsed:Number(satellite.archiveUsed??0),satelliteLiveUsed:Number(satellite.liveUsed??0),weatherDays:weather.history.length,weatherArchiveUsed:Number(weather.archiveUsed??0),weatherLiveUsed:Number(weather.liveUsed??0),radarPoints:radar.points.length,radarImages:radar.images.length,radarArchiveUsed:Number(radar.archiveUsed??0),radarLiveUsed:Number(radar.liveUsed??0),cloudArchiveCount:layerArchive.length,activities:activities.length,soilAnalyses:soilAnalyses.length,diagnoses:resolved.length,kcSnapshots:kcSnapshots.length,message:'Seçilen dönemin PusulaPDF verileri doğrulandı',notificationPending:false}});
     await notifyPdfOutcome(userId,jobId,fieldId,String(report.id),String(field.name??'Tarlan'),true);
   }catch(error){
-    console.error('[PUSULAPDF] worker failed:',error);await setJob(jobId,{status:'failed',stage:'failed',finished_at:new Date().toISOString(),error_code:'WORKER_FAILED',error_message:error instanceof Error?error.message:String(error)});
+    console.error('[PUSULAPDF] worker failed:',error);await setJob(jobId,{status:'failed',stage:'failed',finished_at:new Date().toISOString(),error_code:(error as any)?.code==='DATA_NOT_READY'?'DATA_NOT_READY':'WORKER_FAILED',error_message:error instanceof Error?error.message:String(error)});
     // Error notice is durable too, rather than leaving an eternal spinner.
     const {data:failedJob}=await admin.from('pusulapdf_jobs').select('field_id').eq('id',jobId).maybeSingle();
     if(failedJob?.field_id) await notifyPdfOutcome(userId,jobId,String(failedJob.field_id),null,'Tarlan',false);
@@ -955,6 +1027,18 @@ Deno.serve(async(req)=>{
   if(req.method==='OPTIONS') return new Response(null,{status:204,headers:corsHeaders});
   if(req.method!=='POST') return new Response(JSON.stringify({error:'METHOD_NOT_ALLOWED'}),{status:405,headers:{...corsHeaders,'Content-Type':'application/json'}});
   try{
+    // Zamanlanmış veri bekleme görevi: kullanıcı oturumu yerine cron sırrı.
+    const cronSecret=req.headers.get('x-cron-secret')??'';
+    if(cronSecret){
+      const {data:ok}=await admin.rpc('verify_push_dispatch_secret',{p_secret:cronSecret});
+      if(ok!==true) return new Response(JSON.stringify({error:'UNAUTHORIZED'}),{status:401,headers:{...corsHeaders,'Content-Type':'application/json'}});
+      const {jobId}=await req.json().catch(()=>({}));
+      const {data:waiting}=await admin.from('pusulapdf_jobs').select('id,user_id,status,progress_meta').eq('id',String(jobId??'')).maybeSingle();
+      if(!waiting||waiting.status!=='queued'||waiting.progress_meta?.waitingForData!==true)
+        return new Response(JSON.stringify({skipped:true}),{status:200,headers:{...corsHeaders,'Content-Type':'application/json'}});
+      EdgeRuntime.waitUntil(processJob(String(waiting.id),String(waiting.user_id)));
+      return new Response(JSON.stringify({accepted:true,jobId:waiting.id}),{status:202,headers:{...corsHeaders,'Content-Type':'application/json'}});
+    }
     const authHeader=req.headers.get('Authorization')??'';
     const userClient=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
     const {data:{user},error:userError}=await userClient.auth.getUser();

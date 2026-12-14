@@ -1348,12 +1348,14 @@ export default function AiAnalysisScreen({
     };
 
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 5000);
+    // Veri beklenirken (uydu görüntüsü gelmedi) sık sorgulamaya gerek yok.
+    const waiting = pusulaPdfJob.progress_meta?.waitingForData === true;
+    const timer = window.setInterval(() => void refresh(), waiting ? 60000 : 5000);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [pusulaPdfJob?.id, pusulaPdfJob?.status]);
+  }, [pusulaPdfJob?.id, pusulaPdfJob?.status, pusulaPdfJob?.progress_meta?.waitingForData]);
 
   useEffect(() => {
     if (!pusulaPdfJob) return;
@@ -2011,8 +2013,10 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
                 {pusulaPdfStatus === 'loading' ? (
                   <div className="tp-pusula-pdf-progress" aria-live="polite">
                     <div className="tp-pusula-pdf-progress-head">
-                      <strong>{pusulaPdfJob ? PUSULAPDF_STAGE_LABEL[pusulaPdfJob.stage] : 'Rapor sıraya alınıyor'}</strong>
-                      <span>Veri doğrulanıyor</span>
+                      <strong>{pusulaPdfJob?.progress_meta?.waitingForData === true
+                        ? 'Uydu verisi bekleniyor'
+                        : pusulaPdfJob ? PUSULAPDF_STAGE_LABEL[pusulaPdfJob.stage] : 'Rapor sıraya alınıyor'}</strong>
+                      <span>{pusulaPdfJob?.progress_meta?.waitingForData === true ? 'Veri gelince hazırlanacak' : 'Veri doğrulanıyor'}</span>
                     </div>
                     <div className="tp-pusula-pdf-progress-track" role="progressbar"
                       aria-label="Raporun işlenen aşamaları"
