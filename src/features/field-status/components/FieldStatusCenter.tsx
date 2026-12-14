@@ -2,6 +2,11 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState, type Reac
 import { createPortal } from 'react-dom';
 import {
   Activity,
+  Apple,
+  CalendarDays,
+  Layers,
+  Snowflake,
+  Wind,
   AlertTriangle,
   BarChart3,
   BookOpenCheck,
@@ -137,12 +142,33 @@ const EMPTY_SIGNALS: FieldScientificSignals = {
   dataConfidence: null,
 };
 
+/** Katlanır başlıkların renkli ikonu: başlık metnine göre seçilir. */
+function FoldIcon({ text }: { text: string }) {
+  const t = text.toLocaleLowerCase('tr-TR');
+  const Icon =
+    /soğuk|dinlenme|don/.test(t) ? Snowflake
+    : /çiçeklen|hava|tozlaş/.test(t) ? Wind
+    : /bahçe|takip alan|harita/.test(t) ? MapPin
+    : /meyve/.test(t) ? Apple
+    : /hasat zaman/.test(t) ? CalendarDays
+    : /kalite/.test(t) ? ShieldCheck
+    : /verim|hasat|ürün/.test(t) ? Sprout
+    : /bitki|evre|gelişim|gözlem/.test(t) ? Leaf
+    : /toprak/.test(t) ? LandPlot
+    : /sulama|su /.test(t) ? Droplets
+    : /sensör|mikroiklim/.test(t) ? Gauge
+    : /veri|kaynak|kayıt/.test(t) ? Database
+    : Layers;
+  return <i className="tp-fold-icon" aria-hidden="true"><Icon size={18} /></i>;
+}
+
 /** Bitki sekmesinde tek başlık: dokununca açılır, içerik yalnız açıkken yüklenir (gereksiz istek olmaz). */
 function PlantTopicFold({ kicker, title, hint, children }: { kicker: string; title: string; hint: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="tp-field-status-detail-fold" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>
+        <FoldIcon text={`${kicker} ${title}`} />
         <span><small>{kicker}</small><strong>{title}</strong><em>{hint}</em></span>
         <ChevronRight size={18} />
       </summary>
@@ -2212,6 +2238,7 @@ export default function FieldStatusCenter({
               </section>
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="AYRINTILAR Bitki ölçümleri ve gelişim" />
                   <span><small>AYRINTILAR</small><strong>Bitki ölçümleri ve gelişim</strong><em>Uydu, evre ve saha gözlemleri</em></span>
                   <ChevronRight size={18} />
                 </summary>
@@ -2324,6 +2351,7 @@ export default function FieldStatusCenter({
                 onToggle={(event) => setFieldObservationOpen(event.currentTarget.open)}
               >
                 <summary>
+                  <FoldIcon text="SAHADAN GÖZLEM Bitkinin gerçek evresini kaydet" />
                   <span><small>SAHADAN GÖZLEM</small><strong>Bitkinin gerçek evresini kaydet</strong></span>
                   <ChevronRight size={18} />
                 </summary>
@@ -2383,6 +2411,7 @@ export default function FieldStatusCenter({
               </section>
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="AYRINTILAR Verim, hasat ve ürün ayrıntıları" />
                   <span>
                     <small>AYRINTILAR</small>
                     <strong>Verim, hasat ve ürün ayrıntıları</strong>
@@ -2531,6 +2560,7 @@ export default function FieldStatusCenter({
               </section>
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="AYRINTILAR Toprak ayrıntıları" />
                   <span>
                     <small>AYRINTILAR</small>
                     <strong>Toprak ayrıntıları</strong>
@@ -2650,6 +2680,7 @@ export default function FieldStatusCenter({
 
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="AYRINTILAR Sulama hesabı" />
                   <span><small>AYRINTILAR</small><strong>Sulama hesabı</strong><em>Su açığı, yağış, ekonomi ve model kanıtları</em></span>
                   <ChevronRight size={18} />
                 </summary>
@@ -2781,6 +2812,7 @@ export default function FieldStatusCenter({
               </section>
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="AYRINTILAR Veri kaynakları" />
                   <span><small>AYRINTILAR</small><strong>Veri kaynakları</strong><em>Eksikler, uydu ve model durumu</em></span>
                   <ChevronRight size={18} />
                 </summary>
@@ -2879,6 +2911,7 @@ export default function FieldStatusCenter({
               {fieldId ? (
                 <details className="tp-field-status-detail-fold tp-field-status-sensor-fold">
                   <summary>
+                    <FoldIcon text="OPSİYONEL Mikroiklim / sensör" />
                     <span><small>OPSİYONEL</small><strong>Mikroiklim / sensör</strong><em>Saha sıcaklığı, nem, debi ve basınç</em></span>
                     <ChevronRight size={18} />
                   </summary>
@@ -2919,6 +2952,7 @@ export default function FieldStatusCenter({
 
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="SAHA VERİSİ Sulama bilgileri" />
                   <span><small>SAHA VERİSİ</small><strong>Sulama bilgileri</strong><em>Profil, yöntem ve ölçüm</em></span>
                   <ChevronRight size={18} />
                 </summary>
@@ -2949,6 +2983,7 @@ export default function FieldStatusCenter({
 
               <details className="tp-field-status-detail-fold">
                 <summary>
+                  <FoldIcon text="KAYITLAR Bu tarlada kayıtlı veriler" />
                   <span><small>KAYITLAR</small><strong>Bu tarlada kayıtlı veriler</strong><em>Sezon, analiz, işlem ve bölümler</em></span>
                   <ChevronRight size={18} />
                 </summary>

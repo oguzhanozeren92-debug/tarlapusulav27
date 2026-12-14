@@ -2060,3 +2060,18 @@ html body .tp-v1 .tp-map-first-shell .tp-field-toolbar.tp-field-toolbar {
   background: var(--tp-bg);
   color: var(--tp-fg);
 }
+
+/* Katlanır başlıkların ikon kutusu */
+.tp-field-status-detail-fold > summary { grid-template-columns: 36px minmax(0, 1fr) 18px; gap: 10px; }
+.tp-fold-icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--tp-bg, #eef1f4);
+  color: var(--tp-fg, #4b5563);
+  box-shadow: inset 0 0 0 1px var(--tp-line, #dde2e7);
+  font-style: normal;
+}
