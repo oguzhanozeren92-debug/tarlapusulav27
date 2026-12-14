@@ -53,7 +53,7 @@ export default function HomeTodayCard({
   onOpenFieldStatus: () => void;
   onClose?: () => void;
   /** Pusula mesajları (PDF hazır, tarla olayı, Pusula notu, yeni yayın): listede en üstte durur. */
-  pusulaItems?: Array<{ key: string; badge: string; title: string; detail: string; open: () => void }>;
+  pusulaItems?: Array<{ key: string; badge: string; title: string; detail: string; open: () => void; rank?: number }>;
 }) {
   const [showAll, setShowAll] = useState(false);
   const openTasks = useMemo(() => tasks.filter((t) => !t.completed), [tasks]);
@@ -92,7 +92,7 @@ export default function HomeTodayCard({
       });
     }
     pusulaItems.forEach((item, index) => {
-      push({ key: `p:${item.key}`, tone: 'pusula', badge: item.badge, title: item.title, detail: item.detail, rank: 500 - index, open: item.open });
+      push({ key: `p:${item.key}`, tone: 'pusula', badge: item.badge, title: item.title, detail: item.detail, rank: item.rank ?? 500 - index, open: item.open });
     });
     return out.sort((a, b) => b.rank - a.rank);
   }, [decisions, openTasks, notifications, onOpenDecision, onOpenTask, onOpenAll, pusulaItems]);

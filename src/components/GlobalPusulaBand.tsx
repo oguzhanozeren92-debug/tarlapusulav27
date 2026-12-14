@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloudSun, MapPin, Menu, Star } from 'lucide-react';
 import PusulaGuide, { type PusulaInsight } from '../assets/pusula/PusulaGuide';
@@ -16,6 +16,7 @@ import { supabase } from '../supabaseClient';
 import { usePendingSprayCheckin } from '../features/pest-calendar/hooks/usePendingSprayCheckin';
 import type { SprayResponse } from '../features/pest-calendar/services/pestReminder';
 import { useGamificationStore } from '../gamification/useGamificationStore';
+import { loadTodayBrief, readCachedTodayBrief } from '../features/pusula/services/pusulaTodayBriefLoader';
 
 const PUSULA_BODY_SRC =
   'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/compass-body.webp';
@@ -51,6 +52,8 @@ type UserGuideContext = {
   latitude: number | null;
   longitude: number | null;
   points: number | null;
+  selectedFieldId?: string | null;
+  selectedFieldName?: string | null;
 };
 
 type HeaderWeatherState = {
@@ -661,6 +664,52 @@ export default function GlobalPusulaBand({
     longitude: null,
     points: null,
   });
+  const todayFieldRef = useMemo(() => ({
+    fieldId: String(fieldId ?? '').trim() || userGuideContext.selectedFieldId || null,
+    fieldName: String(fieldName ?? '').trim() || userGuideContext.selectedFieldName || null,
+    crop: userGuideContext.crop || null,
+    latitude: userGuideContext.latitude,
+    longitude: userGuideContext.longitude,
+  }), [fieldId, fieldName, userGuideContext.selectedFieldId, userGuideContext.selectedFieldName,
+    userGuideContext.crop, userGuideContext.latitude, userGuideContext.longitude]);
+  const todayBriefAvailable = !userGuideContext.loading && Boolean(userGuideContext.userId) &&
+    Boolean(todayFieldRef.fieldId || todayFieldRef.fieldName) &&
+    (userGuideContext.latitude !== null || Boolean(userGuideContext.crop));
+
+  // Bugün özetini arka planda hazırla; logoya basıldığında beklemeden açılsın.
+  useEffect(() => {
+    if (!todayBriefAvailable) return;
+    const timer = window.setTimeout(() => { void loadTodayBrief(todayFieldRef).catch(() => null); }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [todayBriefAvailable, todayFieldRef]);
+
+  /** Genel ipucu yerine tarlanın Bugün özetini gösterir. Gösterebildiyse true. */
+  const showTodayBrief = (): boolean => {
+    if (!todayBriefAvailable) return false;
+    const cached = readCachedTodayBrief(todayFieldRef);
+    setHasUnreadInsight(false);
+    if (cached) {
+      setInsight({ ...cached.insight, id: `${cached.insight.id}-manual-${Date.now()}` });
+      return true;
+    }
+    setInsight({
+      id: `pusula-loading-today-${Date.now()}`,
+      fieldName: todayFieldRef.fieldName ?? undefined,
+      gozlem: 'Tarlanın bugünkü durumunu topluyorum…',
+      yonlendirme: 'Hava tahmini, son yağışlar, zararlı takvimi ve uydu uyarılarını birlikte değerlendiriyorum.',
+    });
+    void loadTodayBrief(todayFieldRef).then((result) => {
+      if (result) {
+        setInsight({ ...result.insight, id: `${result.insight.id}-manual-${Date.now()}` });
+      } else {
+        setInsight(buildGuideInsight(screen, guideIndexRef.current++, {
+          fieldName, crop: userGuideContext.crop, city: userGuideContext.city,
+          district: userGuideContext.district, fieldCount: userGuideContext.fieldCount,
+        }));
+      }
+    }).catch(() => null);
+    return true;
+  };
   const fieldMemory=usePusulaFieldMemory({
     userId:userGuideContext.userId,fieldId,fieldName,crop:userGuideContext.crop,
   });
@@ -882,6 +931,8 @@ export default function GlobalPusulaBand({
           longitude,
           points:
             possiblePoints === undefined ? null : Number(possiblePoints),
+          selectedFieldId: selectedField?.id != null ? String(selectedField.id) : null,
+          selectedFieldName: String(selectedField?.name ?? '').trim() || null,
         });
 
         if (latitude !== null && longitude !== null) {
@@ -1649,6 +1700,8 @@ export default function GlobalPusulaBand({
           ...latest,
           id: `${latest.id}-manual-${Date.now()}`,
         });
+      } else if (showTodayBrief()) {
+        // Hava yorumu henüz yoksa tarlanın Bugün özeti gösterilir.
       } else {
         // Forecast may still be loading while current weather/ET0 is already
         // visible. Never tell users there is NO real weather data.
@@ -1702,6 +1755,8 @@ export default function GlobalPusulaBand({
         // Cache okunamazsa mevcut state kullanılır.
       }
     }
+
+    if (!latest && showTodayBrief()) return;
 
     if (!latest) {
       const guideTurn = nextGuideTurn(

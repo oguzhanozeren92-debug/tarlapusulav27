@@ -59,6 +59,7 @@ import { usePusulaFieldCompletion, type PusulaFieldQuestionTarget } from '../../
 import NdviObservationFollowUpPrompt from '../../features/field-observations/components/NdviObservationFollowUpPrompt';
 import { useNdviObservationFollowUp } from '../../features/field-observations/hooks/useNdviObservationFollowUp';
 import HomeMapSection from '../../features/home-map/components/HomeMapSectionMapFirst';
+import { loadTodayBrief, publishPusulaDecisions } from '../../features/pusula/services/pusulaTodayBriefLoader';
 import HomeDiscoveryCarousel, { type HomeDiscoveryFeatureId } from '../../features/home/components/HomeDiscoveryCarousel';
 import {
   type HomeClimateDepth,
@@ -785,6 +786,30 @@ export default function HomeScreen(props: HomeScreenProps) {
         }
       : null,
   });
+
+  // Pusula "Bugün" özeti: karar motoru + hava + zararlı takvimi + yangın tek listede.
+  useEffect(() => {
+    if (!homeField || homeField.demo || homeField.id == null) return;
+    publishPusulaDecisions(String(homeField.id), homeDecisionEvents);
+  }, [homeField?.id, homeField?.demo, homeDecisionEvents]);
+
+  const [todayBrief, setTodayBrief] = useState<Awaited<ReturnType<typeof loadTodayBrief>>>(null);
+  useEffect(() => {
+    if (!homeField || homeField.demo || homeField.id == null) { setTodayBrief(null); return; }
+    let alive = true;
+    const ref = {
+      fieldId: String(homeField.id),
+      fieldName: String(homeField.name ?? '').trim() || null,
+      crop: String(homeField.crop ?? '').trim() || null,
+      latitude: homeField.parcelCentroidLat ?? homeField.latitude ?? null,
+      longitude: homeField.parcelCentroidLng ?? homeField.longitude ?? null,
+    };
+    // Karar motorunun ilk sonuçları yayınlansın diye kısa bekleme.
+    const timer = window.setTimeout(() => {
+      void loadTodayBrief(ref).then((result) => { if (alive) setTodayBrief(result); }).catch(() => null);
+    }, todayPanelOpen ? 0 : 2500);
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [homeField?.id, homeField?.crop, homeField?.demo, todayPanelOpen, homeDecisionEvents.length]);
 
   const homePusulaDecisionAttention = Boolean(
     pusulaDecision &&
@@ -1663,6 +1688,21 @@ export default function HomeScreen(props: HomeScreenProps) {
                 setFieldStatusOpen(true);
               }}
               pusulaItems={[
+                ...(todayBrief ? todayBrief.brief.items
+                  .filter((item) => item.source !== 'decision')
+                  .slice(0, 2)
+                  .map((item) => ({
+                    key: `today:${item.id}`,
+                    badge: item.tone === 'danger' ? 'ACİL' : item.tone === 'warning' ? 'BU HAFTA' : 'PUSULA ÖNERİSİ',
+                    title: item.title,
+                    detail: `${item.action}${item.when ? ` (${item.when})` : ''}`,
+                    // Acil/haftalık uyarılar üstte; takvim önerisi diğer kararların arasına girer.
+                    rank: item.tone === 'danger' ? 490 : item.tone === 'warning' ? 420 : 300 + item.priority / 100,
+                    open: () => {
+                      setTodayPanelOpen(false);
+                      setHomeHeaderPusulaInsight({ ...todayBrief.insight, id: `${todayBrief.insight.id}-open-${Date.now()}` });
+                    },
+                  })) : []),
                 ...(readyPdfNotice ? [{
                   key: 'pdf', badge: 'HAZIR', title: 'PusulaPDF raporun hazır',
                   detail: `${readyPdfNotice.fieldName} için hazırlanan raporu açabilirsin.`,

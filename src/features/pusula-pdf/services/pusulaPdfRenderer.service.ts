@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import type { PusulaPdfFieldPhoto, PusulaPdfSatellitePoint, PusulaPdfSnapshot } from '../types';
 import type { PusulaInsight } from './pusulaPdfInsights.service';
 import { buildPusulaPdfGuidance } from './pusulaPdfInsights.service';
+import { buildPeriodBrief } from './pusulaPdfPeriodBrief';
 
 const W = 1240;
 const H = 1754;
@@ -721,6 +722,9 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
   // Weather history is NOT a future forecast. Report the most recent recorded days.
   const weather = allWeather.filter((row) => wd(row) >= snapshot.period.start);
   const climate=periodWeatherSummary(weather,snapshot.period.start,snapshot.period.end);
+  // Uydu/saha kanıtı az olsa da raporu dolduran gerçek dönem bilgisi.
+  const periodBrief=buildPeriodBrief({crop:snapshot.field.crop,start:snapshot.period.start,end:snapshot.period.end,
+    weatherRows:allWeather,kcSnapshots:snapshot.irrigation?.kcSnapshots??[],layers:snapshot.layerArchive??[]});
   const isHistoricalReport=snapshot.period.end<new Date(Date.now()-7*86400000).toISOString().slice(0,10);
   const hasSatelliteMeasurements=sat.some(p=>VEGETATION_INDICES.some(i=>valid(p[i.key])));
   const hasBiophysics=(snapshot.biophysical??[]).some(p=>
@@ -817,7 +821,7 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
   fittedText(ctx,'BU RAPORUN ODAĞI',leftX+20,statY+24,leftW-40,9,850,GREEN_DARK);
   const focus=hasSatelliteMeasurements
     ? 'Uydu indeksleri, saha ve toprak kanıtları dönem tarihleriyle karşılaştırılır.'
-    : 'Bu tarih aralığında değerlendirme arşiv kayıtları, model referansı ve kayıtlı saha kanıtlarıyla sınırlıdır.';
+    : 'Bu dönemin hava kayıtları, bitki su tüketimi ve ürünün resmî zararlı/hastalık takvimi birlikte değerlendirildi.';
   wrap(ctx,focus,leftX+20,statY+48,12,750,INK,leftW-40,1.35,3);
 
   rr(ctx, leftX, 660, leftW, 244, 15, WHITE, LINE);
@@ -870,12 +874,12 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
     ndviNote=`Seçilen dönemde temiz uydu görüntüsü alınamadı (bulut). Dönemden önceki en son ölçüm gösteriliyor: ${ndviNote}`;
   }
   const summary=!hasSatelliteMeasurements
-    ? 'Bu geçmiş dönemde yalnızca doğrulanmış kaynakların desteklediği çıkarımlar yapılabilir. İklim koşullarının bağın gelişimine etkisi, saha gözlemleri ve sulama kayıtları olmadan kesinleştirilemez.'
-    : (narrative?.summary||guidance.weeklySummary)+' '+ndviNote;
+    ? periodBrief.summary
+    : (narrative?.summary||periodBrief.summary)+' '+ndviNote;
   wrap(ctx,summary,leftX+20,985,11,650,INK,leftW-40,1.3,6);
   const action=!hasSatelliteMeasurements
-    ? 'Gerçek sulama ve saha işlem tarihlerini kaydederek geriye dönük değerlendirmeyi güçlendir.'
-    : guidance.next7Days[0]??'Yeni veri geldikçe tarlanın durumunu tekrar değerlendir.';
+    ? periodBrief.headlineAction
+    : narrative?.actions?.[0]??periodBrief.headlineAction;
   rr(ctx, leftX + 18, 1080, leftW - 36, 48, 9, WHITE, '#e6dcf7');
   text(ctx,isHistoricalReport?'DÖNEM':'7 GÜN',leftX+30,1102,8.5,900,PURPLE);
   wrap(ctx, action, leftX + 76, 1098, 10, 750, INK, leftW - 112, 1.15, 2);
@@ -917,6 +921,21 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
     // No repeated weather chart here: climate metrics have ONE home below.
     // This entire panel is a practical record-keeping plan instead.
     rr(ctx,leftX,1154,leftW,436,15,'#f5f9f7',LINE);
+    const calendarRows=[...periodBrief.periodEntries.slice(0,3).map(e=>({e,next:false})),
+      ...periodBrief.nextEntries.slice(0,1).map(e=>({e,next:true}))].slice(0,4);
+    if(calendarRows.length){
+      text(ctx,'Bu Dönemin Takvim İşleri',leftX+18,1190,18,900,INK);
+      wrap(ctx,`${periodBrief.calendarName} · Tarım ve Orman Bakanlığı Entegre Mücadele Teknik Talimatı`,
+        leftX+18,1214,10.1,700,MUTED,leftW-36,1.23,2);
+      calendarRows.forEach(({e,next},i)=>{
+        const yy=1240+i*80;
+        rr(ctx,leftX+15,yy,leftW-30,74,10,next?'#fff7ec':i%2===0?WHITE:'#e9f3ee',LINE);
+        circleIcon(ctx,leftX+34,yy+22,12,next?ORANGE:GREEN,next?'→':String(i+1),WHITE,10);
+        fittedText(ctx,(next?`${periodBrief.nextMonthName}: `:'')+e.ad,leftX+54,yy+25,leftW-78,12,850,INK);
+        wrap(ctx,String(e.izleme||e.zaman).replace(/\s+/g,' '),leftX+54,yy+44,9.3,670,MUTED,leftW-80,1.14,3);
+      });
+      text(ctx,'İlaç adı ve doz için ruhsatlı etiket ve il/ilçe müdürlüğü uyarıları esastır.',leftX+19,1568,9,750,GREEN_DARK);
+    }else{
     text(ctx,'Tarla Takip ve Kayıt Planı',leftX+18,1190,18,900,INK);
     wrap(ctx,'Eksik ölçümleri uydurmak yerine gelecek dönemlerde daha güçlü tarla değerlendirmesi sağlayan kayıt adımları.',
       leftX+18,1214,10.1,700,MUTED,leftW-36,1.23,3);
@@ -934,6 +953,7 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
       wrap(ctx,detail,leftX+54,yy+44,9.5,670,MUTED,leftW-80,1.14,2);
     });
     text(ctx,'Not: Bunlar hesaplanmış ölçüm değil, kayıt önerileridir.',leftX+19,1568,9,750,GREEN_DARK);
+    }
   }
 
 
@@ -991,13 +1011,20 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
   const hasIrrigationEvidence=ndmiValue!==null||need.mm!==null;
   rr(ctx,midX,512,midW,204,15,hasIrrigationEvidence?WHITE:'#f4f9ff',LINE);
   sectionHeader(ctx,midX+10,520,2,
-    hasIrrigationEvidence?'Su ve Sulama Analizi':'Sulama Kararının Sınırları',BLUE,'●');
+    hasIrrigationEvidence?'Su ve Sulama Analizi':'Dönemin Su Dengesi',BLUE,'●');
   if(hasIrrigationEvidence){
+    const pb=periodBrief;
     const waterCards=[
       {title:'NDMI (bitki nem)',main:numericIndexText(ndmiValue),sub:'Toprak nem sensörü değil',accent:BLUE},
-      {title:'Sulama İhtiyacı',main:need.mm===null?'—':numTr(need.mm)+' mm',sub:need.mm===null?'Model kanıtı eksik':'Kayıtlı model kararı',accent:BLUE},
-      {title:'Nem Eğilimi',main:valid(ndmiCmp.pct)?(ndmiCmp.pct < -5?'Azalıyor':ndmiCmp.pct>5?'Artıyor':'Dengeli'):'—',
-       sub:valid(ndmiCmp.pct)?'Dönem NDMI kıyası':'İki ölçüm gerekli',accent:GREEN},
+      need.mm!==null
+        ? {title:'Sulama İhtiyacı',main:numTr(need.mm)+' mm',sub:'Kayıtlı model kararı',accent:BLUE}
+        : {title:'Bitki tüketimi',main:pb.etc===null?'—':'≈ '+numTr(pb.etc)+' mm',
+           sub:pb.etc===null?'Kc kaydı yok':`Kc ${numTr(pb.kc,2)}${pb.stageLabel?' · '+pb.stageLabel:''}`,accent:TEAL},
+      valid(ndmiCmp.pct)
+        ? {title:'Nem Eğilimi',main:ndmiCmp.pct < -5?'Azalıyor':ndmiCmp.pct>5?'Artıyor':'Dengeli',sub:'Dönem NDMI kıyası',accent:GREEN}
+        : {title:'Su dengesi',main:pb.balance===null?(pb.totalRain===null?'—':numTr(pb.totalRain)+' mm'):(pb.balance>=0?'+':'−')+numTr(Math.abs(pb.balance))+' mm',
+           sub:pb.balance===null?(pb.totalRain===null?'Yağış kaydı yok':'Dönem yağışı'):`${numTr(pb.totalRain)} mm yağış − tüketim`,
+           accent:pb.balance!==null&&pb.balance<0?ORANGE:GREEN},
     ];
     waterCards.forEach((card,index)=>{
       const x=midX+14+index*124;
@@ -1009,12 +1036,30 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
       wrap(ctx,card.sub,x+9,664,9,750,MUTED,98,1.2,3);
     });
   }else{
-    rr(ctx,midX+16,567,midW-32,129,11,WHITE,LINE);
-    text(ctx,'Kesin sulama miktarı hesaplanmadı.',midX+28,594,13,900,INK);
-    wrap(ctx,'Bu dönemde geçerli NDMI ve sulama modeli bulunmadığından hava toplamları su ihtiyacı olarak yeniden gösterilmez.',
-      midX+28,620,10.6,700,MUTED,midW-60,1.22,3);
-    fittedText(ctx,'Karar için: ürün evresi + toprak nemi + sulama kaydı',
-      midX+28,679,midW-60,10,850,BLUE);
+    if(periodBrief.totalRain!==null){
+      const waterCards=[
+        {title:'Dönem yağışı',main:numTr(periodBrief.totalRain)+' mm',sub:`${periodBrief.rainyDays} yağışlı gün`,accent:BLUE},
+        {title:'Bitki tüketimi',main:periodBrief.etc===null?'—':'≈ '+numTr(periodBrief.etc)+' mm',
+          sub:periodBrief.etc===null?'Kc kaydı yok':`Kc ${numTr(periodBrief.kc,2)}${periodBrief.stageLabel?' · '+periodBrief.stageLabel:''}`,accent:TEAL},
+        {title:'Su dengesi',main:periodBrief.balance===null?'—':(periodBrief.balance>=0?'+':'−')+numTr(Math.abs(periodBrief.balance))+' mm',
+          sub:periodBrief.balance===null?`En uzun kuru: ${periodBrief.longestDry} gün`:periodBrief.balance>=0?'Yağış yetti':'Açık birikti',
+          accent:periodBrief.balance!==null&&periodBrief.balance<0?ORANGE:GREEN},
+      ];
+      waterCards.forEach((card,index)=>{
+        const x=midX+14+index*124;
+        rr(ctx,x,566,116,132,10,index===0?BLUE_SOFT:index===1?GREEN_SOFT:'#f3f8ff',LINE);
+        ctx.textAlign='center';
+        fittedText(ctx,card.title,x+58,589,104,8.5,750,MUTED);
+        fittedText(ctx,card.main,x+58,635,101,14,900,card.accent);
+        ctx.textAlign='left';
+        wrap(ctx,card.sub,x+9,664,9,750,MUTED,98,1.2,3);
+      });
+    }else{
+      rr(ctx,midX+16,567,midW-32,129,11,WHITE,LINE);
+      text(ctx,'Dönemin yağış kaydı alınamadı.',midX+28,594,13,900,INK);
+      wrap(ctx,'Sulama yaptıysan tarih ve miktarını uygulamaya kaydet; bir sonraki raporda su dengesi hesaplanır.',
+        midX+28,620,10.6,700,MUTED,midW-60,1.22,3);
+    }
   }
 
   rr(ctx, midX, 726, midW, 210, 15, '#fffaf4', LINE);
@@ -1113,10 +1158,13 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
   wrap(ctx, englishFree(observationText), midX + 28, 1535, 10, 650, INK, 333, 1.22, 3);
 
   // RIGHT COLUMN
-  const hasPeriodRiskEvidence=!!latestPeriodLayer(snapshot,'plant-health-synthesis');
+  // Risk motoru kaydı olsa bile seviye (yüksek/orta/düşük) yoksa satırlar "ön değerlendirme"den ibaret kalıyordu.
+  const ratedRiskRows=riskRows.filter(r=>/^(yüksek|orta|düşük|kritik)$/i.test(r.status));
+  const hasPeriodRiskEvidence=!!latestPeriodLayer(snapshot,'plant-health-synthesis')
+    &&(ratedRiskRows.length>=2||!periodBrief.risks.length);
   rr(ctx,rightX,top,rightW,476,15,hasPeriodRiskEvidence?'#fffafa':'#f6fbff',LINE);
   sectionHeader(ctx,rightX+10,top+8,6,
-    hasPeriodRiskEvidence?'Risk ve Öneri Analizi':'İklim Koşulları ve Kanıt Sınırları',
+    hasPeriodRiskEvidence||periodBrief.risks.length?'Risk ve Öneri Analizi':'İklim Koşulları ve Kanıt Sınırları',
     hasPeriodRiskEvidence?RED:BLUE,'!');
   if(hasPeriodRiskEvidence){
     riskRows.forEach((row,index)=>{
@@ -1130,6 +1178,21 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
       fittedText(ctx,row.status,rightX+rightW-pillW/2-13,yy+14,pillW-8,9,850,row.statusAccent);
       ctx.textAlign='left';
       wrap(ctx,englishFree(row.detail),rightX+20,yy+39,10,650,MUTED,rightW-39,1.17,2);
+    });
+  }else if(periodBrief.risks.length){
+    const toneColor={danger:[RED,RED_SOFT],warning:[ORANGE,ORANGE_SOFT],ok:[GREEN,GREEN_SOFT],info:[BLUE,BLUE_SOFT]} as const;
+    periodBrief.risks.slice(0,5).forEach((row,index)=>{
+      const [accent,soft]=toneColor[row.tone];
+      const yy=top+64+index*80;
+      rr(ctx,rightX+12,yy-12,rightW-24,74,10,index%2===0?WHITE:'#f1f5f9',LINE);
+      circleIcon(ctx,rightX+34,yy+15,12,soft,'●',accent,8);
+      fittedText(ctx,row.label,rightX+56,yy+18,170,12,900,INK);
+      const pillW=120;
+      rr(ctx,rightX+rightW-pillW-13,yy-3,pillW,26,12,soft,soft);
+      ctx.textAlign='center';
+      fittedText(ctx,row.status,rightX+rightW-pillW/2-13,yy+14,pillW-8,9,850,accent);
+      ctx.textAlign='left';
+      wrap(ctx,row.detail,rightX+20,yy+39,9.6,650,MUTED,rightW-39,1.15,2);
     });
   }else{
     // Distinct evidence requirements, no duplicate climate measurements.
@@ -1155,9 +1218,11 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
   const hasYieldEstimate=yieldInfo.yieldKgDa!==null||
     (yieldInfo.quality!=='Ölçüm bekleniyor'&&yieldInfo.quality!=='')||
     yieldInfo.harvest!=='Doğrulanmadı';
-  rr(ctx,rightX,604,rightW,216,15,hasYieldEstimate?WHITE:'#fffaf4',LINE);
+  const chill=periodBrief.chill;
+  const showChill=!hasYieldEstimate&&!!chill;
+  rr(ctx,rightX,604,rightW,216,15,hasYieldEstimate||showChill?WHITE:'#fffaf4',LINE);
   sectionHeader(ctx,rightX+10,612,7,
-    hasYieldEstimate?'Verim, Hasat ve Kalite':'Verim ve Hasat · Kanıt Durumu',ORANGE,'↑');
+    hasYieldEstimate?'Verim, Hasat ve Kalite':showChill?'Kış Soğuklaması':'Verim ve Hasat · Kanıt Durumu',showChill?BLUE:ORANGE,showChill?'❄':'↑');
   if(hasYieldEstimate){
     const yieldCards=[
       ['Tahmini Verim',yieldInfo.yieldKgDa===null?'—':String(Math.round(yieldInfo.yieldKgDa)),
@@ -1175,6 +1240,23 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
       ctx.textAlign='left';
       wrap(ctx,sub,x+10,758,9,750,MUTED,95,1.2,3);
     });
+  }else if(showChill&&chill){
+    const chillCards=[
+      ['Soğuklama saati',chill.hours===null?'—':String(Math.round(chill.hours)),'saat · 0–7,2 °C',BLUE,BLUE_SOFT],
+      ['Soğuklama porsiyonu',chill.portions===null?'—':numTr(chill.portions),'CP · Dinamik model',TEAL,GREEN_SOFT],
+      ['Utah birimi',chill.utah===null?'—':String(Math.round(chill.utah)),'birim',PURPLE,PURPLE_SOFT],
+    ] as const;
+    chillCards.forEach(([titleValue,value,sub,accent,soft],index)=>{
+      const x=rightX+14+index*124;
+      rr(ctx,x,655,116,100,10,soft,LINE);
+      ctx.textAlign='center';
+      fittedText(ctx,titleValue,x+58,678,103,9.2,800,MUTED);
+      fittedText(ctx,value,x+58,716,102,19,900,accent);
+      fittedText(ctx,sub,x+58,740,103,8.6,700,MUTED);
+      ctx.textAlign='left';
+    });
+    wrap(ctx,'Ağaçların kış uykusundan düzgün uyanması için biriken soğuk. Çeşidin ihtiyacını karşılayınca çiçeklenme düzenli olur; az kalırsa çiçeklenme uzar ve dağınık olur.',
+      rightX+16,775,9.6,650,MUTED,rightW-32,1.2,3);
   }else{
     rr(ctx,rightX+14,653,rightW-28,146,11,WHITE,LINE);
     text(ctx,'Hasat tahmini üretilmedi',rightX+27,681,14,900,INK);
@@ -1189,35 +1271,34 @@ export async function generatePusulaPdf(snapshot: PusulaPdfSnapshot) {
   rr(ctx, rightX + 16, 884, rightW - 32, 224, 12,
     latestPhoto?.signedUrl ? PURPLE_SOFT : GRAY_SOFT, LINE);
   circleIcon(ctx, rightX + 45, 920, 16, latestPhoto ? PURPLE : BLUE, '!', WHITE, 12);
-  fittedText(ctx,latestPhoto?'Doğrulanacak saha bulgusu':'Geçmiş veriye dayalı yorum',
+  fittedText(ctx,latestPhoto?'Doğrulanacak saha bulgusu':'Dönemde ne oldu, ne anlama geliyor?',
     rightX+75,926,rightW-98,16,900,INK);
   const criticalText = latestPhoto
     ? (diagnosis.headline || diagnosis.summary || 'Fotoğraftaki belirtiler saha gözlemiyle birlikte değerlendirilmelidir.')
-    : (climate.observedDays>0
-      ? 'Hava geçmişi dönem koşullarını gösterir. Hastalık, zararlı, gerçek su açığı ve verim için saha ölçümü ve ek ürün verisi gerekir. Bu rapor olmayan kanıttan sonuç üretmez.'
-      : 'Dönemin yeterli saha ve iklim kanıtı bulunmadığından güvenilir üretim kararı verilemez.');
-  wrap(ctx, englishFree(criticalText), rightX + 29, 975, 13, 650, MUTED, rightW - 61, 1.35, 5);
-  text(ctx, latestPhoto ? 'Kanıt: Kullanıcı saha fotoğrafı' : 'İstenen kanıt: Güncel saha fotoğrafı',
+    : (periodBrief.observedDays>0
+      ? periodBrief.verdict
+      : 'Dönemin hava kaydı alınamadığı için değerlendirme yapılamadı. Bir sonraki raporda tekrar denenecek.');
+  wrap(ctx, englishFree(criticalText), rightX + 29, 966, latestPhoto?13:11.6, 650, latestPhoto?MUTED:INK, rightW - 61, 1.32, latestPhoto?5:7);
+  text(ctx, latestPhoto ? 'Kanıt: Kullanıcı saha fotoğrafı' : 'Kaynak: dönem hava kaydı · Kc · resmî takvim',
     rightX + 29, 1081, 11, 850, BLUE);
 
   rr(ctx, rightX, 1170, rightW, 250, 15, '#f7fbf8', LINE);
-  sectionHeader(ctx,rightX+10,1178,9,
-    isHistoricalReport?'Raporun Kanıt Türleri':"Pusula'nın Kısa Aksiyonları",GREEN,'✓');
+  sectionHeader(ctx,rightX+10,1178,9,"Pusula'nın Kısa Aksiyonları",GREEN,'✓');
   const narrativeActions=(narrative?.actions??[]).filter(Boolean);
-  const actions = isHistoricalReport ? [
-    ['Gözlem','Uydu ve geçmiş hava kayıtları tarihli gözlem verisi niteliğindedir.',GREEN,GREEN_SOFT],
-    ['Model','SoilGrids parsel laboratuvar testi değil; konumsal model referansıdır.',BLUE,BLUE_SOFT],
-    ['Pusula Yorumu','Analitik yorum, doğrulanmış değerler yerine geçmez.',PURPLE,PURPLE_SOFT],
-  ] : [
-    ['Bugün', narrativeActions[0] ?? guidance.next7Days[0] ?? 'Tarlanın güncel durumunu kontrol et.', GREEN, GREEN_SOFT],
-    ['Önümüzdeki 7 Gün', narrativeActions[1] ?? guidance.next7Days[1] ?? 'Uydu ve hava trendini takip et.', BLUE, BLUE_SOFT],
-    ['İzle ve Planla', narrativeActions[2] ?? guidance.next7Days[2] ?? guidance.dataQualityNote, PURPLE, PURPLE_SOFT],
+  // Uydu kanıtı yoksa motor rehberi yerine dönem özetinin somut işleri kullanılır.
+  const fallbackActions=periodBrief.actions;
+  // Uydu ölçümü olmayan dönemde AI anlatısı genelde "kanıt yok" der; somut takvim işleri öne alınır.
+  const pickAction=(i:number)=>hasSatelliteMeasurements ? (narrativeActions[i] ?? fallbackActions[i]) : fallbackActions[i];
+  const actions = [
+    [isHistoricalReport?'Bu Dönem':'Şimdi', pickAction(0), GREEN, GREEN_SOFT],
+    [isHistoricalReport?'Sonraki Dönem':'Önümüzdeki Günler', pickAction(1), BLUE, BLUE_SOFT],
+    ['Kayıt', pickAction(2), PURPLE, PURPLE_SOFT],
   ];
   actions.forEach(([titleValue, value, accent, soft], index) => {
     const x = rightX + 14 + index * 124;
     rr(ctx, x, 1224, 116, 176, 9, soft, soft);
     text(ctx, titleValue, x + 10, 1247, 9.5, 900, accent);
-    wrap(ctx, value, x + 10, 1275, 9.2, 650, INK, 96, 1.28, 7);
+    wrap(ctx, value, x + 10, 1275, 9.2, 650, INK, 96, 1.26, 10);
   });
 
   // Fixed satellite-field motif, drawn as a background illustration.
