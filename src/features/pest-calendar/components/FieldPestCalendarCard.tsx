@@ -7,6 +7,7 @@ import {
   EST_BASE, MILDIYO, dayReachingTarget, effectiveTemperatureSum, isMildiyoDay, isoDay, loadPestWeather, type TempDay,
 } from '../services/pestWeather.service';
 import { dryDays } from '../services/pestReminder';
+import { pestImageFor } from '../data/pestImages';
 import './FieldPestCalendarCard.css';
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -23,6 +24,7 @@ const readBiofix = (fieldId: string | number, entryId: string) => {
 
 function EntryRow({ entry, open, onToggle }: { entry: PestEntry; open: boolean; onToggle: () => void }) {
   const src = PEST_SOURCES[entry.kaynak];
+  const photo = pestImageFor(entry.latince);
   return (
     <li className={`tp-pest-entry tp-pest-${entry.tur}${open ? ' is-open' : ''}`}>
       <button type="button" onClick={onToggle} aria-expanded={open}>
@@ -32,6 +34,14 @@ function EntryRow({ entry, open, onToggle }: { entry: PestEntry; open: boolean; 
       </button>
       {open && (
         <div className="tp-pest-entry-body">
+          {photo && (
+            <figure className="tp-pest-photo">
+              <img src={`/pest-images/${photo.file}`} alt={`${entry.ad} görseli`} loading="lazy" decoding="async" />
+              <figcaption>
+                <a href={photo.page} target="_blank" rel="noreferrer">Foto: {photo.artist || 'Wikimedia Commons'} · {photo.license}</a>
+              </figcaption>
+            </figure>
+          )}
           {entry.latince && <i>{entry.latince}</i>}
           <p><strong>Ne zaman:</strong> {entry.zaman}</p>
           {entry.izleme && <p><strong>Nasıl izlenir:</strong> {entry.izleme}</p>}
