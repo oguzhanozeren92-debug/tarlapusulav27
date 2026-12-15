@@ -28,7 +28,6 @@ import FieldDetailScreen from './pages/FieldDetailScreen';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { maybeShowFreeInterstitial } from './monetization/adRuntime';
 import { FALLBACK_DESKTOP_MENU_ITEMS, BASE_PLACEHOLDER_META, weatherIcon } from './data/navigation';
-import PusulaIntroTrailer from './components/PusulaIntroTrailer';
 import AppDrawer from './components/AppDrawer';
 import GlobalPusulaBand from './components/GlobalPusulaBand';
 import { cmsBlockStyle, cmsText, cmsSub } from './utils/cmsUtils';
@@ -125,7 +124,6 @@ export default function App() {
     const placement = previous === 'fieldDetail' ? 'field_detail_back' : 'section_back';
     void maybeShowFreeInterstitial(placement).catch(() => null);
   }, [screen, isNewUserPreview]);
-  const [pusulaIntroOpen, setPusulaIntroOpen] = useState(false);
 
   const { goBackInMenu } = useMenuHistory({
     screen,
@@ -204,7 +202,6 @@ export default function App() {
         : screen;
 
       // Anket kaldırıldı: yeni kullanıcı önizlemesi doğrudan tarla ekleme formunu açar.
-      setPusulaIntroOpen(false);
       setAuthMessage('');
       setScreen('addField');
       return;
@@ -213,7 +210,6 @@ export default function App() {
     if (!newUserPreviewWasActiveRef.current) return;
 
     newUserPreviewWasActiveRef.current = false;
-    setPusulaIntroOpen(false);
     setScreen(newUserPreviewReturnScreenRef.current ?? 'home');
   }, [isNewUserPreview]);
   // Merkezi puan motorunu bir kez başlat.
@@ -230,7 +226,6 @@ export default function App() {
     setSelectedField,
     fieldFormLoading,
     fieldFormMessage,
-    setFieldFormMessage,
     fieldName,
     setFieldName,
     provinceOptions,
@@ -271,7 +266,6 @@ export default function App() {
     setFieldPlantingYear,
     fieldBearing,
     setFieldBearing,
-    loadProvinceOptions,
     handleProvinceSelection,
     handleDistrictSelection,
     handleVillageSelection,
@@ -281,7 +275,6 @@ export default function App() {
     clearMapBoundarySearch,
     openOfficialParcelQuery,
     openAddField,
-    resetFieldForm,
     handleFieldCropSelection,
     handleFieldVarietySelection,
     handleAddField,
@@ -291,7 +284,6 @@ export default function App() {
     screen,
     setScreen,
     isNewUserPreview,
-    setPusulaIntroOpen,
   });
 
   // Kayıtlı parsel sınırı olan gerçek tarlaların AgStack GeoID eşlemesini
@@ -567,12 +559,6 @@ export default function App() {
         return;
       }
 
-      if (pusulaIntroOpen) {
-        detail.handled = true;
-        setPusulaIntroOpen(false);
-        return;
-      }
-
       if (fieldFabOpen) {
         detail.handled = true;
         setFieldFabOpen(false);
@@ -615,7 +601,6 @@ export default function App() {
     sentinel1MapOpen,
     demMapOpen,
     era5MapOpen,
-    pusulaIntroOpen,
     fieldFabOpen,
     screen,
   ]);
@@ -936,46 +921,6 @@ export default function App() {
     setScreen('soilAnalysisHub');
   };
 
-
-  if (pusulaIntroOpen) {
-    const clearPreviewSeenFlag = () => {
-      if (!isNewUserPreview || typeof window === 'undefined') return;
-
-      // Önizleme gerçek kullanıcının "fragmanı gördü" kaydını kirletmesin.
-      try {
-        window.localStorage.removeItem('tp_pusula_intro_seen_v1');
-      } catch {
-        // localStorage kapalıysa önizleme yine çalışır.
-      }
-    };
-
-    return (
-      <PusulaIntroTrailer
-        open
-        hasFields={isNewUserPreview ? false : realFields.length > 0}
-        onClose={() => {
-          setPusulaIntroOpen(false);
-          clearPreviewSeenFlag();
-        }}
-        onStartFirstField={() => {
-          setPusulaIntroOpen(false);
-          clearPreviewSeenFlag();
-
-          if (isNewUserPreview) {
-            // Test hesabındaki gerçek tarlalar alan limitini tetiklemesin.
-            // Form açılır; aşağıdaki handleAddField koruması gerçek kayıt yapılmasını engeller.
-            resetFieldForm();
-            setFieldFormMessage('');
-            setScreen('addField');
-            if (provinceOptions.length === 0) void loadProvinceOptions();
-            return;
-          }
-
-          openAddField();
-        }}
-      />
-    );
-  }
 
   if (screen === 'calendar' || screen === 'fieldNotebookHub') {
     return (

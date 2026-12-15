@@ -15,7 +15,6 @@ import {
 import { getNextFieldGate } from '../../../gamification/useGamificationStore';
 import { getDistrictDisplayName, getDistrictLookupName } from '../../../utils/locationUtils';
 import { parseDecareAreaInput } from '../../../utils/parseDecareAreaInput';
-import { shouldShowPusulaIntro } from '../../../components/PusulaIntroTrailer';
 import {
   fetchCropVarieties,
   isLocalOfficialVarietyId,
@@ -27,7 +26,6 @@ type UseFieldRegistryControllerOptions = {
   screen: Screen;
   setScreen: Dispatch<SetStateAction<Screen>>;
   isNewUserPreview: boolean;
-  setPusulaIntroOpen: Dispatch<SetStateAction<boolean>>;
   // İlk tarla kaydedildikten sonra çağrılır (ör. ertelenen kısa anketi açmak için).
   // true dönerse ekran yönlendirmesini çağıran taraf yapmış sayılır.
   onFieldCreated?: () => boolean;
@@ -37,7 +35,6 @@ export function useFieldRegistryController({
   screen,
   setScreen,
   isNewUserPreview,
-  setPusulaIntroOpen,
   onFieldCreated,
 }: UseFieldRegistryControllerOptions) {
   const [realFields, setRealFields] = useState<Field[]>([]);
@@ -152,15 +149,6 @@ export function useFieldRegistryController({
     try {
       const normalized = await fetchUserFields();
       setRealFields(normalized);
-
-      if (
-        screen === 'home' &&
-        !isNewUserPreview &&
-        normalized.length === 0 &&
-        shouldShowPusulaIntro()
-      ) {
-        window.setTimeout(() => setPusulaIntroOpen(true), 320);
-      }
     } catch (error) {
       console.error('Tarlalar yüklenemedi:', error);
     } finally {
