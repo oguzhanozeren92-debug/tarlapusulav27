@@ -5,6 +5,9 @@ import {
   DEFAULT_BURN_SETTINGS, burnEffectiveness, directionName, estimateBales, findBurnWindow, outerRing, planBurnPoints,
   type BurnWindow, type HourPoint,
 } from './frostBurnPlan';
+import FrostInsightPanel from './FrostInsightPanel';
+import { applyColdPool, bloomRange, possiblePhases } from './frostInsight';
+import { loadFrostInsight, readCachedInsight, type FrostInsight } from './frostInsight.service';
 import './FrostBurnPlanCard.css';
 
 // Çiçeklenme başlangıç ayı (yaklaşık, Türkiye ortalaması) — don_policy ile aynı tablo.
@@ -19,6 +22,8 @@ function bloomMonth(crop: string) {
 
 const hhmm = (iso: string) => iso.slice(11, 16);
 const dayLabel = (iso: string) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(`${iso.slice(0, 10)}T12:00:00`));
+
+const shortDay = (iso: string) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`));
 
 async function fetchNightHours(lat: number, lon: number): Promise<HourPoint[]> {
   const url = 'https://api.open-meteo.com/v1/forecast' +
@@ -48,7 +53,15 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
   const geometry = field?.parcelGeometry ?? field?.parcel_geometry ?? null;
   const ring = useMemo(() => outerRing(geometry), [geometry]);
   const month = new Date().getMonth() + 1;
-  const sensitive = bloom !== null && month >= bloom && month <= 5;
+  const fieldId = String(field?.id ?? '');
+  const located = Number.isFinite(lat) && Number.isFinite(lon);
+  const todayIso = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+  const [insight, setInsight] = useState<FrostInsight | null>(() => (located ? readCachedInsight(fieldId, crop, lat, lon) : null));
+  const [insightError, setInsightError] = useState('');
+  const range = bloomRange(insight?.bloom);
+  const monthSensitive = bloom !== null && month >= bloom && month <= 5;
+  // Takvim ayı ya da çiçek tahmini hassas dönemi gösteriyorsa kart uyanıktır.
+  const sensitive = monthSensitive || (range !== null && possiblePhases(todayIso, range).some((p) => p !== 'pre'));
   const critical = -1;
 
   const [open, setOpen] = useState(false);
@@ -66,7 +79,27 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
     return () => { alive = false; };
   }, [bloom, sensitive, open, lat, lon, hours]);
 
-  const burnWin = useMemo(() => (hours ? findBurnWindow(hours, critical) : null), [hours]);
+  // Arazi, kritik sıcaklık ve çiçek tahmini: kart açılınca ya da hassas ayda, günde bir kez.
+  useEffect(() => {
+    if (bloom === null || field?.demo || !ring || !located || insight) return;
+    if (!monthSensitive && !open) return;
+    let alive = true;
+    setInsightError('');
+    loadFrostInsight(fieldId, crop, lat, lon)
+      .then((value) => { if (alive) setInsight(value); })
+      .catch((e) => { if (alive) setInsightError(e instanceof Error ? e.message : 'Arazi bilgisi alınamadı.'); });
+    return () => { alive = false; };
+  }, [bloom, crop, field?.demo, fieldId, insight, lat, located, lon, monthSensitive, open, ring]);
+
+  const refreshInsight = () => {
+    loadFrostInsight(fieldId, crop, lat, lon, true).then(setInsight)
+      .catch(() => setInsightError('Tarih kaydedildi ama ekran yenilenemedi; kartı sonra tekrar aç.'));
+  };
+
+  const burnWin = useMemo(
+    () => (hours ? findBurnWindow(applyColdPool(hours, insight?.terrain?.frost_adjust_c), critical) : null),
+    [hours, insight],
+  );
   const eff = burnWin ? burnEffectiveness(burnWin, critical) : null;
 
   if (bloom === null || field?.demo || !ring) return null;
@@ -101,7 +134,9 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
 
   const pointsPreview = burnWin ? planBurnPoints({ ring, windFromDeg: burnWin.windFromDeg, windKmh: burnWin.windKmh }).length : null;
   const short = !sensitive
-    ? 'Kış dinlenmesi · şu an gerek yok'
+    ? range && !range.observed
+      ? `Tahmini çiçek ${shortDay(range.earliest)} – ${shortDay(range.latest)}`
+      : 'Kış dinlenmesi · şu an gerek yok'
     : !hours ? (error ? 'Tahmin alınamadı' : 'Gece tahmini okunuyor…')
       : burnWin ? `${hhmm(burnWin.startTime)}–${hhmm(burnWin.endTime)} yak · ${pointsPreview} nokta`
         : 'Önümüzdeki 36 saatte don yok';
@@ -143,6 +178,12 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
               </button>
             </>
           )}
+          {insight ? (
+            <FrostInsightPanel fieldId={fieldId} insight={insight} today={todayIso} onSaved={refreshInsight} />
+          ) : (
+            <p className="tp-burn-head" role="status">{insightError || 'Arazi, çiçek tahmini ve kritik sıcaklıklar okunuyor…'}</p>
+          )}
+          {insight && insightError ? <p className="tp-burn-note">{insightError}</p> : null}
           <p className="tp-burn-safety">
             Kenar noktaları rüzgârın geldiği tarafa {DEFAULT_BURN_SETTINGS.edgeSpacingM} m arayla, iç noktalar {DEFAULT_BURN_SETTINGS.interiorSpacingM} m arayla, soğuk hava biriken çukurlara ek nokta konur. Çok sayıda küçük ateş, az sayıda büyük ateşten iyidir.
             Güvenlik: lastik/plastik yakma (zehirli ve yasak); ateşi ağaç gövdesinden ve kuru otlardan uzak tut, yanında su bulundur, gözetimsiz bırakma; yerel yasak ve izinlere uy.

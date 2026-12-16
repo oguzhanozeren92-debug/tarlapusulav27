@@ -19,3 +19,16 @@
 .tp-burn-map.is-ghost { background: #fff; color: #171a1f; }
 .tp-burn-map:disabled { opacity: 0.6; }
 .tp-burn-safety { margin: 0; font-size: 10.5px; line-height: 1.45; color: #68727d; }
+.tp-frost-insight { display: grid; gap: 8px; }
+.tp-frost-block { display: grid; gap: 5px; padding: 10px 11px; border: 1px solid #e2e6ea; border-radius: 12px; background: #fff; }
+.tp-frost-block.is-near { border-color: #f0d08f; background: #fffaf0; }
+.tp-frost-block.is-risk { border-color: #f5c9c4; background: #fff5f4; }
+.tp-frost-block h4 { margin: 0; font-size: 12px; font-weight: 800; color: #68727d; }
+.tp-frost-block p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #171a1f; }
+.tp-frost-observe { display: flex; gap: 8px; }
+.tp-frost-observe input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid #cfd5db; border-radius: 12px; background: #fff; color: #171a1f; font-size: 16px; }
+.tp-frost-observe button { min-height: 40px; padding: 0 14px; border: 1px solid #171a1f; border-radius: 12px; background: #171a1f; color: #fff; font-size: 13px; font-weight: 800; }
+.tp-frost-observe button:disabled { opacity: 0.6; }
+/* Özet ızgarasının ikon+metin sütunları kart içindeki düğmelere uygulanmasın. */
+.tp-burn-plan .tp-burn-detail button.tp-burn-map { display: block; width: 100%; text-align: center; }
+.tp-burn-plan .tp-frost-observe button { display: block; width: auto; text-align: center; }
