@@ -24,7 +24,7 @@ export const PEST_IMAGES: Record<string, PestImage> = {
   "Anthonomus": { file: "anthonomus.webp", artist: "Agricultural Research Service, United States Department o…", license: "Kamu malı", page: "https://commons.wikimedia.org/wiki/File:Boll_weevil.jpg" },
   "Aonidiella aurantii": { file: "aonidiella-aurantii.webp", artist: "VictorCegarra", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Aonidiella_aurantii.JPG" },
   "Aphis pomi": { file: "aphis-pomi.webp", artist: "Wikimedia Commons", license: "Kamu malı", page: "https://commons.wikimedia.org/wiki/File:Snodgrass_Aphis_pomi.jpg" },
-  "Archips rosanus": { file: "archips-rosanus.webp", artist: "David Short from Windsor, UK", license: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Acleris_variegana_(rp)_(32818829482).jpg" },
+  "Archips rosanus": { file: "archips-rosanus.webp", artist: "Ryan Hodnett", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Rose_Tortrix_Moth_(Archips_rosana)_-_B%C3%A6rum,_Norway_2021-07-14.jpg" },
   "Asymmetrasca decedens": { file: "asymmetrasca-decedens.webp", artist: "Emanuel Kern", license: "CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:Asymmetrasca_decedens_-_Emanuel_Kern_-_427586985.jpeg" },
   "Bactrocera oleae": { file: "bactrocera-oleae.webp", artist: "Alvesgaspar", license: "CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:Fly_December_2007-11.jpg" },
   "Botrytis cinerea": { file: "botrytis-cinerea.webp", artist: "Rasbak", license: "CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:Aardbei_Lambada_vruchtrot_Botrytis_cinerea.jpg" },
