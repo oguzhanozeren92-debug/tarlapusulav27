@@ -3,7 +3,7 @@ import type { FrostThreshold } from './frostInsight';
 
 export type FrostInsight = { terrain: any; bloom: any; days: any[]; thresholds: FrostThreshold[] };
 
-const KEY = 'tp_frost_insight_v1:';
+const KEY = 'tp_frost_insight_v2:';
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 const thresholdKey = (crop: string) => {
   const c = crop.trim().toLocaleLowerCase('tr-TR');
@@ -31,7 +31,7 @@ export async function loadFrostInsight(fieldId: string, crop: string, lat: numbe
   const [risk, limits] = await Promise.all([
     supabase.functions.invoke('field-risk-weather', { body: { field_id: fieldId, mode: 'forecast' } }),
     key
-      ? supabase.from('crop_frost_thresholds').select('stage_label,kill10_c,kill90_c,phase').eq('crop_key', key).neq('stage_key', 'dormant').order('stage_order')
+      ? supabase.from('crop_frost_thresholds').select('crop_key,stage_key,stage_label,kill10_c,kill90_c,phase').eq('crop_key', key).neq('stage_key', 'dormant').order('stage_order')
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (risk.error || risk.data?.ok !== true) throw new Error('Arazi ve çiçeklenme bilgisi alınamadı.');

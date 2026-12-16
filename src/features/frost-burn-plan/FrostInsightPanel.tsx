@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { assessNight, bloomRange, coldestNight } from './frostInsight';
 import { saveFullBloom, type FrostInsight } from './frostInsight.service';
+import { STAGE_GUIDE } from './stageGuide';
 
 const deg = (n: number) => `${n.toLocaleString('tr-TR', { maximumFractionDigits: 1 }).replace('-', '−')} °C`;
 const day = (iso: string) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00`));
@@ -8,6 +10,7 @@ const day = (iso: string) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', 
 export default function FrostInsightPanel({ fieldId, insight, today, onSaved }: {
   fieldId: string; insight: FrostInsight; today: string; onSaved: () => void;
 }) {
+  const [openStage, setOpenStage] = useState<string | null>(null);
   const [date, setDate] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -71,11 +74,39 @@ export default function FrostInsightPanel({ fieldId, insight, today, onSaved }: 
       {thresholds.length ? (
         <div className="tp-frost-block">
           <h4>Kritik sıcaklıklar (kayıp başlar)</h4>
-          <dl>
-            {thresholds.filter((t) => t.kill10_c !== null).map((t) => (
-              <div key={t.stage_label}><dt>{t.stage_label}</dt><dd>{deg(Number(t.kill10_c))}</dd></div>
-            ))}
-          </dl>
+          <p className="tp-frost-hint">Ağacındaki tomurcuğu fotoğrafla karşılaştır; büyütmek için evreye dokun.</p>
+          <ul className="tp-frost-stages">
+            {thresholds.filter((t) => t.kill10_c !== null).map((t) => {
+              const guide = STAGE_GUIDE[`${t.crop_key}:${t.stage_key}`];
+              const photo = guide?.photo ?? null;
+              const isOpen = openStage === t.stage_label;
+              return (
+                <li key={t.stage_label}>
+                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenStage(isOpen ? null : t.stage_label)}>
+                    {photo
+                      ? <img src={`/stage-images/${photo.file}`} alt="" loading="lazy" decoding="async" />
+                      : <span className="tp-frost-nophoto" aria-hidden="true">Tarif</span>}
+                    <b>{t.stage_label}</b>
+                    <strong>{deg(Number(t.kill10_c))}</strong>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                  {isOpen ? (
+                    <div className="tp-frost-stage-body">
+                      {photo ? (
+                        <figure>
+                          <img src={`/stage-images/${photo.file}`} alt={`${t.stage_label} evresi`} decoding="async" />
+                          <figcaption>
+                            <a href={photo.page} target="_blank" rel="noreferrer">Foto: {photo.artist} · {photo.license} · düzenlendi</a>
+                          </figcaption>
+                        </figure>
+                      ) : null}
+                      {guide ? <p>{guide.text}</p> : null}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : null}
 

@@ -6,7 +6,7 @@
 // Model geç kaldığında "henüz çiçek yok" denmesin diye aralık bu paylarla genişletilir ve
 // evre kararı aralık içindeki EN HASSAS evreye göre verilir.
 export type FrostPhase = 'pre' | 'bloom' | 'post';
-export type FrostThreshold = { stage_label: string; kill10_c: number | null; kill90_c: number | null; phase: FrostPhase };
+export type FrostThreshold = { crop_key?: string; stage_key?: string; stage_label: string; kill10_c: number | null; kill90_c: number | null; phase: FrostPhase };
 export type BloomRange = { earliest: string; latest: string; observed: boolean };
 
 const MARGIN_DAYS: Record<string, number> = { kayisi: 7, badem: 14, kiraz: 14 };
