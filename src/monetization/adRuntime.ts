@@ -51,7 +51,7 @@ const INTERSTITIAL_MIN_GAP_MS = 12 * 60 * 1000;
 const INTERSTITIAL_DAILY_LIMIT = 6;
 const INTERSTITIAL_STORAGE_KEY = 'tp_free_interstitial_policy_v1';
 // Yeni kullanıcıyı ilk dakikalarda reklamla kaçırmayalım: ilk açılıştan sonraki 30 dk reklamsız.
-const FIRST_OPEN_KEY = 'tp_first_open_at_v1';
+export const FIRST_OPEN_KEY = 'tp_first_open_at_v1';
 const NEW_USER_GRACE_MS = 30 * 60 * 1000;
 let interstitialInFlight = false;
 

@@ -27,6 +27,7 @@ import NotificationsHubScreen from './pages/Notifications/NotificationsHubScreen
 import FieldDetailScreen from './pages/FieldDetailScreen';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { maybeShowFreeInterstitial } from './monetization/adRuntime';
+import { maybeAskStoreReview } from './mobile/storeReview';
 import { FALLBACK_DESKTOP_MENU_ITEMS, BASE_PLACEHOLDER_META, weatherIcon } from './data/navigation';
 import AppDrawer from './components/AppDrawer';
 import GlobalPusulaBand from './components/GlobalPusulaBand';
@@ -107,6 +108,7 @@ export default function App() {
   // seyrek tam ekran reklam (sınırlar adRuntime'da: 6/gün, 12 dk ara, ilk 30 dk yok).
   // Tarla ekleme, giriş ve admin ekranlarından dönüşte asla gösterilmez.
   const previousScreenRef = useRef<Screen>(screen);
+  const fieldCountRef = useRef(0);
   useEffect(() => {
     const previous = previousScreenRef.current;
     previousScreenRef.current = screen;
@@ -121,6 +123,8 @@ export default function App() {
       'adminHub',
     ]);
     if (noAdFrom.has(String(previous))) return;
+    // Mağaza puan penceresi bir kez istenir; istendiği geçişte reklam açılmaz.
+    if (maybeAskStoreReview(fieldCountRef.current)) return;
     const placement = previous === 'fieldDetail' ? 'field_detail_back' : 'section_back';
     void maybeShowFreeInterstitial(placement).catch(() => null);
   }, [screen, isNewUserPreview]);
@@ -285,6 +289,10 @@ export default function App() {
     setScreen,
     isNewUserPreview,
   });
+
+  useEffect(() => {
+    fieldCountRef.current = realFields.length;
+  }, [realFields]);
 
   // Kayıtlı parsel sınırı olan gerçek tarlaların AgStack GeoID eşlemesini
   // ekran seçimine bağlı kalmadan arka planda tamamla. Edge Function aynı

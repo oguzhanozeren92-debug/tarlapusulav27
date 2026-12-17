@@ -2,6 +2,7 @@ import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import IssueReportModal from './IssueReportModal';
+import { canOpenStoreReview, openStoreReview } from '../mobile/storeReview';
 import './DrawerSupportFooter.css';
 
 type Props = { screen?: string; onCloseDrawer?: () => void };
@@ -67,6 +68,14 @@ export default function DrawerSupportFooter({ screen }: Props) {
   return (
     <>
       <div className="tp-drawer-support-footer">
+        {canOpenStoreReview() && (
+          <button className="tp-drawer-store-review" type="button" onClick={openStoreReview}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6L3.2 9.6l6.1-.9Z"/>
+            </svg>
+            <span>Mağazada puan ver, yorum yaz</span>
+          </button>
+        )}
         <div className="tp-drawer-membership tp-drawer-membership--free" aria-label="TarlaPusula tamamen ücretsiz">
           <div className="tp-drawer-membership-title">
             <svg viewBox="0 0 24 24" aria-hidden="true">
