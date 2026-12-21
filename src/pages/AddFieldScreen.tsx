@@ -116,20 +116,20 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
   const {
     cmsRuntimeCss,setScreen,fieldName,setFieldName,selectedProvinceId,selectedDistrictId,
     provinceOptions,districtOptions,villageOptions,fieldVillage,locationOptionsLoading,locationOptionsMessage,
-    fieldAda,setFieldAda,fieldParcel,setFieldParcel,parcelLookupLoading,parcelLookupMessage,parcelGeometry,
+    fieldAda,fieldParcel,parcelLookupLoading,parcelGeometry,
     parcelLookupSource,mapBoundaryLoading,mapBoundaryMessage,mapBoundaryCandidates,mapBoundarySuggestedCandidateId,
-    parcelLocationMessage,fieldLatitude,fieldLongitude,fieldArea,setFieldArea,fieldSeason,
+    fieldLatitude,fieldLongitude,fieldArea,setFieldArea,fieldSeason,
     setFieldSeason,fieldCrop,fieldVarietyId,fieldVarietyName,fieldVarietyOptions,fieldVarietyLoading,fieldVarietyMessage,fieldCropCycle,fieldPlantingYear,setFieldPlantingYear,fieldBearing,setFieldBearing,
     fieldFormMessage,fieldFormLoading,getDistrictDisplayName,handleProvinceSelection,handleDistrictSelection,
     handleVillageSelection,handleParcelLookup,handleMapBoundaryLookup,handleMapBoundaryAccept,clearMapBoundarySearch,
-    openOfficialParcelQuery,handleFieldCropSelection,handleFieldVarietySelection,handleAddField,
+    handleFieldCropSelection,handleFieldVarietySelection,handleAddField,
   } = props;
 
   const [step,setStep] = useState(0);
   const [pendingLocation, setPendingLocation] = useState<'district' | 'village' | null>(null);
   const [districtOpenToken, setDistrictOpenToken] = useState(0);
   const [villageOpenToken, setVillageOpenToken] = useState(0);
-  const [parcelMode, setParcelMode] = useState<'official' | 'map'>('official');
+  const [parcelMode, setParcelMode] = useState<'official' | 'map'>('map');
   const [mapBoundaryAnchor, setMapBoundaryAnchor] = useState<{ latitude: number; longitude: number } | null>(null);
   const [previewCandidateId, setPreviewCandidateId] = useState<string | null>(null);
   const [mapPickMode, setMapPickMode] = useState(false);
@@ -138,7 +138,9 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
   const [drawStartToken, setDrawStartToken] = useState(0);
   const manualDrawLimitDecare = null; // Unlimited drawing for all users.
   const fieldNameRef = useRef<HTMLInputElement>(null);
-  const steps = ['Konum','Parsel','Ürün','Tarla Profili'];
+  // TKGM, Aralık 2026'dan beri parsel sorgusunu e-Devlet girişine bağladı;
+  // ada/parsel ile bulma kaldırıldı, sınır yalnızca haritadan seçilir/çizilir.
+  const steps = ['Konum','Sınır','Ürün','Tarla Profili'];
 
   useEffect(() => {
     if (step !== 0 || locationOptionsLoading) return;
@@ -490,7 +492,7 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
 
             <p>
               {step===0 && 'İl, ilçe ve köy/mahalleyi seç. Ardından haritayı doğru bölgeye açacağız.'}
-              {step===1 && 'Resmî ada/parsel ile ilerleyebilir veya haritada tarlanın sınırlarını kendin çizebilirsin.'}
+              {step===1 && 'Haritada tarlana yaklaş ve sınırlarını parmağınla çiz. İstersen konumundan sınır önerisi de aratabilirsin.'}
               {step===2 && 'Ürün ve çeşit bilgisi; uydu, iklim, rehber ve Pusula önerilerini kişiselleştirir.'}
               {step===3 && 'Alan ve sezon bilgileriyle tarla profilini tamamlayıp Pusula’ya bağlayacağız.'}
             </p>
@@ -584,99 +586,10 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
 
           {step===1 && (
             <>
-              <div className="tp-parcel-mode">
-                <button
-                  type="button"
-                  className={parcelMode==='official' ? 'active' : ''}
-                  onClick={()=>{ setMapPickMode(false); setParcelMode('official'); }}
-                >
-                  Ada / Parsel ile Bul
-                </button>
-                <button
-                  type="button"
-                  className={parcelMode==='map' ? 'active' : ''}
-                  onClick={()=>{
-                    setParcelMode('map');
-                    setMapPickMode(false);
-                    setMapBoundaryAnchor(null);
-                    clearMapBoundarySearch();
-                  }}
-                >
-                  Haritadan Bul
-                </button>
-              </div>
-
-              {parcelMode==='official' ? (
-                <>
-                  <div className="tp-grid">
-                    <label>
-                      Ada
-                      <input
-                        value={fieldAda}
-                        onChange={e=>setFieldAda(e.target.value)}
-                        inputMode="numeric"
-                        placeholder="Örn: 123"
-                      />
-                    </label>
-
-                    <label>
-                      Parsel
-                      <input
-                        value={fieldParcel}
-                        onChange={e=>setFieldParcel(e.target.value)}
-                        inputMode="numeric"
-                        placeholder="Örn: 45"
-                      />
-                    </label>
-                  </div>
-
-                  <button
-                    className="tp-choice tp-field-lookup-button"
-                    style={{marginTop:10}}
-                    type="button"
-                    disabled={parcelLookupLoading}
-                    onClick={()=>void handleParcelLookup()}
-                  >
-                    {parcelLookupLoading ? 'Parsel aranıyor…' : '⌖ Parseli Bul'}
-                  </button>
-
-                  {parcelLookupMessage && (
-                    <div className="tp-found">{parcelLookupMessage}</div>
-                  )}
-
-                  {parcelGeometry && (
-                    <div className="tp-map-preview">
-                      <FieldMap
-                        initialCenter={[
-                          fieldLongitude ?? 35.2433,
-                          fieldLatitude ?? 38.9637,
-                        ]}
-                        initialZoom={17}
-                        height={250}
-                        parcelGeometry={parcelGeometry}
-                        sections={[]}
-                        drawEnabled={false}
-                      />
-                    </div>
-                  )}
-
-                  <div className="tp-note">
-                    {parcelLookupSource ? `Kaynak: ${parcelLookupSource}` : parcelLocationMessage}
-                  </div>
-
-                  <button
-                    className="tp-choice tp-field-external-button"
-                    style={{marginTop:8}}
-                    type="button"
-                    onClick={openOfficialParcelQuery}
-                  >
-                    Resmî Parsel Sorgu ↗
-                  </button>
-                </>
-              ) : (
+              {parcelMode==='map' && (
                 <>
                   <p className="tp-map-boundary-help">
-                    Harita seçtiğin il / ilçe / köy çevresinden başlar. “Çizerek Bul” ile parsel sınırını harita üzerinde kendin çiz; istersen konumundan sınır adayı da aratabilirsin.
+                    Harita seçtiğin il / ilçe / köy çevresinden başlar. Tarlana yaklaş, “Çizerek Bul” ile sınırını kendin çiz; istersen “Konumdan Bul” ile sınır önerisi de aratabilirsin. (TKGM ada/parsel sorgusunu e-Devlet girişine bağladığı için tarla artık haritadan ekleniyor.)
                   </p>
 
                   <div

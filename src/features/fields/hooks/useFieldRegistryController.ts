@@ -498,7 +498,7 @@ export function useFieldRegistryController({
       !fieldCrop.trim()
     ) {
       setFieldFormMessage(
-        'Konum, tarla adı, alan ve ürün bilgilerini doldur; ayrıca ada/parsel gir veya haritadan bir sınır seç.',
+        'Konum, tarla adı, alan ve ürün bilgilerini doldur; ayrıca haritadan tarlanın sınırını çiz veya seç.',
       );
       return;
     }

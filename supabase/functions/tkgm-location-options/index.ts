@@ -27,8 +27,9 @@ const jsonResponse = (body: unknown, status = 200) =>
   });
 
 const BASE_URLS = [
-  'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3.1/api/idariYapi',
-  'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3/api/idariYapi',
+  // TKGM Aralık 2026'da v3/v3.1'i kapattı ("Uygulamayı güncelleyiniz!!!" döndürüyor).
+  'https://cbsapi.tkgm.gov.tr/megsiswebapi.v8.1/api/idariYapi',
+  'https://cbsapi.tkgm.gov.tr/megsiswebapi.v8/api/idariYapi',
 ] as const;
 
 const pathFor = (level: LocationLevel, parentId: number | null) => {
@@ -66,7 +67,9 @@ const normalizeOptions = (payload: any): LocationOption[] => {
         '',
     ).trim();
 
-    if (!Number.isFinite(id) || !name || seen.has(id)) continue;
+    if (!Number.isFinite(id) || id <= 0 || !name || seen.has(id)) continue;
+    // TKGM eski sürüm uyarısını gerçek kayıt gibi döndürüyor; listeye alma.
+    if (/güncelleyiniz/i.test(name)) continue;
     seen.add(id);
     options.push({ id, name });
   }
@@ -194,3 +197,4 @@ Deno.serve(async (req) => {
     );
   }
 });
+
