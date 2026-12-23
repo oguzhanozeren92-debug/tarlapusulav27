@@ -143,6 +143,11 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
   // ada/parsel ile bulma kaldırıldı, sınır yalnızca haritadan seçilir/çizilir.
   const steps = ['Konum','Sınır','Ürün','Tarla Profili'];
 
+  // Her adım sayfanın başından açılsın.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
   useEffect(() => {
     if (step !== 0 || locationOptionsLoading) return;
     if (pendingLocation === 'district' && selectedProvinceId && districtOptions.length) {
@@ -354,7 +359,7 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
         ? geometry.coordinates?.[0]?.[0]
         : geometry.coordinates?.[0]?.[0]?.[0];
 
-    const fallbackAnchor =
+    const drawnAnchor =
       Array.isArray(firstCoordinate) &&
       Number.isFinite(Number(firstCoordinate[0])) &&
       Number.isFinite(Number(firstCoordinate[1]))
@@ -364,13 +369,12 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
           }
         : null;
 
-    const anchor =
-      mapBoundaryAnchor ??
-      (fieldLatitude !== null && fieldLongitude !== null
-        ? { latitude: fieldLatitude, longitude: fieldLongitude }
-        : fallbackAnchor);
+    // Konum her zaman yeni çizimden gelir; eski nokta öncelikli olunca tarla
+    // başka yere yeniden çizildiğinde konum eski yerde kalıyordu.
+    const anchor = drawnAnchor ?? mapBoundaryAnchor;
 
     if (!anchor) return;
+    setMapBoundaryAnchor(anchor);
 
     const candidate: MapBoundaryCandidate = {
       id: `manual-${Date.now()}`,
@@ -387,6 +391,8 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
     setPreviewCandidateId(null);
     clearMapBoundarySearch();
     handleMapBoundaryAccept(candidate, anchor);
+    // Çizim bitince kullanıcı "Devam"ı aramasın; doğrudan ürün adımına geç.
+    setStep(2);
   };
 
   const canNext = useMemo(() => {
@@ -684,6 +690,7 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
                       onDrawLimitExceeded={() => undefined}
                       constrainDrawingToParcel={false}
                       onSectionDrawn={acceptManualBoundary}
+                      onKeepExistingBoundary={mapBoundarySourceIsMap ? () => setStep(2) : undefined}
                     />
                   </div>
 

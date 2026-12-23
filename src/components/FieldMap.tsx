@@ -52,6 +52,9 @@ type FieldMapProps = {
 
   constrainDrawingToParcel?: boolean;
 
+  /** Kayıtlı sınır varken yeni nokta koymadan "Çizimi Bitir"e basılırsa çağrılır. */
+  onKeepExistingBoundary?: () => void;
+
   onSectionDrawn?: (result: {
     geometry: ParcelFeature;
     areaSquareMeters: number;
@@ -85,6 +88,7 @@ export default function FieldMap({
   onDrawLimitExceeded,
   constrainDrawingToParcel = true,
   onSectionDrawn,
+  onKeepExistingBoundary,
 }: FieldMapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Map | null>(null);
@@ -747,6 +751,12 @@ export default function FieldMap({
   };
 
   const finishDrawing = () => {
+    if (drawPoints.length === 0 && parcelGeometry && onKeepExistingBoundary) {
+      cancelDrawing();
+      onKeepExistingBoundary();
+      return;
+    }
+
     if (drawPoints.length < 3) {
       setDrawMessage(
         'Bir alan oluşturmak için en az 3 nokta seçmelisin.',
@@ -885,6 +895,14 @@ export default function FieldMap({
         </div>
       ) : null}
 
+      {/* Çizerken yönlendirme haritanın üstünde: altta kalınca ekran dışında görünmüyordu. */}
+      {drawing && drawMessage ? (
+        <div className="field-map-message" role="status">
+          <span>ⓘ</span>
+          <p>{drawMessage}</p>
+        </div>
+      ) : null}
+
       <div
         ref={mapContainerRef}
         className={`field-map-container${pointSelectionEnabled && !drawing ? ' is-point-selection' : ''}`}
@@ -896,7 +914,7 @@ export default function FieldMap({
         }}
       />
 
-      {(drawMessage || lastAreaDecare !== null) && (
+      {!drawing && (drawMessage || lastAreaDecare !== null) && (
         <div
           className={`field-map-message ${
             lastAreaDecare !== null ? 'success' : ''

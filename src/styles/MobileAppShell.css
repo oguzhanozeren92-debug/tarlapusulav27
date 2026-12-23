@@ -128,8 +128,14 @@ html.tp-native-app #root {
   min-height: 100dvh;
 }
 
-html.tp-native-app body {
+/* Esneme engeli yalnız kökte durmalı: body de (overflow-x:hidden yüzünden) ayrı bir
+   kaydırma kabı olduğundan, body'ye verilince uzun sayfaların kayması kilitleniyordu. */
+html.tp-native-app {
   overscroll-behavior-y: none;
+}
+
+html.tp-native-app body {
+  overscroll-behavior-y: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
