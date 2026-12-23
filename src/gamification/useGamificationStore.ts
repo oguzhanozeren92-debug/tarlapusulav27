@@ -188,8 +188,21 @@ export function getNextFieldUnlock(points: number) {
 export function canCreateField(
   existingRealFieldCount: number,
   points: number,
+  serverUnlockedFields = 1,
 ) {
   const nextFieldNumber = existingRealFieldCount + 1;
+
+  // Sunucunun tanıdığı hak (ör. sınırsız hesap) puan eşiğinden önce gelir.
+  if (nextFieldNumber <= serverUnlockedFields) {
+    return {
+      allowed: true,
+      nextFieldNumber,
+      requiredPoints: null,
+      remainingPoints: 0,
+      reason: 'unlocked' as const,
+    };
+  }
+
   const requiredPoints =
     nextFieldNumber === 1
       ? FIELD_UNLOCK_THRESHOLDS.FIELD_1
@@ -224,7 +237,11 @@ export function canCreateField(
 }
 
 export function getNextFieldGate(existingRealFieldCount: number) {
-  return canCreateField(existingRealFieldCount, state.points);
+  return canCreateField(
+    existingRealFieldCount,
+    state.points,
+    state.unlockedFields,
+  );
 }
 
 /* =========================================================
