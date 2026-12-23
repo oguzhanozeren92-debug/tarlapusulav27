@@ -8,7 +8,7 @@ export const sortTurkishLocationOptions = (items: LocationOption[]) =>
     }),
   );
 
-const normalizeLocationName = (value: string) =>
+export const normalizeLocationName = (value: string) =>
   value
     .trim()
     .toLocaleLowerCase('tr-TR')
@@ -21,6 +21,19 @@ const normalizeLocationName = (value: string) =>
     .replace(/ö/g, 'o')
     .replace(/ç/g, 'c')
     .replace(/[^a-z0-9]+/g, '');
+
+// TKGM adı ("Merkez", "Kemalpaşa (Artvin)") ile tr_districts adını ("Elaziğ") eşler.
+export const matchDistrictByName = <T extends { name: string }>(
+  districts: T[],
+  provinceName: string,
+  districtName: string,
+): T | null => {
+  const province = normalizeLocationName(provinceName);
+  const wanted = normalizeLocationName(districtName.replace(/\(.*?\)/g, ''));
+  const target = wanted === 'merkez' ? province : wanted;
+  if (!target) return null;
+  return districts.find((item) => normalizeLocationName(item.name) === target) ?? null;
+};
 
 const getSelectedProvinceName = (
   provinceOptions: LocationOption[],

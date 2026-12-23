@@ -3,6 +3,7 @@ import FieldMap from '../components/FieldMap';
 import MobileWheelPicker from '../components/MobileWheelPicker';
 import { TURKEY_CROP_PICKER_OPTIONS } from '../data/crops';
 import type { MapBoundaryCandidate } from '../lib/parcelService';
+import { fetchDistrictCenter } from '../services/locationService';
 import type { CropCycle, LocationOption, Screen } from '../types';
 import type { CropVarietyOption } from '../features/fields/services/cropVarietyCatalog.service';
 import './AddFieldMobile.css';
@@ -236,10 +237,12 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
         return;
       }
 
-      const districtCenter = await geocodeTurkeyLocation([
-        selectedDistrictName,
-        selectedProvinceName,
-      ]);
+      const districtCenter =
+        (await fetchDistrictCenter(selectedProvinceName, selectedDistrictName)) ??
+        (await geocodeTurkeyLocation([
+          selectedDistrictName,
+          selectedProvinceName,
+        ]));
 
       if (cancelled) return;
 
@@ -642,6 +645,12 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
                     />
                   </label>
 
+                  {mapStartLocationKey && mapStartView?.source !== 'village' && !parcelGeometry && (
+                    <div className="tp-found" role="status" style={{margin:'0 0 10px'}}>
+                      <strong>Köyün tam yerini bulamadık, haritayı tarlana kaydır.</strong>
+                    </div>
+                  )}
+
                   <div className="tp-map-boundary-map">
                     <FieldMap
                       key={`add-field-map:${mapStartLocationKey || 'default'}`}
@@ -687,7 +696,9 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
                               ? `${selectedDistrictName} ilçesinden`
                               : `${selectedProvinceName} ilinden`
                         } açıldı. Tarlana yaklaş; “Çizerek Bul” ile sınırı kendin çizebilir veya konumundan aday aratabilirsin.`
-                      : 'Konum hazırlanıyor… Haritayı yine elle kaydırıp yakınlaştırabilirsin.'}
+                      : mapStartLocationKey
+                        ? 'Haritayı elle kaydırıp tarlana yakınlaş; “Çizerek Bul” ile sınırı kendin çizebilirsin.'
+                        : 'Konum hazırlanıyor… Haritayı yine elle kaydırıp yakınlaştırabilirsin.'}
                   </div>
 
                   <div className="tp-found">

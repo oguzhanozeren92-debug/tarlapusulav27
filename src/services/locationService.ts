@@ -1,6 +1,10 @@
 import { supabase } from '../supabaseClient';
 import type { LocationOption } from '../types';
-import { sortTurkishLocationOptions } from '../utils/locationUtils';
+import {
+  matchDistrictByName,
+  normalizeLocationName,
+  sortTurkishLocationOptions,
+} from '../utils/locationUtils';
 
 type LocationLevel = 'province' | 'district' | 'village';
 type LocationSourceMode = 'tkgm' | 'supabase' | null;
@@ -101,6 +105,44 @@ async function fetchSupabaseVillageOptions(
 
   if (error) throw error;
   return normalizeOptions(data);
+}
+
+// İlçe merkezi [boylam, enlem]. Dış servise sormadan kendi tablomuzdan okunur.
+// Harita başlangıcı içindir; hata tarla eklemeyi asla durdurmaz.
+export async function fetchDistrictCenter(
+  provinceName: string,
+  districtName: string,
+): Promise<[number, number] | null> {
+  try {
+    const { data: provinces, error: provinceError } = await supabase
+      .from('tr_provinces')
+      .select('id, name');
+    if (provinceError) throw provinceError;
+
+    const wanted = normalizeLocationName(provinceName);
+    const province = (provinces ?? []).find(
+      (item) => normalizeLocationName(String(item.name)) === wanted,
+    );
+    if (!province) return null;
+
+    const { data: districts, error: districtError } = await supabase
+      .from('tr_districts')
+      .select('name, latitude, longitude')
+      .eq('province_id', province.id);
+    if (districtError) throw districtError;
+
+    const district = matchDistrictByName(districts ?? [], provinceName, districtName);
+    if (!district || district.latitude == null || district.longitude == null) return null;
+
+    const latitude = Number(district.latitude);
+    const longitude = Number(district.longitude);
+    return Number.isFinite(latitude) && Number.isFinite(longitude)
+      ? [longitude, latitude]
+      : null;
+  } catch (error) {
+    console.warn('İlçe merkezi alınamadı:', error);
+    return null;
+  }
 }
 
 export async function fetchProvinceOptions(): Promise<LocationOption[]> {
