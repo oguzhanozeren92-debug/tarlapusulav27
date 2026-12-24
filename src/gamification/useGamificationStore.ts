@@ -47,7 +47,7 @@ export type PointRuleKey = keyof typeof POINT_RULES;
 
 export const FIELD_UNLOCK_THRESHOLDS = {
   FIELD_1: 0,
-  FIELD_2: 500,
+  FIELD_2: 200,
   FIELD_3: 1200,
 } as const;
 
@@ -94,8 +94,8 @@ const initialState: GamificationState = {
   lifetimePoints: 0,
   unlockedFields: 1,
   nextFieldNumber: 2,
-  nextThreshold: 500,
-  remainingToNext: 500,
+  nextThreshold: FIELD_UNLOCK_THRESHOLDS.FIELD_2,
+  remainingToNext: FIELD_UNLOCK_THRESHOLDS.FIELD_2,
   progressPercent: 0,
   lastAward: null,
   error: null,

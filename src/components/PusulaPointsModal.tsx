@@ -30,7 +30,7 @@ type PointRule = {
 
 const FALLBACK_THRESHOLDS: PointThreshold[] = [
   { field_number: 1, required_points: 0 },
-  { field_number: 2, required_points: 500 },
+  { field_number: 2, required_points: 200 },
   { field_number: 3, required_points: 1200 },
 ];
 
