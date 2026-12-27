@@ -4,6 +4,8 @@
 // - AlphaEarth (Google) yıllık uydu parmak izi: değişim + benzer tarlalar (kullanıcı)
 // Kullanıcı rotası yalnız { action, field_id } kabul eder; geometri sunucudan okunur.
 import { createClient } from 'npm:@supabase/supabase-js@2.112.4';
+import { ANON_KEY, copernicusToken, matchesCronKey, SERVICE_KEY, SUPABASE_URL } from './env.ts';
+import { fieldZones } from './zoneAction.ts';
 import { alphaEarthForField, fieldYearVector, importTurkeyTiles, AEF_LATEST_YEAR, lastDebug } from './alphaearth.ts';
 import { soilLayers } from './soil.ts';
 
@@ -18,12 +20,8 @@ const json = (body: unknown, status = 200) =>
     headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const TOKEN_URL = 'https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token';
 const STATISTICS_URL = 'https://sh.dataspace.copernicus.eu/statistics/v1';
 const DAY = 86_400_000;
 const TR_BOX = { minLat: 35.5, maxLat: 42.6, minLon: 25.4, maxLon: 45.0 };
@@ -68,20 +66,6 @@ function directionTr(lat1: number, lon1: number, lat2: number, lon2: number) {
     name: ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'][i],
     locative: ['kuzeyinde', 'kuzeydoğusunda', 'doğusunda', 'güneydoğusunda', 'güneyinde', 'güneybatısında', 'batısında', 'kuzeybatısında'][i],
   };
-}
-
-async function cdseToken() {
-  const id = Deno.env.get('COPERNICUS_CLIENT_ID')?.trim() || Deno.env.get('CDSE_CLIENT_ID')?.trim();
-  const secret = Deno.env.get('COPERNICUS_CLIENT_SECRET')?.trim() || Deno.env.get('CDSE_CLIENT_SECRET')?.trim();
-  if (!id || !secret) throw new Error('Copernicus kimlik bilgileri bulunamadı.');
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }),
-  });
-  const payload = await res.json().catch(() => null);
-  if (!res.ok || !payload?.access_token) throw new Error(`Copernicus yetkilendirmesi başarısız (HTTP ${res.status}).`);
-  return String(payload.access_token);
 }
 
 // ───────────────────────── NASA FIRMS ─────────────────────────
@@ -255,7 +239,7 @@ async function landsatLayers(geometry: Geometry, areaDecare: number | null) {
   const start = new Date(end.getTime() - 150 * DAY);
   const from = `${start.toISOString().slice(0, 10)}T00:00:00Z`;
   const to = `${end.toISOString().slice(0, 10)}T23:59:59Z`;
-  const token = await cdseToken();
+  const token = await copernicusToken();
   const [field, ring] = await Promise.all([
     landsatStats(token, geometry, from, to),
     landsatStats(token, ringPolygon(geometry), from, to),
@@ -349,6 +333,7 @@ export async function handleSpaceAction(req: Request, body: Record<string, unkno
     }
     const geometry = rawGeometry(field.parcel_geometry);
     if (!geometry) return json({ success: false, error: 'no_geometry', message: 'Bu tarla için kayıtlı parsel sınırı yok.' }, 200);
+    if (action === 'zones') return json(await fieldZones(admin(), field, geometry));
     if (action === 'landsat') return json(await landsatLayers(geometry, num(field.area_decare)));
     if (action === 'alphaearth') {
       const lat = num(field.parcel_centroid_lat) ?? num(field.latitude);
@@ -369,8 +354,7 @@ export async function handleSpaceAction(req: Request, body: Record<string, unkno
 async function verifyCron(req: Request) {
   const supplied = req.headers.get('x-cron-secret') ?? '';
   if (!supplied) return false;
-  const legacy = Deno.env.get('PUSH_CRON_SECRET') ?? '';
-  if (legacy && supplied === legacy) return true;
+  if (matchesCronKey(supplied)) return true;
   const { data, error } = await admin().rpc('verify_push_dispatch_secret', { p_secret: supplied });
   return !error && data === true;
 }

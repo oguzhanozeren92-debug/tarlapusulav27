@@ -1,4 +1,5 @@
 import { withSatelliteCache, HOUR } from './cache.ts';
+import { copernicusToken } from './env.ts';
 import { handleSpaceAction, handleSpaceCron } from './spaceLayers.ts';
 
 const corsHeaders = {
@@ -12,7 +13,6 @@ type ParcelFeature = { type: 'Feature'; properties?: Record<string, unknown>; ge
 type RequestBody = { geometry?: ParcelFeature | GeoGeometry; daysBack?: number; maxCloudCoverage?: number };
 type TimeSeriesPoint = { date: string; average: number; min: number | null; max: number | null; sampleCount: number | null; noDataCount: number | null };
 
-const TOKEN_URL = 'https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token';
 const STATISTICS_URL = 'https://sh.dataspace.copernicus.eu/statistics/v1';
 const DAY_MS = 86_400_000;
 
@@ -50,14 +50,6 @@ function geometryResolutionDegrees(feature: ParcelFeature) {
   const meters = 10; const latDegrees = meters / 111_320; const cosLat = Math.max(0.2, Math.cos((avgLat * Math.PI) / 180)); const lonDegrees = meters / (111_320 * cosLat);
   return { resx: Number(lonDegrees.toFixed(8)), resy: Number(latDegrees.toFixed(8)) };
 }
-const getToken = async () => {
-  const clientId = Deno.env.get('COPERNICUS_CLIENT_ID')?.trim(); const clientSecret = Deno.env.get('COPERNICUS_CLIENT_SECRET')?.trim();
-  if (!clientId || !clientSecret) throw new Error('Copernicus Client ID veya Client Secret bulunamadı.');
-  const params = new URLSearchParams(); params.set('grant_type', 'client_credentials'); params.set('client_id', clientId); params.set('client_secret', clientSecret);
-  const response = await fetch(TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: params });
-  if (!response.ok) { console.error('Copernicus OAuth error:', response.status, await response.text()); throw new Error('Copernicus yetkilendirmesi başarısız.'); }
-  const payload = await response.json(); if (!payload?.access_token) throw new Error('Copernicus access token alınamadı.'); return String(payload.access_token);
-};
 const makeBounds = (feature: ParcelFeature) => ({ geometry: { type: feature.geometry.type, coordinates: feature.geometry.coordinates }, properties: { crs: 'http://www.opengis.net/def/crs/OGC/1.3/CRS84' } });
 const buildPeriod = (daysBack: number) => { const end = new Date(); const start = new Date(); start.setUTCDate(start.getUTCDate() - daysBack); return { from: `${isoDate(start)}T00:00:00Z`, to: `${isoDate(end)}T23:59:59Z` }; };
 const fetchStatistics = async (token: string, geometry: ParcelFeature, period: { from: string; to: string }, maxCloudCoverage: number) => {
@@ -99,7 +91,7 @@ const __handler = async (req: Request): Promise<Response> => {
     if ((body as any)?.action) return await handleSpaceAction(req, body as Record<string, unknown>);
     const geometry = normalizeGeometry(body.geometry);
     if (!geometry) return jsonResponse({ success: false, error: 'invalid_geometry', message: 'NDVI zaman serisi için geçerli Polygon/MultiPolygon parsel geometrisi gerekli.' }, 400);
-    const daysBack = clamp(Number(body.daysBack ?? 90), 14, 180); const maxCloudCoverage = clamp(Number(body.maxCloudCoverage ?? 35), 0, 100); const period = buildPeriod(daysBack); const token = await getToken(); const raw = await fetchStatistics(token, geometry, period, maxCloudCoverage); const points = extractPoints(raw); const trend = calculateTrend(points);
+    const daysBack = clamp(Number(body.daysBack ?? 90), 14, 180); const maxCloudCoverage = clamp(Number(body.maxCloudCoverage ?? 35), 0, 100); const period = buildPeriod(daysBack); const token = await copernicusToken(); const raw = await fetchStatistics(token, geometry, period, maxCloudCoverage); const points = extractPoints(raw); const trend = calculateTrend(points);
     let message: string | null = null; if (!points.length) message = 'Seçilen dönemde kullanılabilir bulutsuz NDVI gözlemi bulunamadı.'; else if (trend.quality === 'insufficient') message = 'NDVI gözlemi var ancak trend yönü için veri henüz yetersiz.';
     return jsonResponse({ success: true, source: 'Copernicus Data Space · Sentinel-2 L2A', period, points, trend, generatedAt: new Date().toISOString(), message });
   } catch (error) { console.error('satellite-ndvi-timeseries:', error); return jsonResponse({ success: false, error: 'ndvi_timeseries_error', message: error instanceof Error ? error.message : 'NDVI zaman serisi sırasında teknik hata oluştu.' }, 200); }
@@ -107,7 +99,7 @@ const __handler = async (req: Request): Promise<Response> => {
 
 const cachedHandler = withSatelliteCache(
   'satellite-ndvi-timeseries',
-  (body: any) => (body?.action === 'alphaearth' ? 7 * 24 * HOUR : body?.action === 'landsat' ? 24 * HOUR : body?.action === 'soil' ? 6 * HOUR : 12 * HOUR),
+  (body: any) => (body?.action === 'zones' ? 0 : body?.action === 'alphaearth' ? 7 * 24 * HOUR : body?.action === 'landsat' ? 24 * HOUR : body?.action === 'soil' ? 6 * HOUR : 12 * HOUR),
   __handler,
 );
 // x-cron-secret: yangın taraması / selftest (sunucu içi, kullanıcı akışı değil).

@@ -4,14 +4,13 @@
 // - Hiç kayıt yoksa "veri yok" yerine "servis yoğun" mesajı döner.
 // - Aynı anda gelen aynı istekler tek bir Copernicus çağrısında birleştirilir.
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { SERVICE_KEY, SUPABASE_URL } from './env.ts';
 
 type Ctx = { quotaHit: boolean };
 type Out = { status: number; body: string; quotaHit: boolean };
 
 const BUSY_MESSAGE = 'Uydu servisi şu an yoğun, biraz sonra tekrar dene.';
 const TABLE = 'satellite_response_cache';
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',

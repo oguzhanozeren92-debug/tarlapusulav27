@@ -1,0 +1,18 @@
+html body:not(#_):not(#_) .tp-zones-figure { min-width: 0; margin: 0; }
+html body:not(#_):not(#_) .tp-zones-map { display: block; width: 100%; height: auto; max-height: 62vh; border-radius: 16px; background: #d9dfd6 !important; }
+html body:not(#_):not(#_) .tp-zones-figure figcaption { margin-top: 4px; font-size: 12px; color: #5b685f !important; text-align: right; }
+html body:not(#_):not(#_) .tp-zones-note { margin: 0; font-size: 15px; line-height: 1.5; color: #33413a !important; }
+html body:not(#_):not(#_) .tp-zones-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+html body:not(#_):not(#_) .tp-zones-legend li { display: grid; grid-template-columns: 18px 1fr; gap: 2px 7px; align-items: center; padding: 10px; border-radius: 13px; background: #f1f4ef !important; }
+html body:not(#_):not(#_) .tp-zones-legend i { width: 18px; height: 18px; border-radius: 6px; background: var(--zone) !important; }
+html body:not(#_):not(#_) .tp-zones-legend span { font-size: 14px; font-weight: 600; color: #33413a !important; }
+html body:not(#_):not(#_) .tp-zones-legend b { grid-column: 1 / -1; font-size: 18px; font-weight: 800; color: #17231b !important; }
+html body:not(#_):not(#_) .tp-zones-title { margin: 4px 0 0; font-size: 15px; font-weight: 800; color: #17231b !important; }
+html body:not(#_):not(#_) .tp-zones-points { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+html body:not(#_):not(#_) .tp-zones-points a { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 9px; border: 1.5px solid var(--zone); border-radius: 13px; background: #fff !important; color: #17231b !important; text-decoration: none; font-size: 14px; font-weight: 600; }
+html body:not(#_):not(#_) .tp-zones-points a b { font-size: 17px; font-weight: 800; }
+html body:not(#_):not(#_) .tp-zones-points a svg { margin-left: auto; flex: none; color: #33413a; }
+html body:not(#_):not(#_) .tp-zones-retry { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 10px; padding: 0 16px; border: 0; border-radius: 13px; background: #1d7a43 !important; color: #fff !important; font-weight: 700; }
+html body:not(#_):not(#_) [data-zone='1'] { --zone: #d64030; }
+html body:not(#_):not(#_) [data-zone='2'] { --zone: #d9a21f; }
+html body:not(#_):not(#_) [data-zone='3'] { --zone: #26964b; }

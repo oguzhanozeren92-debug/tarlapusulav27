@@ -52,6 +52,8 @@ import OrchardTrackingZonesPanel from '../../orchard-tracking-zones/components/O
 import FruitLoadRadarPanel from '../../orchard-fruit-load/components/FruitLoadRadarPanel';
 import HarvestReadinessPanel from '../../orchard-harvest-readiness/components/HarvestReadinessPanel';
 import OrchardQualityPanel from '../../orchard-quality/components/OrchardQualityPanel';
+import FieldZonesPanel from '../../field-zones/FieldZonesPanel';
+import { readZones, zoneLine, zoneSignature, type FieldZones } from '../../field-zones/fieldZones.service';
 import { useFieldTopicResults } from '../../field-results/useFieldTopicResults';
 import AnnualTopicPanel from '../../field-results/AnnualTopicPanel';
 import SoilProfileChart from './SoilProfileChart';
@@ -170,7 +172,7 @@ function FoldIcon({ text }: { text: string }) {
     : /hastalık/.test(t) ? Bug
     : /ekim zaman/.test(t) ? Tractor
     : /çiçeklen|hava|tozlaş/.test(t) ? Wind
-    : /bahçe|takip alan|harita/.test(t) ? MapPin
+    : /bahçe|takip alan|harita|bölge/.test(t) ? MapPin
     : /meyve/.test(t) ? Apple
     : /hasat zaman/.test(t) ? CalendarDays
     : /kalite/.test(t) ? ShieldCheck
@@ -937,6 +939,9 @@ export default function FieldStatusCenter({
   const fieldName = String(field?.name ?? 'Tarlan').trim() || 'Tarlan';
   const cropName = String(field?.crop ?? '').trim();
   const topics = useFieldTopicResults(field, open);
+  const zoneSig = zoneSignature(field);
+  const [zones, setZones] = useState<FieldZones | null>(null);
+  useEffect(() => { setZones(open && field?.id ? readZones(String(field.id), zoneSig) : null); }, [open, field?.id, zoneSig]);
   const cropCycle = String(field?.cropCycle ?? field?.crop_cycle ?? 'annual') === 'perennial'
     ? 'perennial'
     : 'annual';
@@ -2598,6 +2603,11 @@ export default function FieldStatusCenter({
                   {soilProfile || soilAnalyses.length ? 'HAZIR' : 'BEKLİYOR'}
                 </span>
               </section>
+              {field && !field.demo ? (
+                <PlantTopicFold tone="teal" result={zoneLine(zones)} kicker="TARLA BÖLGELERİ" title="Tarlanın güçlü ve zayıf yeri neresi?" hint="6 yılın uydu görüntüsünden, numune yerleriyle">
+                  <FieldZonesPanel field={field} onReady={setZones} />
+                </PlantTopicFold>
+              ) : null}
               <details className="tp-field-status-detail-fold">
                 <summary>
                   <FoldIcon text="AYRINTILAR Toprak ayrıntıları" />
