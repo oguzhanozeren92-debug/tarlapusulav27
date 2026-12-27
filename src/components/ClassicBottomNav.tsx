@@ -324,6 +324,31 @@ html body #root .tp-classic-bottom-nav.tp-classic-bottom-nav button.active .tp-c
   stroke:#060708!important;
 }
 
+/* Her sekmenin kendi rengi: renkli kutu, beyaz simge; seçili olan beyaz çerçeveli */
+.tp-classic-bottom-nav button:nth-of-type(1) { --nav: #1f8a4c; }
+.tp-classic-bottom-nav button:nth-of-type(2) { --nav: #1583c4; }
+.tp-classic-bottom-nav button:nth-of-type(3) { --nav: #6a45d6; }
+.tp-classic-bottom-nav button:nth-of-type(4) { --nav: #d07a0a; }
+.tp-classic-bottom-nav button:nth-of-type(5) { --nav: #c23b30; }
+html body .tp-classic-bottom-nav.tp-classic-bottom-nav:not(#_):not(#_) .tp-classic-bottom-icon {
+  width:38px;
+  height:34px;
+  border-radius:12px;
+  background:var(--nav)!important;
+}
+html body .tp-classic-bottom-nav.tp-classic-bottom-nav:not(#_):not(#_) .tp-classic-bottom-icon svg {
+  width:20px;
+  height:20px;
+  color:#fff!important;
+  stroke:#fff!important;
+}
+html body .tp-classic-bottom-nav.tp-classic-bottom-nav:not(#_):not(#_) button.active .tp-classic-bottom-icon {
+  box-shadow:0 0 0 2.5px #fff!important;
+  transform:none;
+}
+html body .tp-classic-bottom-nav.tp-classic-bottom-nav:not(#_):not(#_) button.active .tp-classic-bottom-label { font-weight:800; }
+html body .tp-classic-bottom-nav.tp-classic-bottom-nav:not(#_):not(#_) button { gap:5px; }
+
 `;
 
 export default function ClassicBottomNav({
