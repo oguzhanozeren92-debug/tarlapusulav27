@@ -9,6 +9,9 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../../supabaseClient';
 import { isRelevantGuideImage } from '../services/guideImageRelevance';
+import GuideArticle from './GuideArticle';
+import { curatedArticle } from '../data/guideArticles';
+import { articleFromGuide, type GuideArticleData } from '../services/guideArticle';
 import { GUIDE_COVERS } from '../services/guideCovers';
 import { TOPIC_ORDER, pickedCover, placeGuide } from '../services/guideTopics';
 import './KnowledgeLibrary.css';
@@ -75,6 +78,8 @@ type KnowledgeCard = {
   subName: string;
   cover: string;
   topicCover: string;
+  article: GuideArticleData;
+  extraPhotos: Array<{ src: string; caption: string }>;
  images:KnowledgeImage[];
   id: string;
   category: string;
@@ -167,6 +172,9 @@ const toCard = (row: KnowledgeRow, allImages: KnowledgeImage[]): KnowledgeCard =
   const category = row.category || row.structured_body?.topic || 'Genel Bilgi';
   const { topic, sub } = placeGuide({ title: row.title, category });
   const picked = pickedCover(row.title);
+  const curated = curatedArticle(row.id, row.body);
+  const fallbackText = { summary: row.structured_body?.guide_card?.summary || row.excerpt || '', body: String(row.body || '') };
+  const article: GuideArticleData = curated ?? articleFromGuide(guide, fallbackText);
   return {
     id: row.id,
     images: relevantImages,
@@ -176,9 +184,12 @@ const toCard = (row: KnowledgeRow, allImages: KnowledgeImage[]): KnowledgeCard =
     // Elle seçilen kapak → kartın onaylı görseli → alt başlığın fotoğrafı
     cover: picked ? GUIDE_COVERS[picked] : relevantImages[0]?.public_url || GUIDE_COVERS[sub.cover],
     topicCover: GUIDE_COVERS[topic.cover],
+    article,
+    // Düzenlenmemiş yeni kartta onaylı görseller "Nasıl tanırsın?" bölümüne girer (kapak hariç).
+    extraPhotos: curated ? [] : relevantImages.slice(picked ? 0 : 1, 3).flatMap((image) => (image.public_url ? [{ src: image.public_url, caption: '' }] : [])),
     category,
     title: row.title,
-    summary: guide?.quick_answer || row.excerpt || row.body || 'Bilgi hazırlanıyor.',
+    summary: article.short || row.excerpt || 'Bilgi hazırlanıyor.',
     fullBody: String(row.body || '').trim(),
     highlights: pickHighlights(guide),
     details: pickDetails(guide),
@@ -462,75 +473,7 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
 
             <img className="tp-kg-cover" src={selectedCard.cover} alt="" />
             <h2>{selectedCard.title}</h2>
-            {selectedCard.summary ? (
-              <p className="tp-knowledge-detail-sheet__summary">{selectedCard.summary}</p>
-            ) : null}
-
-            {selectedCard.images.length ? (
-              <div className="tp-knowledge-detail-gallery" aria-label="Konu ile ilgili onaylı görseller">
-                {selectedCard.images.slice(0, 4).map((image) => (
-                  image.public_url ? (
-                    <figure key={image.id}>
-                      <img src={image.public_url} alt={image.caption || selectedCard.title} loading="lazy"/>
-                      {image.caption ? <figcaption>{image.caption}</figcaption> : null}
-                    </figure>
-                  ) : null
-                ))}
-              </div>
-            ) : null}
-            {!selectedCard.guideCard && selectedCard.fullBody && selectedCard.fullBody !== selectedCard.summary ? (
-              <div className="tp-knowledge-detail-sheet__full-body">
-                {selectedCard.fullBody}
-              </div>
-            ) : null}
-
-            {selectedCard.guideCard ? (
-              <>
-                <section>
-                  <strong>Bilmen gerekenler</strong>
-                  <ul>
-                    {(selectedCard.guideCard.points ?? []).map((point, index) => (
-                      <li key={selectedCard.id + ':point:' + index}>{point}</li>
-                    ))}
-                  </ul>
-                </section>
-                <section className="tp-knowledge-detail-practical">
-                  <strong>Çiftçi için pratik öneri</strong>
-                  <p>{selectedCard.guideCard.practice}</p>
-                </section>
-                <section className="tp-knowledge-detail-warning">
-                  <strong>Dikkat</strong>
-                  <p>{selectedCard.guideCard.caution}</p>
-                </section>
-                <section className="tp-knowledge-detail-source">
-                  <strong>Kaynak önerisi</strong>
-                  <p>{selectedCard.sourceName}{selectedCard.sourceDetail ? ' · ' + selectedCard.sourceDetail : ''}</p>
-                  {selectedCard.sourceReason ? <p>{selectedCard.sourceReason}</p> : null}
-                </section>
-              </>
-            ) : null}
-
-            {!selectedCard.guideCard && selectedCard.highlights.length ? (
-              <section>
-                <strong>Önemli noktalar</strong>
-                <ul>
-                  {selectedCard.highlights.map((item, index) => (
-                    <li key={`${selectedCard.id}:highlight:${index}`}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {!selectedCard.guideCard && selectedCard.details.length ? (
-              <section>
-                <strong>Biraz daha detay</strong>
-                <ul>
-                  {selectedCard.details.map((item, index) => (
-                    <li key={`${selectedCard.id}:detail:${index}`}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+            <GuideArticle article={selectedCard.article} extra={selectedCard.extraPhotos} />
 
             {selectedCard.crops.length ? (
               <div className="tp-knowledge-detail-crops">

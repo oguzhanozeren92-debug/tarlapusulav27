@@ -48,8 +48,8 @@ export function placeGuide(card: GuideText): { topic: GuideTopic; sub: Sub } {
 
 /** Elle seçilmiş kapaklar; başlıktaki konuya bakar. */
 const PICKED: Array<[RegExp, CoverName]> = [
-  [/badem.*tozlas/, 'badem'], [/erken yaniklik/, 'domatesyaprak'], [/tobrfv|domates.*virus/, 'domates'], [/kiraz sinegi/, 'kirazsinegi'],
-  [/kiraz.*cicek/, 'kirazcicek'], [/kiraz/, 'kiraz'], [/turuncgil|portakal|limon|mandalina/, 'turuncgil'], [/dogal dusman/, 'ugurbocegi'], [/elma/, 'elma'],
+  [/badem.*tozlas/, 'badem'], [/erken yaniklik/, 'domatesyaprak'], [/tobrfv|domates.*virus/, 'domates'], [/kiraz sinegi/, 'kiraz'],
+  [/kiraz.*cicek/, 'kirazcicek'], [/kiraz.*sulama/, 'sulama'], [/kiraz/, 'kiraz'], [/turuncgil|portakal|limon|mandalina/, 'turuncgil'], [/dogal dusman/, 'ugurbocegi'], [/elma/, 'elma'],
   [/findik/, 'findik'], [/ortualti|sera/, 'sera'], [/islak toprak|sikisma/, 'camur'], [/toprak numune/, 'numune'], [/gubre/, 'gubre'],
   [/munavebe/, 'munavebe'], [/herbisit/, 'ilaclama'], [/\bdon\b|soguk/, 'don'],
 ];
