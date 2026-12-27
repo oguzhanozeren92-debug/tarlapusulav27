@@ -4897,8 +4897,8 @@ export function HomeInlineLayerMap({
   // Signed Sentinel URL'leri değişse veya canlı sorgu geçici olarak boş dönse bile
   // son başarıyla üretilmiş NDVI rasterı tarla+bbox anahtarında kalıcı tutulur.
   const ndviLatestCacheKey = bbox
-    ? `${homeMapFieldKey}:ndvi-latest-v2:${bbox.join(',')}`
-    : `${homeMapFieldKey}:ndvi-latest-v2:no-bbox`;
+    ? `${homeMapFieldKey}:ndvi-latest-v3:${bbox.join(',')}`
+    : `${homeMapFieldKey}:ndvi-latest-v3:no-bbox`;
 
   // Her görünür katman/alt-katman kendi request kimliğine sahiptir. Böylece
   // örneğin Yağış isteği geç cevap verse bile kullanıcı o sırada ET₀'ya
@@ -4957,9 +4957,10 @@ export function HomeInlineLayerMap({
     };
 
     const persistLatestSnapshot = (image: string) => {
-      if (!image?.startsWith('data:image/')) return;
+      // Ölçümsüz (karlı/bulutlu) gün son sağlam görüntü olarak saklanmaz.
+      if (!image?.startsWith('data:image/') || satelliteData?.ndviAverage == null) return;
 
-      const average = Number(satelliteData?.ndviAverage);
+      const average = Number(satelliteData.ndviAverage);
       const snapshot: HomeMapNdviLatestSnapshot = {
         image,
         latestImageDate:

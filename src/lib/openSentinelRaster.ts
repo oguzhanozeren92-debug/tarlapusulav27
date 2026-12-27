@@ -145,7 +145,8 @@ export async function readOpenScene(scene: EarthSearchScene, rings: Position[][]
 
 /** Bir karede bütün bölgenin en çok bu kadarı bulutlu olabilir; parselin kendisi ayrıca sınıf haritasından bakılır. */
 export const MAX_SCENE_CLOUD = 60;
-const CLEAR = 0.6;
+const CLEAR = 0.6; // kullanılabilir
+const FULL = 0.9; // tarla neredeyse tam görünüyor; önce bunlar seçilir
 const probes = new Map<string, Promise<number>>();
 
 /** Parselin bulutsuz ve karsız payı (0–1). Yalnız küçük sınıf haritasını okur; ağ hatasında -1. */
@@ -172,7 +173,7 @@ export async function clearScenes(scenes: EarthSearchScene[], rings: Position[][
   for (let i = 0; i < scenes.length; i += 6) {
     const part = scenes.slice(i, i + 6); const shares = await Promise.all(part.map((s) => clearShare(s, rings)));
     part.forEach((scene, k) => seen.push({ scene, share: shares[k] }));
-    if (seen.filter((x) => x.share >= CLEAR).length >= want) break;
+    if (seen.filter((x) => x.share >= FULL).length >= want) break;
   }
   if (seen.length && seen.every((x) => x.share < 0)) throw new Error('Uydu arşivine ulaşılamadı.');
   return seen;
@@ -187,7 +188,7 @@ export async function latestOpenNdvi(geometry: unknown, options: { date?: string
     const scenes = await findSentinel2Scenes({ ring: rings[0], date: options.date, daysBack, maxCloudCover: options.date ? 100 : MAX_SCENE_CLOUD, limit: 60 });
     const seen = await clearScenes(scenes, rings, options.date ? Infinity : 2);
     partial = seen.filter((x) => x.share >= 0.1 && x.share < CLEAR);
-    const open = seen.filter((x) => x.share >= CLEAR); if (options.date) open.sort((a, b) => b.share - a.share);
+    const open = seen.filter((x) => x.share >= CLEAR); open.sort((a, b) => (options.date ? b.share - a.share : Number(b.share >= FULL) - Number(a.share >= FULL)));
     for (const { scene } of open) {
       try { const r = await readOpenScene(scene, rings); if (r) return r; } catch (error) { failed = error; }
     }

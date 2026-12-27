@@ -20,6 +20,21 @@ export function isSatelliteServiceBusy() {
   return busyAt > 0 && Date.now() - busyAt < BUSY_WINDOW_MS;
 }
 
+// Yedek arşivde arama sürerken rozet "yoğun" değil "aranıyor" yazar.
+const SEARCH_EVENT = 'tp:satellite-search';
+let searches = 0;
+export const isSatelliteSearching = () => searches > 0;
+export async function trackSatelliteSearch<T>(job: () => Promise<T>): Promise<T> {
+  const tell = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(SEARCH_EVENT)); };
+  searches += 1; tell();
+  try { return await job(); } finally { searches -= 1; tell(); }
+}
+export function onSatelliteSearch(listener: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(SEARCH_EVENT, listener);
+  return () => window.removeEventListener(SEARCH_EVENT, listener);
+}
+
 export function onSatelliteServiceBusy(listener: () => void) {
   if (typeof window === 'undefined') return () => {};
   window.addEventListener(EVENT_NAME, listener);

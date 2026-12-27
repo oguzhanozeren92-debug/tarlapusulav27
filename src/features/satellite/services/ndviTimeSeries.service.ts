@@ -1,4 +1,5 @@
 import { supabase } from '../../../supabaseClient';
+import { isSatelliteServiceBusy } from '../../../services/satelliteServiceStatus';
 
 import type {
   NdviTimeSeriesPoint,
@@ -231,7 +232,10 @@ export async function fetchFieldNdviTimeSeries(
     data,
     error,
   } =
-    await supabase.functions.invoke(
+    // Kota az önce dolu çıktıysa sunucu beklenmez, aşağıdaki açık arşiv kullanılır.
+    isSatelliteServiceBusy()
+      ? { data: null as any, error: new Error('Uydu servisi şu an yoğun, biraz sonra tekrar dene.') }
+      : await supabase.functions.invoke(
       'satellite-ndvi-timeseries',
       {
         body: {

@@ -9,7 +9,9 @@ type SavedSatellite = SatelliteHealthResult & { parcelSignature?: string };
 
 function usable(data: SatelliteHealthResult | undefined | null): data is SavedSatellite {
   // The map can derive bounds from the parcel; older saved responses may omit bbox.
-  return Boolean(data?.success && typeof data.ndviImage === 'string' && data.ndviImage.trim());
+  // Ölçümü olmayan kayıt (parsel o gün kar/bulut altında) boş haritadır; sağlam sayılırsa doğru görüntüyü engeller.
+  return Boolean(data?.success && typeof data.ndviImage === 'string' && data.ndviImage.trim()
+    && data.ndviAverage != null && Number.isFinite(Number(data.ndviAverage)));
 }
 
 export function useFieldSatellite() {

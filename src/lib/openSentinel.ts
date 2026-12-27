@@ -38,7 +38,26 @@ function toResult(n: OpenNdvi): SatelliteHealthResult {
   };
 }
 
-export async function openSatelliteAnalysis(geometry: unknown, date?: string): Promise<SatelliteHealthResult | null> {
+/** Aynı tarla için ekranın farklı yerlerinden gelen istekler tek okumayı paylaşır (30 dakika). */
+const shared = new Map<string, { at: number; job: Promise<unknown> }>();
+function once<T>(key: string, run: () => Promise<T | null>): Promise<T | null> {
+  const known = shared.get(key);
+  if (known && Date.now() - known.at < 30 * 60_000) return known.job as Promise<T | null>;
+  const job = run(); shared.set(key, { at: Date.now(), job });
+  void job.then((value) => { if (!value) shared.delete(key); }, () => shared.delete(key));
+  if (shared.size > 40) shared.delete(shared.keys().next().value!);
+  return job;
+}
+let images = 0;
+/** Harita görüntüsü önce gelsin; geçmiş grafiği arkasından okunur. */
+async function afterImages() { for (let i = 0; i < 40 && images > 0; i += 1) await new Promise((r) => setTimeout(r, 250)); }
+
+export function openSatelliteAnalysis(geometry: unknown, date?: string): Promise<SatelliteHealthResult | null> {
+  return once(`goruntu|${date ?? ''}|${JSON.stringify(outerRings(geometry))}`, async () => {
+    images += 1; try { return await analysis(geometry, date); } finally { images -= 1; }
+  });
+}
+async function analysis(geometry: unknown, date?: string): Promise<SatelliteHealthResult | null> {
   const found = await latestOpenNdvi(geometry, date ? { date } : {});
   const result = found ? toResult(found) : null;
   return result?.ndviImage ? result : null;
@@ -53,10 +72,17 @@ export async function openSatelliteDates(geometry: unknown, daysBack = 180): Pro
 }
 
 /** Telefonu yormamak için dönem boyunca en çok 9 kare okunur; en yenisi hep dahildir. */
-export async function openNdviSeries(geometry: unknown, daysBack: number, maxCloud: number): Promise<{ points: NdviTimeSeriesPoint[]; trend: NdviTimeSeriesTrend } | null> {
+type Series = { points: NdviTimeSeriesPoint[]; trend: NdviTimeSeriesTrend };
+export function openNdviSeries(geometry: unknown, daysBack: number, maxCloud: number): Promise<Series | null> {
+  return once(`seri|${daysBack}|${JSON.stringify(outerRings(geometry))}`, async () => { await afterImages(); return series(geometry, daysBack, maxCloud); });
+}
+async function series(geometry: unknown, daysBack: number, maxCloud: number): Promise<Series | null> {
   const rings = outerRings(geometry); if (!rings.length) return null;
   const all = await findSentinel2Scenes({ ring: rings[0], daysBack, maxCloudCover: Math.max(maxCloud, MAX_SCENE_CLOUD), limit: 100 });
-  const open = (await clearScenes(all, rings)).filter((x) => x.share >= 0.6).map((x) => x.scene);
+  // En çok 24 kareye bakılır; aralıklar eşit, en yenisi dahil.
+  const gap = Math.max(1, (all.length - 1) / 23);
+  const tried = [...new Set(Array.from({ length: Math.min(24, all.length) }, (_, i) => all[Math.round(i * gap)]))].filter(Boolean);
+  const open = (await clearScenes(tried, rings)).filter((x) => x.share >= 0.6).map((x) => x.scene);
   const byDate = [...new Map(open.map((s) => [s.datetime.slice(0, 10), s])).values()];
   const step = Math.max(1, (byDate.length - 1) / 8);
   const picked = [...new Set(Array.from({ length: Math.min(9, byDate.length) }, (_, i) => byDate[Math.round(i * step)]))].filter(Boolean);

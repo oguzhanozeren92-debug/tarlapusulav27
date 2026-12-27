@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './MapDataDate.css';
 import {
+  isSatelliteSearching,
   isSatelliteServiceBusy,
+  onSatelliteSearch,
   onSatelliteServiceBusy,
 } from '../../../services/satelliteServiceStatus';
 
@@ -53,7 +55,10 @@ export default function MapDataDate({
   const [bottomOffset, setBottomOffset] = useState(14);
   const [serviceBusy, setServiceBusy] = useState(isSatelliteServiceBusy);
 
+  const [searching, setSearching] = useState(isSatelliteSearching);
+
   useEffect(() => onSatelliteServiceBusy(() => setServiceBusy(true)), []);
+  useEffect(() => onSatelliteSearch(() => setSearching(isSatelliteSearching())), []);
 
   const date = measurementDate(latestDate);
   const from = measurementDate(radarRange?.from);
@@ -63,7 +68,9 @@ export default function MapDataDate({
   let value = 'Tarih bilinmiyor';
 
   if (!hasData) {
-    value = serviceBusy && isSatelliteServiceBusy()
+    value = searching && layer === 'vegetation'
+      ? 'Açık gün aranıyor…'
+      : serviceBusy && isSatelliteServiceBusy()
       ? 'Uydu servisi yoğun, biraz sonra tekrar dene'
       : 'Veri bulunamadı';
   } else if (layer === 'vegetation') {

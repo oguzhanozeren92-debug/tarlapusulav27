@@ -46,7 +46,8 @@ export function useEarthSearchNdvi({
     void findLatestSentinel2Scene({
       ring,
       daysBack: 60,
-      maxCloudCover: 30,
+      // Günü belli görüntüde bölge geneli bulut oranına bakılmaz; parselin açık olduğu zaten seçilmiştir.
+      maxCloudCover: imageDate ? 100 : 30,
       date: imageDate || undefined,
       signal: controller.signal,
     })
