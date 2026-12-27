@@ -2604,6 +2604,8 @@ export default function GlobalPusulaBand({
           }
           .tp-global-points-copy small{display:none!important;}
           .tp-global-points-copy strong{font-size:10px!important;}
+          .tp-global-points-copy strong{white-space:nowrap!important;}
+          .tp-global-points-unit{display:none!important;}
           .tp-3d-star{width:21px!important;height:21px!important;}
           .tp-pusula-later{grid-column:1/-1!important;}
         }
@@ -2774,7 +2776,7 @@ export default function GlobalPusulaBand({
                   ? '…'
                   : resolvedPoints === null || resolvedPoints === undefined
                     ? '0'
-                    : `${resolvedPoints.toLocaleString('tr-TR')} P`}
+                    : <>{resolvedPoints.toLocaleString('tr-TR')}<span className="tp-global-points-unit"> P</span></>}
               </strong>
             </span>
           </button>

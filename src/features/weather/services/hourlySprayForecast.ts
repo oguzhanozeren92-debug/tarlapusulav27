@@ -7,6 +7,10 @@ export type SprayHour = {
   temperatureC: number | null;
   humidity: number | null;
   isDay: boolean | null;
+  /** Rüzgârın geldiği yön (derece). */
+  windFromDeg?: number | null;
+  feelsLikeC?: number | null;
+  weatherCode?: number | null;
 };
 
 export type HourlySprayForecast = {
@@ -56,7 +60,7 @@ export async function fetchHourlySprayForecast(latitude: number, longitude: numb
   const url = new URL('https://api.open-meteo.com/v1/forecast');
   url.searchParams.set('latitude', String(latitude));
   url.searchParams.set('longitude', String(longitude));
-  url.searchParams.set('hourly', 'wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,temperature_2m,relative_humidity_2m,is_day');
+  url.searchParams.set('hourly', 'wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,temperature_2m,relative_humidity_2m,is_day,wind_direction_10m,apparent_temperature,weather_code');
   url.searchParams.set('wind_speed_unit', 'kmh');
   url.searchParams.set('timezone', 'auto');
   url.searchParams.set('timeformat', 'unixtime');
@@ -82,6 +86,9 @@ export async function fetchHourlySprayForecast(latitude: number, longitude: numb
       temperatureC: finite(hourly.temperature_2m?.[index]),
       humidity: finite(hourly.relative_humidity_2m?.[index]),
       isDay: hourly.is_day?.[index] === 1 ? true : hourly.is_day?.[index] === 0 ? false : null,
+      windFromDeg: finite(hourly.wind_direction_10m?.[index]),
+      feelsLikeC: finite(hourly.apparent_temperature?.[index]),
+      weatherCode: finite(hourly.weather_code?.[index]),
     })).filter((hour: SprayHour) => Number.isFinite(hour.time)),
   };
 }
@@ -110,7 +117,7 @@ function immediateConcern(hour: SprayHour): string | null {
   return null;
 }
 
-function screenedHour(hour: SprayHour, following: SprayHour[]): boolean {
+export function screenedHour(hour: SprayHour, following: SprayHour[]): boolean {
   if (hour.isDay !== true || hour.windKmh === null || hour.gustKmh === null ||
       hour.rainChance === null || hour.rainMm === null || hour.temperatureC === null ||
       hour.humidity === null || following.length < 2) return false;
