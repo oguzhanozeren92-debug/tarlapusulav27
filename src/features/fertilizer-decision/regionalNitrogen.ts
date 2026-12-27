@@ -4,6 +4,7 @@
 // Kayısı: Tarım ve Orman Bakanlığı kayısı broşürü; 2. yıldan itibaren her yaş için ağaca 100–150 g amonyum sülfat (%21).
 // Sulu Antep fıstığı: CDFA/UC Davis; 1.000 birim kuru kabuklu ürün = 28 birim N, damlada %70, karıkta %50 etkinlik.
 import { nitrogenSeason } from './almondNitrogen';
+import { doseTable, type NitrogenView } from './nitrogenView';
 
 type Row = [number, number, number, number];
 type Region = 'trakya' | 'marmara' | 'karadeniz' | 'orta' | 'dogu' | 'ege' | 'akdeniz' | 'guneydogu';
@@ -74,19 +75,14 @@ export type RegionalNitrogen = {
   /** Pusula logosundaki kısa miktar; örn. "yıllık toplam ~8 kg/da". */
   brief: string | null;
   assumption: string | null;
-  intro: string;
-  rows: Array<{ label: string; value: string }>;
-  note: string | null;
-  source: string | null;
+  view: NitrogenView;
   ask: 'year' | 'pistachio-yield' | null;
 };
 
 const kg = (v: number) => Math.round(v).toLocaleString('tr-TR');
-const total = (v: number) => kg(v >= 100 ? Math.round(v / 10) * 10 : v);
 const omClass = (om: number) => (om <= 1 ? 0 : om <= 2 ? 1 : om <= 3 ? 2 : 3);
 const GUIDE = 'Kaynak: Türkiye Gübre ve Gübreleme Rehberi (Ülgen ve Yurtsever).';
-const TOTAL_NOTE = 'Bu, yılın toplamıdır; hepsini bir kerede verme. Üre ya da amonyum sülfattan birini seç.';
-const MANURE = 'Ahır gübresi ya da başka azotlu gübre veriyorsan miktarı azalt.';
+const MANURE = 'Ahır gübresi veriyorsan azalt';
 
 export function buildRegionalNitrogen(input: {
   crop: string; city: string | null; year: number; month: number;
@@ -98,13 +94,9 @@ export function buildRegionalNitrogen(input: {
   const season = nitrogenSeason(input.year, input.month);
   const py = input.plantingYear;
   const age = py !== null && Number.isInteger(py) && py >= 1900 && py <= input.year ? season - py : null;
-  const only = (intro: string, ask: RegionalNitrogen['ask'] = null, source: string | null = null): RegionalNitrogen =>
-    ({ headline: null, brief: null, assumption: null, intro, rows: [], note: null, source, ask });
+  const only = (message: string, ask: RegionalNitrogen['ask'] = null, source: string | null = null): RegionalNitrogen =>
+    ({ headline: null, brief: null, assumption: null, ask, view: { chips: [], message, table: null, tips: [], details: [], source } });
   const area = input.area && input.area > 0 ? input.area : null;
-  const doseRows = (label: string, n: number) => [
-    { label: `${label} saf azot`, value: `~${kg(n)} kg/da` },
-    { label: 'üre / amonyum sülfat', value: `~${kg(n / UREA)} / ~${kg(n / AMSUL)} kg/da` },
-  ];
 
   if (crop === 'kayisi') {
     if (age === null) return only('Kayısının azot miktarını hesaplamak için dikim yılı gerekli.', 'year');
@@ -116,13 +108,17 @@ export function buildRegionalNitrogen(input: {
       headline: `${season}: ağaç başına ${kgTree(asMin)}–${kgTree(asMax)} kg amonyum sülfat`,
       brief: `yıllık toplam ${kgTree(asMin)}–${kgTree(asMax)} kg/ağaç amonyum sülfat`,
       assumption: null,
-      intro: `${season} sezonunda ağaçlar ${age} yaşında. Kayısıda her yaş için ağaca 100–150 g amonyum sülfat hesaplanır.`,
-      rows: [
-        { label: 'Amonyum sülfat (%21)', value: `${kgTree(asMin)}–${kgTree(asMax)} kg/ağaç` },
-        { label: 'Saf azot karşılığı', value: `${kg(asMin * AMSUL)}–${kg(asMax * AMSUL)} g/ağaç` },
-      ],
-      note: `Üçte ikisini çiçekten yaklaşık üç hafta önce, üçte birini mayısta ilk suyla ver. Taç altına serpip toprağa karıştır. ${MANURE}`,
-      source: 'Kaynak: Tarım ve Orman Bakanlığı kayısı broşürü.', ask: null,
+      ask: null,
+      view: {
+        chips: [`${season}`, `${age} yaş`], message: null,
+        table: { unit: 'ağaç başına', columns: ['En az', 'En çok'], rows: [
+          { label: 'Amonyum sülfat', values: [`${kgTree(asMin)} kg`, `${kgTree(asMax)} kg`], main: true },
+          { label: 'Saf azot', values: [`${kg(asMin * AMSUL)} g`, `${kg(asMax * AMSUL)} g`] },
+        ] },
+        tips: ['Taç altına serp, toprağa karıştır', MANURE],
+        details: ['Her yaş için ağaca 100–150 g amonyum sülfat hesaplanır.'],
+        source: 'Kaynak: Tarım ve Orman Bakanlığı kayısı broşürü.',
+      },
     };
   }
 
@@ -130,6 +126,7 @@ export function buildRegionalNitrogen(input: {
   const col = omKnown ? omClass(input.organicMatter as number) : 1;
   const omText = omKnown ? `analizdeki organik maddeye (%${(input.organicMatter as number).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}) göre` : 'organik madde %1–2 varsayılarak';
   const omAssumption = omKnown ? null : 'Organik madde %1–2 varsayımı';
+  const omChip = omKnown ? `Organik madde %${(input.organicMatter as number).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}` : 'Organik madde %1–2 (varsayım)';
   const waters: Water[] = input.irrigation === 'irrigated' ? ['sulu'] : input.irrigation === 'rainfed' ? ['kuru'] : ['kuru', 'sulu'];
 
   if (crop === 'antep') {
@@ -137,32 +134,33 @@ export function buildRegionalNitrogen(input: {
     if (age < 8 || input.bearing === false) {
       return only(`${season} sezonunda bahçe ${age} yaşında. Verime yatmamış fıstıkta dekara güvenilir bir resmî miktar yok; toprak analizine göre az miktarda ver.`);
     }
-    const rows: RegionalNitrogen['rows'] = [];
+    const doses: Array<{ name: string; n: number }> = [];
     const parts: string[] = [];
-    if (waters.includes('kuru')) {
+    const dry = waters.includes('kuru');
+    if (dry) {
       const n = PISTACHIO_DRY[col];
-      rows.push(...doseRows('Kuru bahçede', n));
+      doses.push({ name: 'Kuru', n });
       parts.push(waters.length > 1 ? `kuruda ~${kg(n)}` : `~${kg(n)}`);
     }
     const y = isValidPistachioYield(input.pistachioYield) ? input.pistachioYield : null;
     const irrigated = waters.includes('sulu');
     if (irrigated && y !== null) {
       const drip = (y * PISTACHIO_N_PER_KG) / 0.7, furrow = (y * PISTACHIO_N_PER_KG) / 0.5;
-      rows.push(...doseRows('Damlamayla', drip), ...doseRows('Karık/salma suyla', furrow));
+      doses.push({ name: 'Damla', n: drip }, { name: 'Salma su', n: furrow });
       parts.push(`damlada ~${kg(drip)}`);
     }
-    const intro = [
-      `${season} sezonunda ağaçlar ${age} yaşında.`,
-      waters.includes('kuru') ? `Kuru bahçe miktarı Güneydoğu tablosundan, ${omText} alındı.` : '',
-      irrigated ? (y !== null ? `Sulu bahçe dekara ${kg(y)} kg kuru kabuklu verime göre hesaplandı.` : 'Sulu bahçede azot verime göre hesaplanır; beklediğin kuru kabuklu verimi gir.') : '',
-    ].filter(Boolean).join(' ');
     return {
       headline: parts.length ? `${season}: dekara ${parts.join(', ')} kg azot` : null,
       brief: parts.length ? `yıllık toplam ${parts.join(', ')} kg/da` : null,
-      assumption: waters.includes('kuru') ? omAssumption : null, intro, rows,
-      note: rows.length ? `${TOTAL_NOTE} ${MANURE}${irrigated && y !== null ? ' Yok yılında ağaç gelecek yıl için azot depolar; düşük verim diye azotu tamamen kesme.' : ''}` : null,
-      source: [waters.includes('kuru') ? GUIDE : '', irrigated ? 'Sulu bahçe: Kaliforniya (CDFA/UC Davis) Antep fıstığı rehberi.' : ''].filter(Boolean).join(' '),
-      ask: irrigated ? 'pistachio-yield' : null,
+      assumption: dry ? omAssumption : null, ask: irrigated ? 'pistachio-yield' : null,
+      view: {
+        chips: [`${season}`, `${age} yaş`, ...(dry ? [omChip] : []), ...(irrigated && y !== null ? [`${kg(y)} kg/da verim`] : [])],
+        message: irrigated && y === null ? 'Sulu bahçede azot verime göre hesaplanır. Beklediğin kuru kabuklu verimi gir.' : null,
+        table: doses.length ? doseTable(doses, area) : null,
+        tips: doses.length ? ['Hepsini bir kerede verme', MANURE, ...(irrigated && y !== null ? ['Yok yılında azotu tamamen kesme'] : [])] : [],
+        details: [dry ? `Kuru bahçe miktarı Güneydoğu tablosundan, ${omText} alındı.` : '', irrigated && y !== null ? 'Sulu bahçe: 1.000 kg kuru kabuklu ürün 28 kg azot kaldırır; damlada %70, salma suda %50 yararlanma varsayıldı. Yok yılında ağaç gelecek yıl için azot depolar.' : ''].filter(Boolean),
+        source: [dry ? GUIDE : '', irrigated ? 'Sulu bahçe: Kaliforniya (CDFA/UC Davis) Antep fıstığı rehberi.' : ''].filter(Boolean).join(' '),
+      },
     };
   }
 
@@ -175,17 +173,19 @@ export function buildRegionalNitrogen(input: {
   const table = (crop === 'bugday' ? WHEAT : GRAPE)[region];
   const doses = waters.map((w) => ({ w, n: table[w][col] }));
   const parts = doses.map((d) => (waters.length > 1 ? `${d.w === 'kuru' ? 'kuruda' : 'suluda'} ~${kg(d.n)}` : `~${kg(d.n)}`)).join(', ');
-  const rows = doses.flatMap((d) => doseRows(d.w === 'kuru' ? 'Kuru' : 'Sulu', d.n));
-  if (area) rows.push({ label: 'Tüm tarlaya üre', value: doses.map((d) => `${waters.length > 1 ? `${d.w} ` : ''}~${total((d.n / UREA) * area)}`).join(' · ') + ' kg' });
   return {
     headline: `${season}: dekara ${parts} kg azot${doses.length === 1 ? ` (~${kg(doses[0].n / UREA)} kg üre)` : ''}`,
     brief: `yıllık toplam ${parts} kg/da`,
     assumption: omAssumption,
-    intro: `${season} sezonu. ${REGION_LABEL[region]} tablosundan, ${omText} alındı.${waters.length > 1 ? ' Sulama durumunu "sulu" ya da "susuz" kaydedersen tek miktar gösterilir.' : ''}`,
-    rows,
-    note: crop === 'bugday'
-      ? `${TOTAL_NOTE} Ekimde verdiğin DAP’ın azotunu da bu toplamdan düş (100 kg DAP’ta 18 kg azot var). ${MANURE}`
-      : `${TOTAL_NOTE} Sürgünler çok kuvvetliyse azotu azalt ya da o yıl verme; fazlası tane tutumunu ve olgunlaşmayı bozar. ${MANURE}`,
-    source: GUIDE, ask: null,
+    ask: null,
+    view: {
+      chips: [`${season}`, REGION_LABEL[region], omChip], message: null,
+      table: doseTable(doses.map((d) => ({ name: d.w === 'kuru' ? 'Kuru' : 'Sulu', n: d.n })), area),
+      tips: ['Hepsini bir kerede verme', crop === 'bugday' ? 'Ekimdeki DAP’ın azotunu düş: 100 kg DAP = 18 kg' : 'Sürgün çok kuvvetliyse azalt ya da verme', MANURE],
+      details: [`${REGION_LABEL[region]} tablosundan, ${omText} alındı.`,
+        waters.length > 1 ? 'Sulama durumunu "sulu" ya da "susuz" kaydedersen tek miktar gösterilir.' : '',
+        crop === 'uzum' ? 'Fazla azot tane tutumunu ve olgunlaşmayı bozar.' : ''].filter(Boolean),
+      source: GUIDE,
+    },
   };
 }

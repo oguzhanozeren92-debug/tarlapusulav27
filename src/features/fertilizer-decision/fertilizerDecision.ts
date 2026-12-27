@@ -8,6 +8,8 @@ export type FertStep = {
   what: string; // kısa başlık
   nitrogen: boolean; // azot içeriyor mu (yağış kuralı uygulanır)
   detail: string; // gübre ve kaba miktar
+  share?: string; // yıllık azottaki pay (gübre şeridinde gösterilir)
+  short?: string; // şeritteki kısa ad
   spring?: boolean; // bölgeye göre kayan ilkbahar adımı
 };
 export type FertCalendar = { key: string; label: string; match: RegExp; steps: FertStep[]; stopFrom?: number; stopText?: string };
@@ -16,8 +18,8 @@ export const FERT_CALENDARS: FertCalendar[] = [
   {
     key: 'bugday', label: 'Buğday', match: /buğday|bugday/,
     steps: [
-      { from: 10, to: 11, what: 'Taban gübresi (ekimle)', nitrogen: true, detail: 'DAP 15–20 kg/da (fosfor toprak analizine göre).' },
-      { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu–sapa kalkma)', nitrogen: true, spring: true, detail: 'Amonyum sülfat 20–25 kg/da ya da üre 10–15 kg/da.' },
+      { from: 10, to: 11, what: 'Taban gübresi (ekimle)', share: 'Taban', short: 'Ekimle', nitrogen: true, detail: 'DAP 15–20 kg/da (fosfor toprak analizine göre).' },
+      { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu–sapa kalkma)', share: 'Üst', short: 'Kardeşlenme sonu', nitrogen: true, spring: true, detail: 'Amonyum sülfat 20–25 kg/da ya da üre 10–15 kg/da.' },
     ],
     stopFrom: 5, stopText: 'Başaklanmadan sonra gübre verilmez.',
   },
@@ -34,8 +36,8 @@ export const FERT_CALENDARS: FertCalendar[] = [
     steps: [
       { from: 10, to: 11, what: 'Hasat sonrası fosfor–potasyum', nitrogen: false, detail: 'Fosfor ve potasyum toprak analizine göre; kışın iyi yanmış ahır gübresi.' },
       // UC: kökten azot alımı yaprakların ~%70'i açınca başlar; çiçek öncesi verilen azot yıkanabilir.
-      { from: 3, to: 3, what: 'Yapraklanma azotu (1. kısım)', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı; yaprakların çoğu açılınca ver, çiçekten önce verme.' },
-      { from: 4, to: 5, what: 'Meyve büyümesi azotu (2. kısım)', nitrogen: true, spring: true, detail: 'Kalan azot; damla sulamayla bölerek verilebilir.' },
+      { from: 3, to: 3, what: 'Yapraklanma azotu (1. kısım)', share: '1/2', short: 'Yapraklanma', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı; yaprakların çoğu açılınca ver, çiçekten önce verme.' },
+      { from: 4, to: 5, what: 'Meyve büyümesi azotu (2. kısım)', share: '1/2', short: 'Meyve büyümesi', nitrogen: true, spring: true, detail: 'Kalan azot; damla sulamayla bölerek verilebilir.' },
     ],
     stopFrom: 6, stopText: 'Haziran’dan sonra azot verilmez (olgunlaşma).',
   },
@@ -43,17 +45,17 @@ export const FERT_CALENDARS: FertCalendar[] = [
     // Kaynak: CDFA/FREP ceviz rehberi. Alım sürgün büyümesiyle başlar; Haziran sonundan sonra azot verilmez.
     key: 'ceviz', label: 'Ceviz', match: /ceviz/,
     steps: [
-      { from: 4, to: 5, what: 'Sürgün büyümesi azotu (1. kısım)', nitrogen: true, detail: 'Sürgünler uzamaya başlayınca yıllık azotun yarısı ile üçte ikisi arası.' },
-      { from: 6, to: 6, what: 'Kalan azot (2. kısım)', nitrogen: true, detail: 'Yıllık azotun kalanı, en geç Haziran sonuna kadar; damla sulamayla bölerek verilebilir.' },
+      { from: 4, to: 5, what: 'Sürgün büyümesi azotu (1. kısım)', share: '1/2–2/3', short: 'Sürgün büyümesi', nitrogen: true, detail: 'Sürgünler uzamaya başlayınca yıllık azotun yarısı ile üçte ikisi arası.' },
+      { from: 6, to: 6, what: 'Kalan azot (2. kısım)', share: 'Kalan', short: 'İç doldurma öncesi', nitrogen: true, detail: 'Yıllık azotun kalanı, en geç Haziran sonuna kadar; damla sulamayla bölerek verilebilir.' },
     ],
     stopFrom: 7, stopText: 'Haziran’dan sonra azot verilmez.',
   },
   {
     key: 'antep', label: 'Antep fıstığı', match: /antep|fıstık|fistik/,
     steps: [
-      { from: 1, to: 2, what: 'Kış gübrelemesi', nitrogen: true, detail: 'Fosfor, potasyum (analize göre) + yıllık azotun 1/3’ü.' },
-      { from: 4, to: 4, what: 'İlkbahar azotu', nitrogen: true, spring: true, detail: 'Yıllık azotun 1/3’ü.' },
-      { from: 6, to: 6, what: 'İç doldurma', nitrogen: true, detail: 'Kalan azot + potasyum.' },
+      { from: 1, to: 2, what: 'Kış gübrelemesi', share: '1/3', short: 'Kış', nitrogen: true, detail: 'Fosfor, potasyum (analize göre) + yıllık azotun 1/3’ü.' },
+      { from: 4, to: 4, what: 'İlkbahar azotu', share: '1/3', short: 'İlkbahar', nitrogen: true, spring: true, detail: 'Yıllık azotun 1/3’ü.' },
+      { from: 6, to: 6, what: 'İç doldurma', share: '1/3', short: 'İç doldurma', nitrogen: true, detail: 'Kalan azot + potasyum.' },
     ],
     stopFrom: 8, stopText: 'Ağustos’tan sonra gübre verilmez.',
   },
@@ -61,8 +63,8 @@ export const FERT_CALENDARS: FertCalendar[] = [
     key: 'uzum', label: 'Üzüm', match: /üzüm|uzum|bağ|asma/,
     steps: [
       { from: 12, to: 2, what: 'Kış gübrelemesi (azotsuz)', nitrogen: false, detail: 'Ahır gübresi, fosfor ve potasyum (analize göre). Azotlu gübreyi bu dönemde verme.' },
-      { from: 3, to: 4, what: 'Göz uyanması azotu', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
-      { from: 5, to: 6, what: 'Çiçek sonrası', nitrogen: true, spring: true, detail: 'Kalan azot; sonra potasyum ağırlıklı beslenme.' },
+      { from: 3, to: 4, what: 'Göz uyanması azotu', share: '1/2', short: 'Göz uyanması', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
+      { from: 5, to: 6, what: 'Çiçek sonrası', share: '1/2', short: 'Çiçek sonrası', nitrogen: true, spring: true, detail: 'Kalan azot; sonra potasyum ağırlıklı beslenme.' },
     ],
     stopFrom: 7, stopText: 'Ben düşmeden sonra azot verilmez.',
   },
@@ -78,8 +80,8 @@ export const FERT_CALENDARS: FertCalendar[] = [
     // Kaynak: Tarım ve Orman Bakanlığı / Malatya İl Müdürlüğü kayısı bakım bilgileri (2/3 çiçekten ~3 hafta önce, 1/3 ilk suda).
     key: 'kayisi', label: 'Kayısı', match: /kayısı|kayisi/,
     steps: [
-      { from: 2, to: 3, what: 'Çiçek öncesi azot (1. kısım)', nitrogen: true, detail: 'Yıllık azotun üçte ikisi, çiçekten yaklaşık üç hafta önce.' },
-      { from: 5, to: 5, what: 'Çekirdek sertleşmesi azotu (2. kısım)', nitrogen: true, detail: 'Kalan üçte biri, ilk suyla birlikte.' },
+      { from: 2, to: 3, what: 'Çiçek öncesi azot (1. kısım)', share: '2/3', short: 'Çiçekten 3 hafta önce', nitrogen: true, detail: 'Yıllık azotun üçte ikisi, çiçekten yaklaşık üç hafta önce.' },
+      { from: 5, to: 5, what: 'Çekirdek sertleşmesi azotu (2. kısım)', share: '1/3', short: 'İlk suyla', nitrogen: true, detail: 'Kalan üçte biri, ilk suyla birlikte.' },
       { from: 10, to: 11, what: 'Sonbahar fosfor–potasyum', nitrogen: false, detail: 'Fosfor, potasyum (analize göre) ve ahır gübresi.' },
     ],
     stopFrom: 7, stopText: 'Temmuz’dan sonra azot verilmez.',
@@ -124,6 +126,17 @@ export function nitrogenTiming(cropName: string, month: number, lat: number | nu
     return { step: s.what, label: from === to ? MONTHS[from - 1] : `${MONTHS[from - 1]}–${MONTHS[to - 1]}`, monthsUntil: inRange(month, from, to) ? 0 : (from - month + 12) % 12 };
   });
   return steps.sort((a, b) => a.monthsUntil - b.monthsUntil)[0] ?? null;
+}
+
+/** Yıllık azotun aylara dağılımı (gübre şeridi için). */
+export function nitrogenSchedule(cropName: string, lat: number | null, lon: number | null) {
+  const cal = FERT_CALENDARS.find((c) => c.match.test(cropName.toLocaleLowerCase('tr-TR')));
+  const shift = regionShift(lat, lon);
+  return (cal?.steps ?? []).filter((s) => s.nitrogen).map((s) => {
+    const from = s.spring ? shiftMonth(s.from, shift) : s.from;
+    const to = s.spring ? shiftMonth(s.to, shift) : s.to;
+    return { from, to, share: s.share ?? '', name: s.short ?? s.what, label: from === to ? MONTHS[from - 1] : `${MONTHS[from - 1]}–${MONTHS[to - 1]}` };
+  });
 }
 
 export type FertDecision = { tone: 'ok' | 'watch' | 'act' | 'info'; short: string; text: string; facts: Array<{ label: string; value: string }> };

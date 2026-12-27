@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FlaskConical } from 'lucide-react';
 import { fetchSoilGridsProfile } from '../../services/soilGridsService';
-import { buildFertilizerDecision } from './fertilizerDecision';
-import AlmondNitrogenResult from './AlmondNitrogenResult';
-import { calculateAlmondNitrogen, isAlmond, type AlmondYieldInput } from './almondNitrogen';
-import WalnutNitrogenResult from './WalnutNitrogenResult';
-import { calculateWalnutNitrogen, isWalnut } from './walnutNitrogen';
-import RegionalNitrogenResult from './RegionalNitrogenResult';
-import { buildRegionalNitrogen } from './regionalNitrogen';
+import { buildFertilizerDecision, nitrogenSchedule } from './fertilizerDecision';
+import NitrogenPanel from './NitrogenPanel';
+import YieldEditor from './YieldEditor';
+import { almondView, walnutView } from './nutViews';
+import { calculateAlmondNitrogen, isAlmond, toKernelYield, type AlmondYieldInput } from './almondNitrogen';
+import { calculateWalnutNitrogen, isValidWalnutYield, isWalnut } from './walnutNitrogen';
+import { buildRegionalNitrogen, isValidPistachioYield } from './regionalNitrogen';
 import { readAlmondYield, readOrganicMatter, readPistachioYield, readWalnutYield, saveAlmondYield, saveOrganicMatter, savePistachioYield, saveWalnutYield } from './nitrogenYieldStore';
 import '../spray-decision/SprayDecisionCard.css';
 
@@ -104,6 +104,40 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
 
   if (!crop || field?.demo) return null;
 
+  const area = num(field?.area);
+  const view = almond ? almondView(almond, area) : walnut ? walnutView(walnut, area) : regional?.view ?? null;
+  const needsYear = almond?.status === 'no-age' || walnut?.status === 'no-age' || regional?.ask === 'year';
+  const editor = needsYear ? <button type="button" className="is-primary" onClick={onEditProfile}>Dikim yılını ekle</button>
+    : almond?.status === 'ok' ? (
+      <YieldEditor key={`a-${fieldId}`} label="Beklenen verim (kg/da)" initial={yieldInput ? String(yieldInput.kgDa) : ''}
+        kernel={{ kind: yieldInput?.kind ?? 'ic', pct: yieldInput?.kernelPct ? String(yieldInput.kernelPct) : '' }}
+        onSave={({ amount, kind, pct }) => {
+          const value: AlmondYieldInput = { kgDa: amount, kind, kernelPct: pct };
+          if (toKernelYield(value) === null) return kind === 'kabuklu' ? 'Verimi ve iç oranını (10–80 kg) kontrol et.' : 'İç badem verimini kontrol et (en fazla 600 kg/da).';
+          saveYield(value); return null;
+        }} />
+    ) : walnut?.status === 'ok' || walnut?.status === 'needs-yield' ? (
+      <YieldEditor key={`w-${fieldId}`} label="Beklenen kabuklu verim (kg/da)" initial={walnutYield ? String(walnutYield) : ''} startOpen={walnut.status === 'needs-yield'}
+        onSave={({ amount }) => {
+          if (!isValidWalnutYield(amount)) return 'Kabuklu verimi kontrol et (en fazla 1.200 kg/da).';
+          changeWalnutYield(amount); return null;
+        }} />
+    ) : regional?.ask === 'pistachio-yield' ? (
+      <YieldEditor key={`p-${fieldId}`} label="Sulu bahçede kuru kabuklu verim (kg/da)" initial={pistachioYield ? String(pistachioYield) : ''} startOpen={pistachioYield === null}
+        onSave={({ amount }) => {
+          if (!isValidPistachioYield(amount)) return 'Kuru kabuklu verimi kontrol et (en fazla 700 kg/da).';
+          setPistachioYield(amount); savePistachioYield(fieldId, amount); return null;
+        }} />
+    ) : null;
+  const explanation = (
+    <>
+      {decision.facts.length ? <dl>{decision.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null}
+      <p className="tp-spray-source">Takvim Türkiye ortalamasıdır, bölgeye göre kayar; miktarlar dekar başına kaba değerdir. Kesin doz için toprak analizi ve ziraat mühendisi önerisi gerekir.</p>
+    </>
+  );
+  // Gübre dönemindeyken bu haftanın kararı (yağış, sulama) açıkta kalır; dönem dışında açıklamanın içindedir.
+  const inPeriod = decision.tone === 'act' || decision.tone === 'watch';
+
   return (
     <div className="tp-field-status-summary-grid tp-spray-decision is-tone-brown">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -121,13 +155,28 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
       </button>
       {open ? (
         <section className={`tp-spray-detail is-${decision.tone === 'act' ? 'watch' : decision.tone}`} style={{ gridColumn: '1 / -1' }}>
-          {almond ? <AlmondNitrogenResult key={String(fieldId)} result={almond} area={num(field?.area)} yieldInput={yieldInput} onYieldChange={saveYield} onEditProfile={onEditProfile} /> : null}
-          {walnut ? <WalnutNitrogenResult key={String(fieldId)} result={walnut} area={num(field?.area)} yieldKgDa={walnutYield} onYieldChange={changeWalnutYield} onEditProfile={onEditProfile} /> : null}
-          {regional ? <RegionalNitrogenResult key={String(fieldId)} result={regional} pistachioYield={pistachioYield} onYieldChange={(v) => { setPistachioYield(v); savePistachioYield(fieldId, v); }} onEditProfile={onEditProfile} /> : null}
-          <p>{decision.text}</p>
-          {decision.facts.length ? <dl>{decision.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null}
-          <p className="tp-spray-source">Takvim Türkiye ortalamasıdır, bölgeye göre kayar; miktarlar dekar başına kaba değerdir. Kesin doz için toprak analizi ve ziraat mühendisi önerisi gerekir.</p>
-          <button type="button" onClick={onOpenDetail}>Toprak ayrıntıları</button>
+          {view ? (
+            <>
+              <NitrogenPanel view={view} steps={nitrogenSchedule(crop, Number.isFinite(lat) ? lat : null, Number.isFinite(lon) ? lon : null)} month={now.getMonth() + 1} editor={editor} />
+              {inPeriod ? <p>{decision.text}</p> : null}
+              <details className="tp-n-more">
+                <summary>Nasıl hesaplandı?</summary>
+                <div>
+                  {view.details.map((d) => <p key={d}>{d}</p>)}
+                  {inPeriod ? null : <p>{decision.text}</p>}
+                  {explanation}
+                  {view.source ? <p className="tp-spray-source">{view.source}</p> : null}
+                  <button type="button" className="tp-n-link" onClick={onOpenDetail}>Toprak ayrıntıları</button>
+                </div>
+              </details>
+            </>
+          ) : (
+            <>
+              <p>{decision.text}</p>
+              {explanation}
+              <button type="button" onClick={onOpenDetail}>Toprak ayrıntıları</button>
+            </>
+          )}
         </section>
       ) : null}
     </div>

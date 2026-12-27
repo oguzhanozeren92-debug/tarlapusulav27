@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildRegionalNitrogen, regionalCropOf, regionOfCity } from './regionalNitrogen.ts';
+import { nitrogenSchedule } from './fertilizerDecision.ts';
 import { buildNitrogenBrief } from './nitrogenBrief.ts';
 
 const base = { crop: 'Buğday', city: 'Elazığ', year: 2026, month: 12, plantingYear: 2010, bearing: true, irrigation: 'rainfed', organicMatter: null, area: 20, pistachioYield: null };
@@ -33,7 +34,7 @@ test('Antep fıstığı: kuru tablo, sulu verime göre', () => {
 });
 test('kayısı: yaş başına 100–150 g amonyum sülfat', () => {
   const r = run({ crop: 'Kayısı', plantingYear: 2017 });
-  assert.match(r.headline, /1–1,5 kg amonyum sülfat/); assert.equal(r.rows[1].value, '210–315 g/ağaç');
+  assert.match(r.headline, /1–1,5 kg amonyum sülfat/); assert.deepEqual(r.view.table.rows[1].values, ['210 g', '315 g']);
   assert.equal(run({ crop: 'Kayısı', plantingYear: 2026 }).headline, null);
 });
 test('logoda yalnız azot döneminde', () => {
@@ -43,4 +44,15 @@ test('logoda yalnız azot döneminde', () => {
   assert.match(b('Üzüm', '2027-04-10').title, /Bağ azot zamanı/);
   assert.match(b('Antep Fıstığı', '2027-01-10').title, /Antep fıstığı azot zamanı/);
   for (const c of ['Buğday', 'Kayısı', 'Üzüm', 'Antep Fıstığı']) assert.equal(b(c, '2026-12-27'), null, c);
+});
+test('tablo: üre ve tüm tarla', () => {
+  const t = run({ irrigation: null }).view.table;
+  assert.deepEqual(t.columns, ['Kuru', 'Sulu']);
+  assert.deepEqual(t.rows.map((r) => r.values), [['8', '11'], ['17', '24'], ['38', '52'], ['350 kg', '480 kg']]);
+});
+test('her azot döneminin payı ve ayı şeritte var', () => {
+  for (const c of ['Badem', 'Ceviz', 'Buğday', 'Üzüm', 'Antep Fıstığı', 'Kayısı']) {
+    const steps = nitrogenSchedule(c, 38.67, 39.22);
+    assert.ok(steps.length >= 2 && steps.every((x) => x.share && x.label), c);
+  }
 });
