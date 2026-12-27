@@ -2063,7 +2063,7 @@ export default function FieldStatusCenter({
                     onOpenDetail={() => setTab('irrigation')}
                   />
                 ) : null}
-                {field ? <FertilizerDecisionCard field={field} soilAnalyses={soilAnalyses as any} onOpenDetail={() => setTab('soil')} /> : null}
+                {field ? <FertilizerDecisionCard field={field} soilAnalyses={soilAnalyses as any} onOpenDetail={() => setTab('soil')} onEditProfile={() => openRecordEditor('profile')} /> : null}
                 {field ? <FrostBurnPlanCard field={field} onBeforeMap={onClose} /> : null}
                 <div className={`tp-field-status-summary-grid tp-summary-main-grid${summaryMore ? '' : ' is-collapsed'}`}>
                   <button data-tone="green" type="button" onClick={() => setTab('plant')}>

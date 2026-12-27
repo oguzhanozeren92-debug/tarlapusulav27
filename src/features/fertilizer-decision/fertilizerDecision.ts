@@ -33,10 +33,19 @@ export const FERT_CALENDARS: FertCalendar[] = [
     key: 'badem', label: 'Badem', match: /badem/,
     steps: [
       { from: 10, to: 11, what: 'Hasat sonrası fosfor–potasyum', nitrogen: false, detail: 'Fosfor ve potasyum toprak analizine göre; kışın iyi yanmış ahır gübresi.' },
-      { from: 2, to: 2, what: 'Çiçek öncesi azot (1. kısım)', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı (dekara toplam N ~10–15 kg; ağaç yaşına göre).' },
+      { from: 2, to: 2, what: 'Çiçek öncesi azot (1. kısım)', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
       { from: 4, to: 5, what: 'Meyve büyümesi azotu (2. kısım)', nitrogen: true, spring: true, detail: 'Kalan azot; damla sulamayla bölerek verilebilir.' },
     ],
     stopFrom: 6, stopText: 'Haziran’dan sonra azot verilmez (olgunlaşma).',
+  },
+  {
+    // Kaynak: CDFA/FREP ceviz rehberi. Alım sürgün büyümesiyle başlar; Haziran sonundan sonra azot verilmez.
+    key: 'ceviz', label: 'Ceviz', match: /ceviz/,
+    steps: [
+      { from: 4, to: 5, what: 'Sürgün büyümesi azotu (1. kısım)', nitrogen: true, detail: 'Sürgünler uzamaya başlayınca yıllık azotun yarısı ile üçte ikisi arası.' },
+      { from: 6, to: 6, what: 'Kalan azot (2. kısım)', nitrogen: true, detail: 'Yıllık azotun kalanı, en geç Haziran sonuna kadar; damla sulamayla bölerek verilebilir.' },
+    ],
+    stopFrom: 7, stopText: 'Haziran’dan sonra azot verilmez.',
   },
   {
     key: 'antep', label: 'Antep fıstığı', match: /antep|fıstık|fistik/,
@@ -121,7 +130,7 @@ export function buildFertilizerDecision(input: {
   if (input.ph !== null) facts.push({ label: 'Toprak pH', value: `${input.ph.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} (${input.phSource === 'analiz' ? 'analiz' : 'uydu tahmini'})` });
   if (input.phosphorus !== null) facts.push({ label: 'Fosfor (analiz)', value: `${input.phosphorus} ppm${input.phosphorus < 8 ? ' · düşük' : input.phosphorus > 20 ? ' · yeterli' : ' · orta'}` });
   if (input.rain3Mm !== null) facts.push({ label: 'Yağış (3 gün)', value: `~${Math.round(input.rain3Mm)} mm` });
-  if (shift) facts.push({ label: 'Bölge', value: 'İlkbahar adımları ~1 ay geç (Doğu/yüksek bölge)' });
+  if (shift && cal.steps.some((s) => s.spring)) facts.push({ label: 'Bölge', value: 'İlkbahar adımları ~1 ay geç (Doğu/yüksek bölge)' });
 
   const extras: string[] = [];
   if (!input.hasLabAnalysis) extras.push('Toprak analizin yok; doz için analiz yaptırman önerilir.');

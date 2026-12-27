@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FlaskConical } from 'lucide-react';
 import { fetchSoilGridsProfile } from '../../services/soilGridsService';
 import { buildFertilizerDecision } from './fertilizerDecision';
+import AlmondNitrogenResult from './AlmondNitrogenResult';
+import { calculateAlmondNitrogen, isAlmond, toKernelYield, type AlmondYieldInput } from './almondNitrogen';
+import WalnutNitrogenResult from './WalnutNitrogenResult';
+import { calculateWalnutNitrogen, isValidWalnutYield, isWalnut } from './walnutNitrogen';
 import '../spray-decision/SprayDecisionCard.css';
 
 type SoilAnalysis = { created_at: string; ai_result?: { values?: { ph?: string | number; phosphorus?: string | number } } | null };
@@ -12,6 +16,23 @@ const num = (v: unknown) => {
   return m ? Number(m[0]) : null;
 };
 
+// Beklenen verim yalnız cihazda saklanır (sunucu isteği yok).
+const yieldKey = (fieldId: unknown) => `tp_almond_yield_${String(fieldId)}`;
+function readYield(fieldId: unknown): AlmondYieldInput | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(yieldKey(fieldId)) ?? 'null') as AlmondYieldInput | null;
+    return toKernelYield(v) === null ? null : v;
+  } catch { return null; }
+}
+
+const walnutKey = (fieldId: unknown) => `tp_walnut_yield_${String(fieldId)}`;
+function readWalnutYield(fieldId: unknown): number | null {
+  try {
+    const v = Number(window.localStorage.getItem(walnutKey(fieldId)));
+    return isValidWalnutYield(v) ? v : null;
+  } catch { return null; }
+}
+
 async function rainNext(lat: number, lon: number) {
   const res = await fetch('https://api.open-meteo.com/v1/forecast' +
     `?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&daily=precipitation_sum&forecast_days=4&timezone=Europe%2FIstanbul`);
@@ -21,8 +42,8 @@ async function rainNext(lat: number, lon: number) {
   return { rain3: r.slice(0, 3).reduce((a, b) => a + b, 0), heavy: r.slice(0, 2).some((x) => x >= 20) };
 }
 
-export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDetail }: {
-  field: any; soilAnalyses: SoilAnalysis[]; onOpenDetail: () => void;
+export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDetail, onEditProfile }: {
+  field: any; soilAnalyses: SoilAnalysis[]; onOpenDetail: () => void; onEditProfile: () => void;
 }) {
   const crop = String(field?.crop ?? '');
   const lat = Number(field?.parcelCentroidLat ?? field?.parcel_centroid_lat ?? field?.latitude);
@@ -30,6 +51,30 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
   const [open, setOpen] = useState(false);
   const [rain, setRain] = useState<{ rain3: number; heavy: boolean } | null>(null);
   const [gridPh, setGridPh] = useState<number | null>(null);
+
+  const fieldId = field?.id;
+  const [yieldInput, setYieldInput] = useState<AlmondYieldInput | null>(() => readYield(fieldId));
+  const [walnutYield, setWalnutYield] = useState<number | null>(() => readWalnutYield(fieldId));
+  useEffect(() => { setYieldInput(readYield(fieldId)); setWalnutYield(readWalnutYield(fieldId)); }, [fieldId]);
+  const saveYield = (value: AlmondYieldInput) => {
+    setYieldInput(value);
+    try { window.localStorage.setItem(yieldKey(fieldId), JSON.stringify(value)); } catch { /* yalnız bu oturumda kalır */ }
+  };
+  const saveWalnutYield = (value: number) => {
+    setWalnutYield(value);
+    try { window.localStorage.setItem(walnutKey(fieldId), String(value)); } catch { /* yalnız bu oturumda kalır */ }
+  };
+  const now = new Date();
+  const almond = isAlmond(crop) ? calculateAlmondNitrogen({
+    plantingYear: num(field?.plantingYear ?? field?.planting_year),
+    year: now.getFullYear(), month: now.getMonth() + 1,
+    bearing: field?.bearing ?? null, yieldInput,
+  }) : null;
+  const walnut = isWalnut(crop) ? calculateWalnutNitrogen({
+    plantingYear: num(field?.plantingYear ?? field?.planting_year),
+    year: now.getFullYear(), month: now.getMonth() + 1,
+    bearing: field?.bearing ?? null, yieldKgDa: walnutYield,
+  }) : null;
 
   useEffect(() => {
     if (!crop || field?.demo || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
@@ -63,11 +108,19 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
     <div className="tp-field-status-summary-grid tp-spray-decision is-tone-brown">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <FlaskConical size={18} />
-        <span><small>Gübre · Pusula kararı</small><strong>{decision.short}</strong></span>
+        <span><small>Gübre · Pusula kararı</small>{almond?.status === 'ok' ? (
+          <><strong>{almond.season}: dekara ~{Math.round(almond.applyKgDa)} kg azot (~{Math.round(almond.ureaKgDa)} kg üre)</strong><small>{almond.yieldSource === 'default' ? '100 kg iç verim varsayımı · ' : ''}{decision.short}</small></>
+        ) : walnut?.status === 'ok' ? (
+          <><strong>{walnut.season}: dekara azot damlada ~{Math.round(walnut.drip.nKgDa)}, serpmede ~{Math.round(walnut.broadcast.nKgDa)} kg</strong><small>{walnut.yieldSource === 'default' ? '200 kg verim varsayımı · ' : ''}{decision.short}</small></>
+        ) : walnut?.status === 'young' ? (
+          <><strong>{walnut.season}: ağaç başına {walnut.minG}–{walnut.maxG} g azot</strong><small>{decision.short}</small></>
+        ) : <strong>{decision.short}</strong>}</span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
       {open ? (
         <section className={`tp-spray-detail is-${decision.tone === 'act' ? 'watch' : decision.tone}`} style={{ gridColumn: '1 / -1' }}>
+          {almond ? <AlmondNitrogenResult key={String(fieldId)} result={almond} area={num(field?.area)} yieldInput={yieldInput} onYieldChange={saveYield} onEditProfile={onEditProfile} /> : null}
+          {walnut ? <WalnutNitrogenResult key={String(fieldId)} result={walnut} area={num(field?.area)} yieldKgDa={walnutYield} onYieldChange={saveWalnutYield} onEditProfile={onEditProfile} /> : null}
           <p>{decision.text}</p>
           {decision.facts.length ? <dl>{decision.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null}
           <p className="tp-spray-source">Takvim Türkiye ortalamasıdır, bölgeye göre kayar; miktarlar dekar başına kaba değerdir. Kesin doz için toprak analizi ve ziraat mühendisi önerisi gerekir.</p>

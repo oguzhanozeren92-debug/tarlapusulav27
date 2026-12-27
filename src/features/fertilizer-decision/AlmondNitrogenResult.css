@@ -1,0 +1,15 @@
+.tp-almond-n { display: grid; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #e2e6ea; }
+.tp-spray-detail .tp-almond-n button {
+  display: inline-flex; align-items: center; justify-content: center; width: auto;
+  justify-self: start; min-height: 40px; padding: 0 14px; border: 1px solid #cfd5db; border-radius: 10px;
+  background: #fff; color: #171a1f; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.tp-spray-detail .tp-almond-n button[aria-pressed='true'] { border-color: #171a1f; background: #171a1f; color: #fff; }
+.tp-almond-n-form { display: grid; gap: 8px; }
+.tp-almond-n-kind { display: flex; gap: 8px; }
+.tp-almond-n label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: #3b4550; }
+.tp-almond-n input {
+  width: 100%; box-sizing: border-box; min-height: 42px; padding: 0 12px; border: 1px solid #cfd5db; border-radius: 10px;
+  background: #fff; color: #171a1f; font: inherit; font-size: 16px;
+}
+.tp-spray-detail .tp-almond-n-error { color: #a3261b; font-weight: 700; }
