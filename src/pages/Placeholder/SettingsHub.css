@@ -1,0 +1,33 @@
+/* Ayarlar: her bölümün kendi rengi ve simgesi var; üst bölüm yeşil. */
+html body #root:not(#_):not(#_) .tp-settings-page .tp-hub-hero { border: 0 !important; background: linear-gradient(135deg, #0f4a2a, #1d8a4d 75%, #46b06c) !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-hub-hero :is(h1, p, .tp-hub-eyebrow) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-hub-hero-icon { border: 0 !important; background: rgba(255, 255, 255, .2) !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-hub-hero-icon svg { color: #fff !important; stroke: #fff !important; }
+
+.tp-set { --c: #1f7a3d; --b: #e8f5ec; --l: #cfe8d7; }
+.tp-set.is-amber { --c: #b26a08; --b: #fdf2de; --l: #f4dfbb; }
+.tp-set.is-sky { --c: #1583b8; --b: #e4f4fc; --l: #c4e4f4; }
+.tp-set.is-violet { --c: #6443c9; --b: #f0ebfd; --l: #dcd2f7; }
+.tp-set.is-red { --c: #c0352b; --b: #fdeceb; --l: #f6cfcf; }
+html body #root:not(#_):not(#_) .tp-set { border-color: var(--l) !important; background: linear-gradient(180deg, var(--b) 0, #fff 120px) !important; }
+html body #root:not(#_):not(#_) .tp-set .tp-hub-section-head { justify-content: flex-start; gap: 12px; }
+.tp-set .tp-hub-section-head > div { flex: 1; }
+.tp-set-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--c); }
+html body #root:not(#_):not(#_) .tp-set-icon svg { width: 22px; height: 22px; color: #fff !important; stroke: #fff !important; }
+html body #root:not(#_):not(#_) .tp-set .tp-hub-section-head small { color: var(--c) !important; -webkit-text-fill-color: var(--c); }
+
+html body #root:not(#_):not(#_) .tp-settings-avatar { border: 0 !important; background: linear-gradient(145deg, #2f9e5b, #17713c) !important; color: #fff !important; -webkit-text-fill-color: #fff; font-size: 17px !important; font-weight: 850 !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-hub-dark-button { border-color: #17713c !important; background: #1f7a3d !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-toggle.on { border-color: #1f7a3d !important; background: #1f7a3d !important; }
+
+html body #root:not(#_):not(#_) .tp-settings-page .tp-plan-card { border: 0 !important; background: linear-gradient(135deg, #0f4a2a, #1d8a4d) !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-plan-card :is(small, h3, p) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body #root:not(#_):not(#_) .tp-settings-page .tp-plan-badge { background: #ffd34d !important; color: #3b2c00 !important; -webkit-text-fill-color: #3b2c00; }
+
+html body #root:not(#_):not(#_) .tp-settings-page :is(.tp-pref-icon, .tp-settings-action > span:first-child) { border: 0 !important; background: var(--b) !important; }
+html body #root:not(#_):not(#_) .tp-settings-page :is(.tp-pref-icon, .tp-settings-action > span:first-child) svg { color: var(--c) !important; stroke: var(--c) !important; }
+.tp-settings-page .tp-pref-row:nth-child(1) { --c: #1f7a3d; --b: #e8f5ec; }
+.tp-settings-page .tp-pref-row:nth-child(3) { --c: #b26a08; --b: #fdf2de; }
+.tp-settings-page .tp-pref-row:nth-child(4) { --c: #6443c9; --b: #f0ebfd; }
+.tp-settings-page .tp-settings-action:nth-child(2) { --c: #b26a08; --b: #fdf2de; }
+.tp-settings-page .tp-settings-action:nth-child(3) { --c: #1583b8; --b: #e4f4fc; }

@@ -137,3 +137,27 @@
 @media (min-width: 640px) {
   .tp-home-data-dialog { inset: 0; margin: auto; border-radius: 24px; }
 }
+
+/* Renkli kartlar: konu rengi, simge ve durum etiketi. Başlık kaydırınca da üstte kalır. */
+html body dialog.tp-home-data-dialog:not(#_) { background: #f4f6f7 !important; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-dialog-head { position: sticky; z-index: 2; top: 0; isolation: isolate; overflow: hidden; background: #0f4a2a !important; }
+.tp-home-data-dialog-head::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(9, 58, 31, .95), rgba(12, 82, 43, .4)); }
+html body .tp-home-data-dialog-head img:not(#_) { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover; filter: none !important; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-list { display: grid; gap: 9px; padding: 13px 13px max(22px, env(safe-area-inset-bottom)); border: 0 !important; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-row { --c: #1f7a3d; --b: #e8f5ec; --l: #cfe8d7; grid-template-columns: 46px minmax(0, 1fr); gap: 2px 12px; padding: 12px; border: 1px solid var(--l) !important; border-radius: 18px; background: linear-gradient(90deg, var(--b), #fff 75%) !important; }
+html body dialog.tp-home-data-dialog:not(#_) .is-weather { --c: #1583b8; --b: #e4f4fc; --l: #c4e4f4; }
+html body dialog.tp-home-data-dialog:not(#_) .is-map_vegetation { --c: #6443c9; --b: #f0ebfd; --l: #dcd2f7; }
+html body dialog.tp-home-data-dialog:not(#_) .is-soil { --c: #8a5a2b; --b: #f6ede4; --l: #e8d6c2; }
+html body dialog.tp-home-data-dialog:not(#_) .is-irrigation_detail { --c: #2264c0; --b: #e8f0fc; --l: #cddff3; }
+.tp-home-data-status-icon { display: grid; grid-row: 1 / span 3; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: var(--c); }
+html body .tp-home-data-status-icon:not(#_) svg { color: #fff !important; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-row > strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15.5px; font-weight: 800; }
+.tp-home-data-status-chip { flex: none; padding: 3px 9px; border-radius: 99px; background: #eceff2; color: #4b545e; font-size: 12px; font-weight: 800; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-chip.is-ready { background: #1f7a3d; color: #fff !important; -webkit-text-fill-color: #fff; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-dialog-head button { border-color: rgba(255, 255, 255, .5) !important; background: rgba(0, 0, 0, .3) !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-dialog-head h2 { font-weight: 800; }
+.tp-home-data-status-chip.is-missing { background: #ffe2b0; color: #7a4700; }
+.tp-home-data-status-chip.is-error { background: #fbd5d2; color: #a02820; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-detail { font-size: 14px; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-action { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; color: var(--c) !important; font-size: 14px; font-weight: 750; }
+html body dialog.tp-home-data-dialog:not(#_) .tp-home-data-status-action svg { color: var(--c) !important; }

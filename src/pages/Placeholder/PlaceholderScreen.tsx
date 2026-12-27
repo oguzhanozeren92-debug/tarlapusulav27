@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { Screen } from '../../types';
 import { supabase } from '../../supabaseClient';
+import './SettingsHub.css';
 import ClassicBottomNav from '../../components/ClassicBottomNav';
 
 type Setter<T> = (value: T) => void;
@@ -1111,7 +1112,7 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
   return (
     <>
       <style>{HUB_CSS}</style>
-      <main className="tp-hub-page">
+      <main className="tp-hub-page tp-settings-page">
         <section className="tp-hub-hero">
           <div>
             <span className="tp-hub-eyebrow">HESAP & UYGULAMA</span>
@@ -1121,8 +1122,9 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
           <span className="tp-hub-hero-icon"><Settings /></span>
         </section>
 
-        <section className="tp-hub-section">
+        <section className="tp-hub-section tp-set is-green">
           <div className="tp-hub-section-head">
+            <span className="tp-set-icon"><UserRound /></span>
             <div>
               <small>HESAP</small>
               <strong>Profil bilgileri</strong>
@@ -1131,7 +1133,7 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
           </div>
 
           <div className="tp-settings-profile">
-            <span className="tp-settings-avatar"><UserRound /></span>
+            <span className="tp-settings-avatar">{fullName.trim() ? fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0].toLocaleUpperCase('tr-TR')).join('') : <UserRound />}</span>
             <div>
               <strong>{fullName || 'Üretici'}</strong>
               <span>{email || 'E-posta yükleniyor...'}</span>
@@ -1148,8 +1150,9 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
           {accountMessage ? <div className={`tp-status-note ${accountMessageTone}`}>{accountMessage}</div> : null}
         </section>
 
-        <section className="tp-hub-section">
+        <section className="tp-hub-section tp-set is-amber">
           <div className="tp-hub-section-head">
+            <span className="tp-set-icon"><Wheat /></span>
             <div>
               <small>ÜYELİK</small>
               <strong>Kullanım hakkın</strong>
@@ -1165,8 +1168,9 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
           </div>
         </section>
 
-        <section className="tp-hub-section">
+        <section className="tp-hub-section tp-set is-sky">
           <div className="tp-hub-section-head">
+            <span className="tp-set-icon"><BellRing /></span>
             <div>
               <small>BİLDİRİMLER</small>
               <strong>Bildirim tercihleri</strong>
@@ -1183,8 +1187,9 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
           </div>
         </section>
 
-        <section className="tp-hub-section">
+        <section className="tp-hub-section tp-set is-violet">
           <div className="tp-hub-section-head">
+            <span className="tp-set-icon"><ShieldCheck /></span>
             <div>
               <small>GÜVENLİK</small>
               <strong>Hesap güvenliği</strong>
@@ -1213,8 +1218,9 @@ function SettingsHub({ setScreen }: { setScreen: Setter<Screen> }) {
           </div>
         </section>
 
-        <section className="tp-hub-section">
+        <section className="tp-hub-section tp-set is-red">
           <div className="tp-hub-section-head">
+            <span className="tp-set-icon"><LogOut /></span>
             <div>
               <small>OTURUM & HESAP</small>
               <strong>Hesap işlemleri</strong>

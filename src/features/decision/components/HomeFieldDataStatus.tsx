@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Info } from 'lucide-react';
+import { ChevronRight, CloudSun, Droplets, FlaskConical, Info, Satellite, Sprout, type LucideIcon } from 'lucide-react';
+import headPhoto from '../../../assets/ozet/uzaydan.webp';
 import './HomeFieldDataStatus.css';
 
 type DataStatus = 'ready' | 'loading' | 'missing' | 'error';
 export type FieldDataTarget = 'weather' | 'calendar' | 'map_vegetation' | 'soil' | 'irrigation_detail';
+
+const TARGET_ICON: Record<FieldDataTarget, LucideIcon> = {
+  weather: CloudSun, calendar: Sprout, map_vegetation: Satellite, soil: FlaskConical, irrigation_detail: Droplets,
+};
+const STATUS_LABEL: Record<DataStatus, string> = { ready: 'Hazır', loading: 'Yükleniyor', missing: 'Eksik', error: 'Alınamadı' };
 
 export type HomeFieldDataStatusItem = {
   label: string;
@@ -78,6 +84,7 @@ export default function HomeFieldDataStatus({
         }}
       >
         <div className="tp-home-data-dialog-head">
+          <img src={headPhoto} alt="" />
           <div>
             <small>SEÇİLİ TARLA</small>
             <h2 id="tp-home-data-dialog-title">Tarla verileri</h2>
@@ -86,22 +93,25 @@ export default function HomeFieldDataStatus({
           <button type="button" aria-label="Tarla verilerini kapat" onClick={() => dialogRef.current?.close()}>×</button>
         </div>
         <div className="tp-home-data-status-list">
-          {fieldName ? items.map((item) => (
+          {fieldName ? items.map((item) => {
+            const Icon = TARGET_ICON[item.target];
+            return (
             <button
               type="button"
-              className="tp-home-data-status-row"
+              className={`tp-home-data-status-row is-${item.target}`}
               key={item.label}
               onClick={() => {
                 dialogRef.current?.close();
                 onOpen(item.target);
               }}
             >
-              <span className={`tp-home-data-status-dot is-${item.status}`} aria-hidden="true" />
-              <strong>{item.label}</strong>
+              <span className="tp-home-data-status-icon" aria-hidden="true"><Icon size={22} /></span>
+              <strong>{item.label}<b className={`tp-home-data-status-chip is-${item.status}`}>{STATUS_LABEL[item.status]}</b></strong>
               <span className="tp-home-data-status-detail">{item.detail}</span>
-              <span className="tp-home-data-status-action">{item.actionLabel} →</span>
+              <span className="tp-home-data-status-action">{item.actionLabel}<ChevronRight size={15} aria-hidden="true" /></span>
             </button>
-          )) : <p>Bu tarla için veri durumu, tarla eklendikten sonra gösterilir.</p>}
+            );
+          }) : <p>Bu tarla için veri durumu, tarla eklendikten sonra gösterilir.</p>}
         </div>
       </dialog>
     </>

@@ -53,7 +53,7 @@ export function readStoredInboxNotifications(): StoredInboxNotification[] {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(SYSTEM_NOTIFICATIONS_KEY) || '[]');
     return Array.isArray(parsed)
-      ? parsed.filter((item) => item && typeof item === 'object' && item.kind !== 'task')
+      ? parsed.filter((item) => item && typeof item === 'object' && item.kind !== 'task' && !/^weather:.*:error:/.test(String(item.id)))
       : [];
   } catch {
     return [];

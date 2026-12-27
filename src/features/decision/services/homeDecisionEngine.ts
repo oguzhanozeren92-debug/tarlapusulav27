@@ -565,7 +565,8 @@ export function buildHomeDecisionEvents(
       priority: 100,
       severity: 'danger',
       target: 'weather',
-      channels: ['today', 'notification'],
+      // Bağlantı sorunu tarla bildirimi değildir; her gün kutuda birikmesin.
+      channels: ['today'],
       label: 'HAVA',
       title: 'Hava Verisini Kontrol Et',
       detail: 'Hava verisi olmadan tarımsal karar verme',
@@ -574,11 +575,6 @@ export function buildHomeDecisionEvents(
         visual: 'spraying',
         iconKey: 'rain',
         iconClass: 'water',
-      },
-      notification: {
-        iconKey: 'rain',
-        iconTone: 'cyan',
-        dotTone: 'danger',
       },
     });
   }

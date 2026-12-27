@@ -1,0 +1,13 @@
+/* Pusula'nın ilaçlama sorusu: üstte fotoğraf, altta yan yana üç renkli cevap. */
+html body img.tp-spray-ask-photo:not(#_) { display: block; width: calc(100% + 28px); max-width: none; height: 104px; margin: -15px -14px 13px; border-radius: 17px 17px 0 0; object-fit: cover; object-position: 50% 45%; filter: none !important; }
+.tp-interactive-pusula-card:has(.tp-spray-ask-photo)::before { display: none !important; }
+html body .tp-spray-ask-photo ~ .tp-depot-pusula-kicker:not(#_) { padding-right: 0 !important; color: #1f7a3d !important; letter-spacing: .06em !important; }
+html body .tp-spray-ask-photo ~ h2:not(#_) { margin-right: 0 !important; font-size: 18px !important; }
+html body .tp-spray-ask-photo ~ p:not(#_) { font-size: 14px !important; }
+html body .tp-spray-ask-actions:not(#_) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+html body .tp-spray-ask-actions:not(#_) button { display: grid !important; justify-items: center; align-content: center; gap: 5px; min-height: 66px !important; padding: 8px 2px !important; border: 1px solid var(--l) !important; border-radius: 15px !important; background: var(--b) !important; color: var(--c) !important; -webkit-text-fill-color: var(--c) !important; font-size: 13px !important; font-weight: 800 !important; }
+html body .tp-spray-ask-actions:not(#_) button svg { width: 21px; height: 21px; color: var(--c) !important; stroke: var(--c); stroke-width: 2.6; }
+.tp-spray-ask-actions .is-done { --c: #fff; --b: #1f7a3d; --l: #1f7a3d; }
+.tp-spray-ask-actions .is-later { --c: #94590a; --b: #fdf1d8; --l: #f0d6a2; }
+.tp-spray-ask-actions .is-no { --c: #b0302a; --b: #fdeceb; --l: #f3cbc8; }
+@media (min-width: 561px) { html body img.tp-spray-ask-photo:not(#_) { width: calc(100% + 34px); margin: -17px -17px 14px; } }

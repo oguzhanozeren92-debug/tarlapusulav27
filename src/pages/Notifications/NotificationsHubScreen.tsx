@@ -3,21 +3,19 @@ import {
   Bell,
   CheckCheck,
   ChevronRight,
-  CircleAlert,
-  Leaf,
-  Sprout,
 } from 'lucide-react';
 import SwipeDismissNotification from '../../features/notifications/components/SwipeDismissNotification';
 import {
   hideNotificationLocally,
   isNotificationRead,
-  markNotificationRead,
   markNotificationsRead,
   readHiddenNotificationIds,
   readStoredInboxNotifications,
   subscribeNotificationInboxState,
   type StoredInboxNotification,
 } from '../../features/notifications/services/notificationInboxState.service';
+import { groupNotifications, notificationTopic } from './notificationTopic';
+import cover from '../../assets/ozet/sulama.webp';
 import './NotificationsHubScreen.css';
 import { supabase } from '../../supabaseClient';
 import { openArchivedPusulaPdf } from '../../features/pusula-pdf/services/pusulaPdfArchive.service';
@@ -51,28 +49,6 @@ function relativeTime(value?: string | null) {
   if (delta < 3_600_000) return `${Math.max(1, Math.floor(delta / 60_000))} dk`;
   if (delta < 86_400_000) return `${Math.max(1, Math.floor(delta / 3_600_000))} sa`;
   return `${Math.max(1, Math.floor(delta / 86_400_000))} gün`;
-}
-
-function notificationTone(item: StoredInboxNotification) {
-  const source = String(item.source ?? '').toLocaleLowerCase('tr-TR');
-  if (source.includes('risk') || item.severity === 'danger' || item.severity === 'critical') return 'risk';
-  if (source.includes('satellite') || source.includes('pusula')) return 'plant';
-  if (source.includes('nutrition') || source.includes('soil')) return 'soil';
-  return 'info';
-}
-
-function notificationIcon(item: StoredInboxNotification) {
-  const source = String(item.source ?? '').toLocaleLowerCase('tr-TR');
-  if (source.includes('risk') || item.severity === 'danger' || item.severity === 'critical') {
-    return <CircleAlert size={18} />;
-  }
-  if (source.includes('satellite') || source.includes('pusula')) {
-    return <Sprout size={18} />;
-  }
-  if (source.includes('nutrition') || source.includes('soil')) {
-    return <Leaf size={18} />;
-  }
-  return <Bell size={18} />;
 }
 
 export default function NotificationsHubScreen({
@@ -147,9 +123,9 @@ export default function NotificationsHubScreen({
       });
   }, [notifications, fieldId, revision]);
 
-  const unreadCount = visibleNotifications.filter(
-    (item) => !isNotificationRead(String(item.id), Boolean(item.isRead)),
-  ).length;
+  const groups = useMemo(() => groupNotifications(visibleNotifications), [visibleNotifications]);
+  const isUnread = (item: StoredInboxNotification) => !isNotificationRead(String(item.id), Boolean(item.isRead));
+  const unreadCount = groups.filter((group) => group.some(isUnread)).length;
 
   const markAllRead = useCallback(async () => {
     await markNotificationsRead(visibleNotifications.map((item) => String(item.id)));
@@ -158,13 +134,15 @@ export default function NotificationsHubScreen({
   }, [visibleNotifications]);
 
   const dismissNotification = useCallback((id: string) => {
-    hideNotificationLocally(id);
+    const group = groups.find((items) => String(items[0].id) === id);
+    (group?.map((item) => String(item.id)) ?? [id]).forEach(hideNotificationLocally);
     setRevision((value) => value + 1);
-  }, []);
+  }, [groups]);
 
   const openNotification = useCallback(
     async (item: StoredInboxNotification) => {
-      await markNotificationRead(String(item.id));
+      const group = groups.find((items) => items[0] === item) ?? [item];
+      await markNotificationsRead(group.map((entry) => String(entry.id)));
       setRevision((value) => value + 1);
 
       const target = String(
@@ -261,13 +239,14 @@ export default function NotificationsHubScreen({
 
       setScreen('home');
     },
-    [activeField, fieldId, onOpenFieldDetail, setScreen, pdfOpening],
+    [activeField, fieldId, onOpenFieldDetail, setScreen, pdfOpening, groups],
   );
 
   return (
     <main className="tp-notifications-page">
       <section className="tp-notifications-shell">
         <header className="tp-notifications-header">
+          <img className="tp-notifications-cover" src={cover} alt="" />
           <div>
             <small>Bildirimler</small>
             <h1>{unreadCount > 0 ? `${unreadCount} yeni bildirim` : 'Hepsi okundu'}</h1>
@@ -337,28 +316,30 @@ export default function NotificationsHubScreen({
             </div>
           ) : (
             <div className="tp-notification-list">
-              {visibleNotifications.map((item, index) => {
-                const read = isNotificationRead(String(item.id), Boolean(item.isRead));
+              {groups.map((group) => {
+                const item = group[0];
+                const read = !group.some(isUnread);
+                const { label, tone, Icon } = notificationTopic(item);
                 return (
                   <SwipeDismissNotification
                     key={String(item.id)}
                     notificationId={String(item.id)}
                     onDismiss={dismissNotification}
-                    className={index % 2 === 1 ? 'is-zebra' : ''}
                   >
                     <button
                       type="button"
-                      className={`tp-notification-item ${read ? 'is-read' : 'is-unread'}`}
+                      className={`tp-notification-item ${read ? 'is-read' : 'is-unread'} is-${tone}`}
                       onClick={() => void openNotification(item)}
                       disabled={pdfOpening && item.target === 'pusulapdf'}
                     >
-                      <span className={`tp-notification-item-icon is-${notificationTone(item)}`}>
-                        {notificationIcon(item)}
+                      <span className="tp-notification-item-icon">
+                        <Icon size={22} />
                       </span>
 
                       <span className="tp-notification-item-copy">
                         <small>
-                          {item.fieldName || 'TarlaPusula'}
+                          <b>{label}</b>
+                          <span>{item.fieldName || 'TarlaPusula'}{group.length > 1 ? ` · ${group.length} kez` : ''}</span>
                         </small>
                         <strong>{item.title || 'Tarla güncellemesi'}</strong>
                         <em>{item.message || item.detail || 'Detayı görmek için aç.'}</em>

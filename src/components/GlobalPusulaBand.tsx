@@ -1,6 +1,8 @@
+import sprayPhoto from '../assets/ozet/ilaclama.webp';
+import './SprayAsk.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CloudSun, MapPin, Menu, Star } from 'lucide-react';
+import { Check, Clock, CloudSun, MapPin, Menu, Star, X } from 'lucide-react';
 import PusulaGuide, { type PusulaInsight } from '../assets/pusula/PusulaGuide';
 import { personalizedGuideMessages, type PersonalGuideContext } from '../features/pusula/services/personalizedGuideMessages';
 import {usePusulaFieldMemory} from '../features/pusula/hooks/usePusulaFieldMemory';
@@ -1875,14 +1877,15 @@ export default function GlobalPusulaBand({
       };
       return (
         <>
+          <img className="tp-spray-ask-photo" src={sprayPhoto} alt="" />
           <div className="tp-depot-pusula-kicker">PUSULA · İLAÇLAMA YOKLAMASI</div>
           <h2>{interactiveNeed.title}</h2>
           <p>{interactiveNeed.text}</p>
-          {sprayError ? <p>{sprayError}</p> : null}
-          <div className="tp-depot-pusula-actions">
-            <button type="button" onClick={() => void send('yaptim')}>Yaptım</button>
-            <button type="button" className="secondary" onClick={() => void send('yapacagim')}>Yapacağım</button>
-            <button type="button" className="secondary" onClick={() => void send('yapmayacagim')}>Yapmayacağım</button>
+          {sprayError ? <p role="alert">{sprayError}</p> : null}
+          <div className="tp-depot-pusula-actions tp-spray-ask-actions">
+            <button type="button" className="is-done" onClick={() => void send('yaptim')}><Check aria-hidden="true" />Yaptım</button>
+            <button type="button" className="is-later" onClick={() => void send('yapacagim')}><Clock aria-hidden="true" />Yapacağım</button>
+            <button type="button" className="is-no" onClick={() => void send('yapmayacagim')}><X aria-hidden="true" />Yapmayacağım</button>
           </div>
         </>
       );

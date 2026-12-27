@@ -29,18 +29,13 @@ html body #root:not(#_) .tp-notification-feed-actions button svg { color: #1f8a4
 .tp-notification-list .tp-notification-swipe-content { border-radius: 19px; background: #fff; }
 .tp-notification-list .tp-notification-swipe-dismiss { inset: 3px 3px 3px auto; border-radius: 17px; background: #b3271c; }
 .tp-notification-item { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 84px; padding: 13px 12px; border: 0; background: transparent; color: #171a1f; text-align: left; }
-.tp-notification-item-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: linear-gradient(145deg, #2f86e0, #1a5fb4); }
-.tp-notification-item-icon.is-risk { background: linear-gradient(145deg, #e0584c, #b3271c); }
-.tp-notification-item-icon.is-plant { background: linear-gradient(145deg, #2f9e5b, #17713c); }
-.tp-notification-item-icon.is-soil { background: linear-gradient(145deg, #a8703a, #7a4a1e); }
+.tp-notification-item-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: var(--c); }
 html body #root:not(#_) .tp-notification-item-icon svg { width: 22px; height: 22px; color: #fff !important; }
 .tp-notification-item-copy { display: grid; gap: 2px; min-width: 0; }
 .tp-notification-item-copy small { overflow: hidden; color: #4b545e; font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .tp-notification-item-copy strong { color: #171a1f; font-size: 15.5px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .tp-notification-item-copy em { display: -webkit-box; overflow: hidden; color: #4b545e; font-size: 13.5px; line-height: 1.38; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .tp-notification-item.is-read strong { font-weight: 650; }
-.tp-notification-item.is-read .tp-notification-item-icon { background: #eef1f4; }
-html body #root:not(#_) .tp-notification-item.is-read .tp-notification-item-icon svg { color: #4b545e !important; }
 .tp-notification-item-meta { display: grid; justify-items: end; gap: 7px; color: #4b545e; }
 .tp-notification-item-meta small { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .tp-notification-item-meta i { width: 9px; height: 9px; border-radius: 99px; background: #c4322a; }
@@ -49,3 +44,29 @@ html body #root:not(#_) .tp-notification-item.is-read .tp-notification-item-icon
 .tp-notification-empty div { display: grid; gap: 4px; }
 .tp-notification-empty strong { color: #171a1f; font-size: 16px; font-weight: 800; }
 .tp-notification-empty span { font-size: 13.5px; line-height: 1.4; }
+
+/* Üst bölüm: fotoğraf + koyu yeşil geçiş */
+.tp-notifications-header { position: relative; isolation: isolate; overflow: hidden; background: #0f4a2a; }
+.tp-notifications-header::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(9, 58, 31, .94) 0, rgba(12, 82, 43, .74) 55%, rgba(12, 82, 43, .28)); }
+html body #root:not(#_) img.tp-notifications-cover { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover; object-position: 50% 40%; filter: none !important; }
+
+/* Konu rengi: soldaki şerit, simge kutusu ve konu etiketi aynı renk */
+.tp-notification-item { --c: #1f7a3d; --b: #e8f5ec; position: relative; padding-left: 17px; border-radius: 19px; }
+html body #root:not(#_) .tp-notification-item.is-unread { background: linear-gradient(90deg, var(--b) 0, #fff 70%) !important; }
+.tp-notification-item.is-red { --c: #c0352b; --b: #fdeceb; }
+.tp-notification-item.is-sky { --c: #1583b8; --b: #e4f4fc; }
+.tp-notification-item.is-blue { --c: #2264c0; --b: #e8f0fc; }
+.tp-notification-item.is-amber { --c: #b26a08; --b: #fdf2de; }
+.tp-notification-item.is-brown { --c: #8a5a2b; --b: #f6ede4; }
+.tp-notification-item.is-violet { --c: #6443c9; --b: #f0ebfd; }
+.tp-notification-item.is-teal { --c: #0f766e; --b: #e2f4f3; }
+.tp-notification-item::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; border-radius: 19px 0 0 19px; background: var(--c); }
+.tp-notification-item-copy small { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.tp-notification-item-copy small b { flex: none; padding: 3px 8px; border-radius: 99px; background: var(--c); font-size: 12px; font-weight: 800; line-height: 1.2; }
+html body #root:not(#_) .tp-notification-item-copy small b { color: #fff !important; -webkit-text-fill-color: #fff; }
+.tp-notification-item-copy small span { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
+/* Okunmuşlar: renk kalır, biraz geri çekilir */
+.tp-notification-item.is-read::before { opacity: .35; }
+.tp-notification-item.is-read .tp-notification-item-icon, .tp-notification-item.is-read .tp-notification-item-copy small b { background: var(--b); }
+html body #root:not(#_) .tp-notification-item.is-read :is(.tp-notification-item-icon svg, .tp-notification-item-copy small b) { color: var(--c) !important; -webkit-text-fill-color: var(--c); }
+html body #root:not(#_) .tp-notification-feed-actions button { border-color: #bfe0cb !important; background: #e8f5ec !important; color: #17663a !important; -webkit-text-fill-color: #17663a !important; }

@@ -1,4 +1,5 @@
 import { TileArt } from '../../../components/visual/TileArt';
+import headPhoto from '../../../assets/ozet/bitki.webp';
 import { TileText } from '../../../components/visual/TileText';
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -176,10 +177,10 @@ function FoldIcon({ text }: { text: string }) {
 }
 
 /** Bitki sekmesinde tek başlık: dokununca açılır, içerik yalnız açıkken yüklenir (gereksiz istek olmaz). */
-function PlantTopicFold({ kicker, title, hint, children }: { kicker: string; title: string; hint: string; children: ReactNode }) {
+function PlantTopicFold({ tone, kicker, title, hint, children }: { tone: string; kicker: string; title: string; hint: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <details className="tp-field-status-detail-fold" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details className="tp-field-status-detail-fold" data-tone={tone} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>
         <FoldIcon text={`${kicker} ${title}`} />
         <span><small>{kicker}</small><strong>{title}</strong><em>{hint}</em></span>
@@ -233,6 +234,10 @@ const TABS: Array<{ key: FieldStatusTabKey; label: string }> = [
   { key: 'data', label: 'Veri' },
   { key: 'input', label: 'Veri Girişi' },
 ];
+
+const TAB_TONES: Record<FieldStatusTabKey, string> = {
+  summary: 'green', plant: 'green', crop: 'amber', soil: 'brown', irrigation: 'blue', risk: 'red', space: 'violet', data: 'slate', input: 'teal',
+};
 
 const SOIL_SAMPLE_STEPS = [
   {
@@ -1973,6 +1978,7 @@ export default function FieldStatusCenter({
         aria-label={`${fieldName} tarla durumu`}
       >
         <header className="tp-field-status-head">
+          <img className="tp-field-status-head-photo" src={headPhoto} alt="" />
           <div className="tp-field-status-head-icon" aria-hidden="true">
             <Gauge size={21} />
           </div>
@@ -1995,6 +2001,7 @@ export default function FieldStatusCenter({
               key={item.key}
               type="button"
               className={tab === item.key ? 'active' : ''}
+              data-tone={TAB_TONES[item.key]}
               aria-pressed={tab === item.key}
               onClick={() => setTab(item.key)}
             >
@@ -2386,22 +2393,22 @@ export default function FieldStatusCenter({
 
               {field && !field.demo && (field.cropCycle ?? 'annual') === 'perennial' ? (
                 <>
-                  <PlantTopicFold kicker="KIŞ DİNLENMESİ" title="Ağaç yeterince soğuk gördü mü?" hint="Bu kış biriken soğuklama">
+                  <PlantTopicFold tone="blue" kicker="KIŞ DİNLENMESİ" title="Ağaç yeterince soğuk gördü mü?" hint="Bu kış biriken soğuklama">
                     <OrchardChillPanel field={field} chillOnly />
                   </PlantTopicFold>
-                  <PlantTopicFold kicker="ÇİÇEKLENME HAVA KONTROLÜ" title="Çiçeklenmede hava uygun mu?" hint="Tozlaşma için hava penceresi">
+                  <PlantTopicFold tone="violet" kicker="ÇİÇEKLENME HAVA KONTROLÜ" title="Çiçeklenmede hava uygun mu?" hint="Tozlaşma için hava penceresi">
                     <PollinationWindowPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold kicker="BAHÇE TAKİP ALANLARI" title="Bahçede önce nereye bakmalısın?" hint="Haritada çizdiğin bölgeler">
+                  <PlantTopicFold tone="teal" kicker="BAHÇE TAKİP ALANLARI" title="Bahçede önce nereye bakmalısın?" hint="Haritada çizdiğin bölgeler">
                     <OrchardTrackingZonesPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold kicker="MEYVE YÜKÜ" title="Ağaçta ne kadar meyve var?" hint="Meyve sayımı ve hasat yükü">
+                  <PlantTopicFold tone="red" kicker="MEYVE YÜKÜ" title="Ağaçta ne kadar meyve var?" hint="Meyve sayımı ve hasat yükü">
                     <FruitLoadRadarPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold kicker="HASAT ZAMANI" title="Hasada ne kadar yakınız?" hint="Beklenen hasat penceresi">
+                  <PlantTopicFold tone="amber" kicker="HASAT ZAMANI" title="Hasada ne kadar yakınız?" hint="Beklenen hasat penceresi">
                     <HarvestReadinessPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold kicker="HASAT KALİTESİ" title="Ürünün ölçülen kalitesi ne durumda?" hint="Saha ve laboratuvar ölçümleri">
+                  <PlantTopicFold tone="brown" kicker="HASAT KALİTESİ" title="Ürünün ölçülen kalitesi ne durumda?" hint="Saha ve laboratuvar ölçümleri">
                     <OrchardQualityPanel field={field} />
                   </PlantTopicFold>
                 </>
