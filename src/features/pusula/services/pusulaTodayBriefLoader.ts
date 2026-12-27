@@ -13,6 +13,8 @@ import {
 } from './pusulaTodayBrief';
 import { buildNitrogenBrief } from '../../fertilizer-decision/nitrogenBrief';
 import { readAlmondYield, readOrganicMatter, readPistachioYield, readWalnutYield } from '../../fertilizer-decision/nitrogenYieldStore';
+import { fieldFactsSignature } from '../../field-results/fieldFactsStore';
+import { loadFieldFacts } from '../../field-results/fieldResults.service';
 import type { PusulaInsight } from '../../../assets/pusula/PusulaGuide';
 
 const DECISIONS_PREFIX = 'tp_pusula_decisions_v1:';
@@ -92,15 +94,16 @@ const nitrogenOf = (ref: FieldRef) => buildNitrogenBrief({
 });
 
 type Phrased = { headline?: string; actions?: string[] } | null;
-/** Azot miktarı yapay zekâya gönderilmez; rakam ve varsayım notu kural metninden gelir. */
-const aiItems = (brief: TodayBrief) => brief.items.filter((i) => i.source !== 'nitrogen');
+/** Azot miktarı ve bahçe sonuçları yapay zekâya gönderilmez; rakamlar kural metninden aynen gelir. */
+const isFixed = (item: { source: string }) => item.source === 'nitrogen' || item.source === 'field-result';
+const aiItems = (brief: TodayBrief) => brief.items.filter((i) => !isFixed(i));
 const aiSig = (brief: TodayBrief) => aiItems(brief).map((i) => i.id).join('|');
 function toInsight(brief: TodayBrief, phrased: Phrased): PusulaInsight {
   if (!phrased) return briefToInsight(brief, null);
   const queue = [...(phrased.actions ?? [])];
   return briefToInsight(brief, {
-    headline: brief.items[0]?.source === 'nitrogen' ? undefined : phrased.headline,
-    actions: brief.items.map((i) => (i.source === 'nitrogen' ? '' : queue.shift() ?? '')),
+    headline: brief.items[0] && isFixed(brief.items[0]) ? undefined : phrased.headline,
+    actions: brief.items.map((i) => (isFixed(i) ? '' : queue.shift() ?? '')),
   });
 }
 
@@ -133,7 +136,7 @@ async function phraseWithAi(brief: TodayBrief): Promise<Phrased> {
 type Cached = {
   at: number; date: string; insight: PusulaInsight; brief: TodayBrief;
   days: ForecastDay[]; fires: Array<{ distanceKm: number; direction?: string | null; acquiredAt: string }>;
-  decisionSig: string; aiCalls: number; nitrogenSig?: string; phrased?: Phrased;
+  decisionSig: string; aiCalls: number; nitrogenSig?: string; factsSig?: string; phrased?: Phrased;
 };
 
 const decisionSig = (events: DecisionLike[]) =>
@@ -154,6 +157,7 @@ export function readCachedTodayBrief(ref: FieldRef): Cached | null {
   if (!cached || Date.now() - cached.at >= BRIEF_TTL) return null;
   if (cached.decisionSig !== decisionSig(readDecisions(key))) return null;
   if ((cached.nitrogenSig ?? '') !== JSON.stringify(nitrogenOf(ref))) return null;
+  if ((cached.factsSig ?? 'null') !== fieldFactsSignature(ref.fieldId, ref.crop)) return null;
   return cached;
 }
 
@@ -176,6 +180,11 @@ export function loadTodayBrief(ref: FieldRef, options: { force?: boolean } = {})
     const fresh = prev && Date.now() - prev.at < BRIEF_TTL && prev.days.length > 0;
     const lat = ref.latitude, lng = ref.longitude;
     const hasCoords = lat != null && lng != null;
+    // Bahçe sonuçları yavaş kalırsa özet onları beklemez; hazır olunca bir sonraki açılışta girer.
+    const factsJob = Promise.race([
+      loadFieldFacts(ref),
+      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 9000)),
+    ]);
     const [days, fires] = fresh && prev
       ? [prev.days, prev.fires]
       : await Promise.all([
@@ -184,8 +193,9 @@ export function loadTodayBrief(ref: FieldRef, options: { force?: boolean } = {})
         ]);
     const decisions = readDecisions(key);
     const nitrogen = nitrogenOf(ref);
+    const facts = await factsJob;
     const brief = buildTodayBrief({
-      today: new Date(), crop: ref.crop, fieldName: ref.fieldName, days, fires, decisions, nitrogen,
+      today: new Date(), crop: ref.crop, fieldName: ref.fieldName, days, fires, decisions, nitrogen, facts,
     });
     if (!brief.items.length) return null;
 
@@ -204,7 +214,7 @@ export function loadTodayBrief(ref: FieldRef, options: { force?: boolean } = {})
     const value: Cached = {
       at: fresh && prev ? prev.at : Date.now(), date: brief.date, insight, brief,
       days, fires: fires.map((f) => ({ distanceKm: f.distanceKm, direction: f.direction ?? null, acquiredAt: f.acquiredAt })),
-      decisionSig: decisionSig(decisions), aiCalls, nitrogenSig: JSON.stringify(nitrogen), phrased,
+      decisionSig: decisionSig(decisions), aiCalls, nitrogenSig: JSON.stringify(nitrogen), factsSig: JSON.stringify(facts), phrased,
     };
     try { window.localStorage.setItem(BRIEF_PREFIX + key, JSON.stringify(value)); } catch { /* dolu */ }
     return value;

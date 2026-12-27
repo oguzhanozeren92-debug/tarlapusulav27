@@ -1,4 +1,5 @@
 import { supabase } from '../../../supabaseClient';
+import { clearFieldFacts } from '../../field-results/fieldFactsStore';
 
 export type HarvestQualityMeasurements = {
   protein_pct?: number | null;
@@ -123,5 +124,6 @@ export async function saveHarvestQualityMeasurement(input: {
     .select('id,field_id,year,crop,harvest_date,measured_at,protein_pct,moisture_pct,hectoliter_kg_hl,brix,fruit_size_mm,fruit_weight_g,custom_metrics,notes,source,created_at')
     .single();
   if (error) throw error;
+  clearFieldFacts(String(data.field_id));
   return normalizeRow(data);
 }

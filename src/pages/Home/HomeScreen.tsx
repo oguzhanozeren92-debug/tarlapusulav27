@@ -1706,8 +1706,22 @@ export default function HomeScreen(props: HomeScreenProps) {
                       setFieldStatusOpen(true);
                     },
                   })) : []),
+                // Bahçe sonuçları: dokununca Tarla Durumu'nun Bitki sekmesi açılır.
                 ...(todayBrief ? todayBrief.brief.items
-                  .filter((item) => item.source !== 'decision' && item.source !== 'nitrogen')
+                  .filter((item) => item.source === 'field-result')
+                  .map((item) => ({
+                    key: `today:${item.id}`, badge: item.tone === 'danger' ? 'ACİL' : item.tone === 'warning' ? 'BU HAFTA' : 'BAHÇE SONUCU',
+                    title: item.title, detail: `${item.action}${item.when ? ` (${item.when})` : ''}`,
+                    rank: item.tone === 'danger' ? 492 : item.tone === 'warning' ? 421 : 405,
+                    open: () => {
+                      setTodayPanelOpen(false);
+                      setFieldStatusInitialTab('plant');
+                      setFieldStatusInitialActionTarget(null);
+                      setFieldStatusOpen(true);
+                    },
+                  })) : []),
+                ...(todayBrief ? todayBrief.brief.items
+                  .filter((item) => !['decision', 'nitrogen', 'field-result'].includes(item.source))
                   .slice(0, 2)
                   .map((item) => ({
                     key: `today:${item.id}`,

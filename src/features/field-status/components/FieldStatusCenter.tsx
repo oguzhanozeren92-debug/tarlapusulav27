@@ -50,6 +50,7 @@ import OrchardTrackingZonesPanel from '../../orchard-tracking-zones/components/O
 import FruitLoadRadarPanel from '../../orchard-fruit-load/components/FruitLoadRadarPanel';
 import HarvestReadinessPanel from '../../orchard-harvest-readiness/components/HarvestReadinessPanel';
 import OrchardQualityPanel from '../../orchard-quality/components/OrchardQualityPanel';
+import { useFieldTopicResults } from '../../field-results/useFieldTopicResults';
 import SoilProfileChart from './SoilProfileChart';
 import { IrrigationAgronomyCards, RiskAgronomyCards, SummaryAgronomyCards, useAgronomyActivities } from './FieldAgronomyCards';
 import type { FieldSeason } from '../../../types';
@@ -176,14 +177,14 @@ function FoldIcon({ text }: { text: string }) {
   return <i className="tp-fold-icon" aria-hidden="true"><Icon size={18} /></i>;
 }
 
-/** Bitki sekmesinde tek başlık: dokununca açılır, içerik yalnız açıkken yüklenir (gereksiz istek olmaz). */
-function PlantTopicFold({ tone, kicker, title, hint, children }: { tone: string; kicker: string; title: string; hint: string; children: ReactNode }) {
+/** Bitki sekmesinde tek başlık: net sonuç kapalıyken de görünür, ayrıntı dokununca açılır. */
+function PlantTopicFold({ tone, result, loading, kicker, title, hint, children }: { tone: string; result?: string; loading?: boolean; kicker: string; title: string; hint: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="tp-field-status-detail-fold" data-tone={tone} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>
         <FoldIcon text={`${kicker} ${title}`} />
-        <span><small>{kicker}</small><strong>{title}</strong><em>{hint}</em></span>
+        <span><small>{kicker}</small><strong>{title}</strong>{result ? <em className="is-result">{result}</em> : <em>{loading ? 'Sonuç hazırlanıyor…' : hint}</em>}</span>
         <ChevronRight size={18} />
       </summary>
       {open ? <div className="tp-field-status-detail-fold-body tp-plant-topic-body">{children}</div> : null}
@@ -928,6 +929,7 @@ export default function FieldStatusCenter({
 
   const fieldName = String(field?.name ?? 'Tarlan').trim() || 'Tarlan';
   const cropName = String(field?.crop ?? '').trim();
+  const topics = useFieldTopicResults(field, open && String(field?.cropCycle ?? field?.crop_cycle ?? 'annual') === 'perennial');
   const cropCycle = String(field?.cropCycle ?? field?.crop_cycle ?? 'annual') === 'perennial'
     ? 'perennial'
     : 'annual';
@@ -2393,22 +2395,22 @@ export default function FieldStatusCenter({
 
               {field && !field.demo && (field.cropCycle ?? 'annual') === 'perennial' ? (
                 <>
-                  <PlantTopicFold tone="blue" kicker="KIŞ DİNLENMESİ" title="Ağaç yeterince soğuk gördü mü?" hint="Bu kış biriken soğuklama">
+                  <PlantTopicFold tone="blue" result={topics.lines.chill} loading={topics.loading} kicker="KIŞ DİNLENMESİ" title="Ağaç yeterince soğuk gördü mü?" hint="Bu kış biriken soğuklama">
                     <OrchardChillPanel field={field} chillOnly />
                   </PlantTopicFold>
-                  <PlantTopicFold tone="violet" kicker="ÇİÇEKLENME HAVA KONTROLÜ" title="Çiçeklenmede hava uygun mu?" hint="Tozlaşma için hava penceresi">
+                  <PlantTopicFold tone="violet" result={topics.lines.bloom} loading={topics.loading} kicker="ÇİÇEKLENME HAVA KONTROLÜ" title="Çiçeklenmede hava uygun mu?" hint="Tozlaşma için hava penceresi">
                     <PollinationWindowPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold tone="teal" kicker="BAHÇE TAKİP ALANLARI" title="Bahçede önce nereye bakmalısın?" hint="Haritada çizdiğin bölgeler">
+                  <PlantTopicFold tone="teal" result={topics.lines.zones} loading={topics.loading} kicker="BAHÇE TAKİP ALANLARI" title="Bahçede önce nereye bakmalısın?" hint="Haritada çizdiğin bölgeler">
                     <OrchardTrackingZonesPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold tone="red" kicker="MEYVE YÜKÜ" title="Ağaçta ne kadar meyve var?" hint="Meyve sayımı ve hasat yükü">
+                  <PlantTopicFold tone="red" result={topics.lines.fruit} loading={topics.loading} kicker="MEYVE YÜKÜ" title="Ağaçta ne kadar meyve var?" hint="Meyve sayımı ve hasat yükü">
                     <FruitLoadRadarPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold tone="amber" kicker="HASAT ZAMANI" title="Hasada ne kadar yakınız?" hint="Beklenen hasat penceresi">
+                  <PlantTopicFold tone="amber" result={topics.lines.harvest} loading={topics.loading} kicker="HASAT ZAMANI" title="Hasada ne kadar yakınız?" hint="Beklenen hasat penceresi">
                     <HarvestReadinessPanel field={field} />
                   </PlantTopicFold>
-                  <PlantTopicFold tone="brown" kicker="HASAT KALİTESİ" title="Ürünün ölçülen kalitesi ne durumda?" hint="Saha ve laboratuvar ölçümleri">
+                  <PlantTopicFold tone="brown" result={topics.lines.quality} loading={topics.loading} kicker="HASAT KALİTESİ" title="Ürünün ölçülen kalitesi ne durumda?" hint="Saha ve laboratuvar ölçümleri">
                     <OrchardQualityPanel field={field} />
                   </PlantTopicFold>
                 </>

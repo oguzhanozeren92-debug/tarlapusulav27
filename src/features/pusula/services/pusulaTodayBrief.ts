@@ -13,6 +13,7 @@
  *  - Sonuç tarla+gün başına önbelleğe alınır (kota dostu).
  */
 import type { PusulaInsight } from '../../../assets/pusula/PusulaGuide';
+import { resultItems, type FieldFacts } from '../../field-results/fieldResults';
 import type { NitrogenBrief } from '../../fertilizer-decision/nitrogenBrief';
 import { calendarForCrop, entryMonths, type PestEntry } from '../../pest-calendar/data/pestCalendar';
 
@@ -62,6 +63,8 @@ export type BriefInput = {
   fires?: NearbyFireLike[] | null;
   decisions?: DecisionLike[] | null;
   nitrogen?: NitrogenBrief | null;
+  /** Bahçe kayıtlarının birbirine bağlanmış net sonuçları. */
+  facts?: FieldFacts | null;
 };
 
 export type TodayBrief = {
@@ -298,6 +301,19 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
     items.push({ id: n.id, priority: 76, tone: 'info', title: `${n.title}.`, action: n.action, when: n.when, source: 'nitrogen' });
   }
 
+  // Kış soğuğu, çiçek, su stresi ve hasat: hava ile birlikte net sonuç.
+  if (input.facts) {
+    const results = resultItems(input.facts,
+      input.days.map((d) => ({ date: d.date, tmin: d.tmin, rain: d.rain, workable: isWorkableDay(d) })), input.today, (iso) => dayLabel(iso, todayIso));
+    // Çiçekteki don sonucu ayrıntılıdır; aynı gecenin genel don maddesini tekrar etme.
+    if (results.some((i) => i.id === 'resultbloom-frost')) {
+      const at = items.findIndex((i) => i.source === 'frost');
+      if (at >= 0) { results.find((i) => i.id === 'resultbloom-frost')!.action = items[at].action; items.splice(at, 1); }
+    }
+    if (results.length) sources.add('Bahçe kayıtların');
+    items.push(...results.map((i) => ({ ...i, source: 'field-result' })));
+  }
+
   // 7) Hiçbir uyarı yoksa yine de bu haftaya özel bir iş öner
   const hasAction = items.some((i) => i.tone !== 'info' || i.source === 'pest-calendar');
   if ((!hasAction || items.length < 3) && hasForecast) {
@@ -331,7 +347,10 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
       seen.add(key);
       return true;
     });
-  const shown = new Set(ordered.filter((i) => i.source !== 'nitrogen').slice(0, 4));
+  // En önemli bahçe sonucu da her zaman kalır.
+  const others = ordered.filter((i) => i.source !== 'nitrogen');
+  const topResult = others.find((i) => i.source === 'field-result');
+  const shown = new Set(topResult ? [topResult, ...others.filter((i) => i !== topResult).slice(0, 3)] : others.slice(0, 4));
 
   return {
     date: todayIso,

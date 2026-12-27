@@ -1,4 +1,5 @@
 import { supabase } from '../../../supabaseClient';
+import { clearFieldFacts } from '../../field-results/fieldFactsStore';
 import type {
   OrchardPilotCropKey,
   OrchardTreeLoadLevel,
@@ -191,6 +192,7 @@ export async function saveOrchardTree(input: {
     : await query.insert(payload).select('*').single();
 
   if (response.error) throw response.error;
+  clearFieldFacts(fieldId);
   return treeFromRow(response.data);
 }
 
@@ -238,5 +240,6 @@ export async function saveOrchardTreeObservation(input: {
     .single();
 
   if (error) throw error;
+  clearFieldFacts(fieldId);
   return observationFromRow(data);
 }

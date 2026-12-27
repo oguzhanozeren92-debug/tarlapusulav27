@@ -2119,3 +2119,4 @@ html body .tp-field-status-head-copy:not(#_) > :is(span, small) { color: #e3f3e8
 html body .tp-field-status-tabs button.active[data-tone]:not(#_) { border-color: var(--tp-fg) !important; background: var(--tp-fg) !important; color: #fff !important; }
 .tp-field-status-detail-fold .tp-fold-icon:not(#_) { background: var(--tp-fg); box-shadow: none; }
 .tp-field-status-detail-fold .tp-fold-icon:not(#_) svg { color: #fff !important; stroke: #fff; }
+.tp-field-status-detail-fold > summary em.is-result:not(#_) { color: var(--tp-fg) !important; display: block; overflow: visible; font-size: 14px; font-weight: 750; line-height: 1.3; text-overflow: clip; white-space: normal; -webkit-line-clamp: none; }
