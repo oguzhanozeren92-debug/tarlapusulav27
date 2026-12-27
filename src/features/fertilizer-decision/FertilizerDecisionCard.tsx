@@ -1,3 +1,4 @@
+import { TileArt } from '../../components/visual/TileArt';
 import { TileText } from '../../components/visual/TileText';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FlaskConical } from 'lucide-react';
@@ -144,7 +145,7 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
     <div className="tp-field-status-summary-grid tp-spray-decision is-tone-brown">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <FlaskConical size={18} />
-        <span><small>Gübre</small>{almond?.status === 'ok' ? (
+        <span><TileArt name="gubre" /><small>Gübre</small>{almond?.status === 'ok' ? (
           <TileText text={`Dekara ~${Math.round(almond.applyKgDa)} kg azot`} sub={`~${Math.round(almond.ureaKgDa)} kg üre · ${almond.season}${almond.yieldSource === 'default' ? ' · 100 kg iç verim varsayımı' : ''} · ${decision.short}`} />
         ) : walnut?.status === 'ok' ? (
           <TileText text={`Dekara ~${Math.round(walnut.drip.nKgDa)} kg azot (damla)`} sub={`serpmede ~${Math.round(walnut.broadcast.nKgDa)} kg · ${walnut.season}${walnut.yieldSource === 'default' ? ' · 200 kg verim varsayımı' : ''} · ${decision.short}`} />

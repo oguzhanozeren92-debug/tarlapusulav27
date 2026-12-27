@@ -1,3 +1,4 @@
+import { TileArt } from '../../../components/visual/TileArt';
 import { TileText } from '../../../components/visual/TileText';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Fingerprint, Flame, Satellite, Thermometer } from 'lucide-react';
@@ -123,7 +124,7 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
         }}
       >
         <Satellite size={18} />
-        <span><small>Uzaydan</small><TileText text={tileText} /></span>
+        <span><TileArt name="uzaydan" /><small>Uzaydan</small><TileText text={tileText} /></span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
     </div>

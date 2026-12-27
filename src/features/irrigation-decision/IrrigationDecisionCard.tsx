@@ -1,3 +1,4 @@
+import { TileArt } from '../../components/visual/TileArt';
 import { TileText } from '../../components/visual/TileText';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Droplets } from 'lucide-react';
@@ -96,7 +97,7 @@ export default function IrrigationDecisionCard({ field, perennial, stageKey, sta
     <div className="tp-field-status-summary-grid tp-spray-decision is-tone-blue">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Droplets size={18} />
-        <span><small>Sulama</small><TileText text={decision?.short ?? 'Toprak suyu hesaplanıyor…'} /></span>
+        <span><TileArt name="sulama" /><small>Sulama</small><TileText text={decision?.short ?? 'Toprak suyu hesaplanıyor…'} /></span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
       {open && decision && v ? (

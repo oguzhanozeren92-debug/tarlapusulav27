@@ -1,3 +1,4 @@
+import { TileArt } from '../../../components/visual/TileArt';
 import { TileText } from '../../../components/visual/TileText';
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -144,6 +145,17 @@ const EMPTY_SIGNALS: FieldScientificSignals = {
 };
 
 /** Katlanır başlıkların renkli ikonu: başlık metnine göre seçilir. */
+/** Kutu sayısı tekse "Diğer başlıklar" boş kalan yeri doldursun. */
+function watchTileParity(node: HTMLElement | null) {
+  if (!node || typeof ResizeObserver === 'undefined') return;
+  const update = () => {
+    const tiles = [...node.querySelectorAll<HTMLElement>(':scope > .tp-field-status-summary-grid > button')].filter((b) => b.offsetParent !== null);
+    node.classList.toggle('is-odd', tiles.length % 2 === 1);
+  };
+  update();
+  new ResizeObserver(update).observe(node);
+}
+
 function FoldIcon({ text }: { text: string }) {
   const t = text.toLocaleLowerCase('tr-TR');
   const Icon =
@@ -2031,7 +2043,7 @@ export default function FieldStatusCenter({
 
               {/* Yapılacaklar (risk, veri eksiği, hareketlilik) ana sayfadaki Bugün panelinde; burada tekrarlanmaz. */}
 
-              <section className="tp-summary-block" aria-label="Tarlanın durumu">
+              <section className="tp-summary-block" aria-label="Tarlanın durumu" ref={watchTileParity}>
                 <h3 className="tp-summary-block-title">TARLANIN DURUMU</h3>
                 {field ? (
                   <PlantSummaryCard
@@ -2070,7 +2082,7 @@ export default function FieldStatusCenter({
                   <button data-tone="green" type="button" onClick={() => setTab('plant')}>
                     <Leaf size={18} />
                     <span>
-                      <small>Bitki</small>
+                      <TileArt name="bitki" /><small>Bitki</small>
                       <strong>
                         {phenologyUsable && stageLabel
                           ? stageLabel
@@ -2091,29 +2103,29 @@ export default function FieldStatusCenter({
                   >
                     <Sprout size={18} />
                     <span>
-                      <small>Verim • Hasat • Kalite</small>
+                      <TileArt name="verim" /><small>Verim • Hasat • Kalite</small>
                       <strong>{yieldHarvestOverview.title}</strong>
                     </span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="brown" type="button" onClick={() => setTab('soil')}>
                     <LandPlot size={18} />
-                    <span><small>Toprak</small><strong>{soilProfile ? textureClass(soilProfile) : 'Tahmini profil'}</strong></span>
+                    <span><TileArt name="toprak" /><small>Toprak</small><strong>{soilProfile ? textureClass(soilProfile) : 'Tahmini profil'}</strong></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="blue" type="button" onClick={() => setTab('irrigation')}>
                     <Droplets size={18} />
-                    <span><small>Sulama</small><strong>{irrigationResult?.display?.headline ?? (irrigationStatus === 'loading' ? 'Hesaplanıyor…' : 'Sulama durumu')}</strong></span>
+                    <span><TileArt name="sulama" /><small>Sulama</small><strong>{irrigationResult?.display?.headline ?? (irrigationStatus === 'loading' ? 'Hesaplanıyor…' : 'Sulama durumu')}</strong></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="red" type="button" onClick={() => setTab('risk')}>
                     <AlertTriangle size={18} />
-                    <span><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} risk uyarısı` : 'Aktif risk yok'}</strong></span>
+                    <span><TileArt name="uyari" /><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} risk uyarısı` : 'Aktif risk yok'}</strong></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="slate" type="button" onClick={() => setTab('data')}>
                     <Database size={18} />
-                    <span><small>Veri</small><strong>{modelAlignment === null ? 'Kaynak durumu' : `Model uyumu ${Math.round(modelAlignment)}/100`}</strong></span>
+                    <span><TileArt name="veri" /><small>Veri</small><strong>{modelAlignment === null ? 'Kaynak durumu' : `Model uyumu ${Math.round(modelAlignment)}/100`}</strong></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="green"
@@ -2122,7 +2134,7 @@ export default function FieldStatusCenter({
                     aria-label={`Yabancı ot durumu: ${weedSummary}`}
                   >
                     <Sprout size={18} />
-                    <span><small>Yabancı ot</small><TileText text={weedSummary} /></span>
+                    <span><TileArt name="yabanciot" /><small>Yabancı ot</small><TileText text={weedSummary} /></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="slate"
@@ -2133,7 +2145,7 @@ export default function FieldStatusCenter({
                   >
                     <Tractor size={18} />
                     <span>
-                      <small>Tarlaya giriş</small>
+                      <TileArt name="giris" /><small>Tarlaya giriş</small>
                       <strong>
                         {field?.demo
                           ? 'Örnek tarlada hesaplanmaz'

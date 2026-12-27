@@ -1,6 +1,7 @@
 // Özet · Bitki kararı
 // Bitki sekmesindeki ayrı ayrı göstergeleri (gelişim dönemi, kış soğuklanması, uydu bitki ölçümü)
 // tek cümlelik bir karara bağlar. Kapalıyken tek satır; dokununca kısa gerekçe açılır.
+import { TileArt } from '../../../components/visual/TileArt';
 import { TileText } from '../../../components/visual/TileText';
 import { useMemo, useState } from 'react';
 import { ChevronRight, Leaf } from 'lucide-react';
@@ -82,7 +83,7 @@ export default function PlantSummaryCard({ field, perennial, stageKey, stageLabe
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Leaf size={18} />
         <span>
-          <small>Bitki</small>
+          <TileArt name="bitki" /><small>Bitki</small>
           <TileText text={decision.short} />
         </span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />

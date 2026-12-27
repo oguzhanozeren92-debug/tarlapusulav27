@@ -1,3 +1,4 @@
+import { TileArt } from '../../components/visual/TileArt';
 import { TileText } from '../../components/visual/TileText';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CheckCircle2, ChevronRight, CircleAlert, CircleHelp, Sprout, XCircle } from 'lucide-react';
@@ -78,7 +79,7 @@ export default function PlantingReadinessCard({ field, compact = false }: { fiel
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Sprout size={18} />
         <span>
-          <small>Ekim zamanı{crop ? ` · ${crop.label}` : ''}</small>
+          <TileArt name="ekim" /><small>Ekim zamanı{crop ? ` · ${crop.label}` : ''}</small>
           <TileText text={!crop ? 'Ne ekeceksin? Seç' : verdict ? verdict.short : loading ? 'Kontrol ediliyor…' : error ? 'Veri alınamadı' : '—'} />
         </span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
