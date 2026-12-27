@@ -51,6 +51,7 @@ const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
 const safeNumber = (value: unknown): number | null => {
+  if (value === null || value === undefined || value === '') return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 };
@@ -140,14 +141,13 @@ const calculateBBox = (geometry: ParcelGeometry) => {
   ];
 };
 
-const statisticsSize = (geometry: ParcelGeometry) => {
-  const box = calculateBBox(geometry);
-  if (!box) return { width: 256, height: 256 };
-  const metres = (deg: number, scale: number) => Math.round(clamp((Math.abs(deg) * 111320 * scale) / 10, 32, 512));
-  return {
-    width: metres(box[2] - box[0], Math.cos((((box[1] + box[3]) / 2) * Math.PI) / 180)),
-    height: metres(box[3] - box[1], 1),
-  };
+// 10 m Sentinel-2 pikselini CRS84 derecesine çevirir (enleme göre boylam düzeltmeli).
+const resolutionDegrees = (bbox: number[]) => {
+  const lat = (bbox[1] + bbox[3]) / 2;
+  const meters = 10;
+  const resy = meters / 111_320;
+  const resx = meters / (111_320 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  return { resx: Number(resx.toFixed(8)), resy: Number(resy.toFixed(8)) };
 };
 
 const makeBounds = (geometry: ParcelGeometry) => ({
@@ -224,10 +224,6 @@ const fetchSceneList = async (
   );
 
   return suitable;
-};
-
-const fetchLatestScene = async (...args: Parameters<typeof fetchSceneList>): Promise<CatalogScene | null> => {
-  try { return (await fetchSceneList(...args))[0] ?? null; } catch { return null; }
 };
 
 const NDVI_IMAGE_SCRIPT = `
@@ -389,12 +385,16 @@ const fetchImage = async (
   return responseToBase64(response);
 };
 
+// Tüm arama aralığı için günlük (P1D) istatistik: hem en son "parselde gerçekten
+// görünen" günü seçmek hem de o günün indekslerini almak için tek çağrı.
 const fetchStatistics = async (
   token: string,
   geometry: ParcelGeometry,
+  bbox: number[],
   timeRange: TimeRange,
   maxCloudCoverage: number,
 ) => {
+  const { resx, resy } = resolutionDegrees(bbox);
   const response = await fetch(STATISTICS_URL, {
     method: 'POST',
     headers: {
@@ -417,11 +417,9 @@ const fetchStatistics = async (
       },
       aggregation: {
         timeRange,
-        aggregationInterval: { of: 'P1D' },
-        // CRS84 koordinatlarında sayısal resx/resy derece olarak yorumlanabildiği için
-        // bazı parsellerde Sentinel Hub 1500 m/pixel sınırını aşıyordu.
-        // Örnek sayısı parselin 10 m'lik gerçek uydu hücresi kadardır; fazlası yalnız kota harcar.
-        ...statisticsSize(geometry),
+        aggregationInterval: { of: 'P1D', lastIntervalBehavior: 'EXTEND' },
+        resx,
+        resy,
         evalscript: INDEX_STATS_SCRIPT,
       },
     }),
@@ -453,41 +451,61 @@ const extractOutputStats = (item: any, outputId: string) => {
   };
 };
 
+const validFraction = (item: any) => {
+  const stats = item?.outputs?.ndvi?.bands?.B0?.stats;
+  const sampleCount = safeNumber(stats?.sampleCount) ?? 0;
+  const noDataCount = safeNumber(stats?.noDataCount) ?? 0;
+  const mean = safeNumber(stats?.mean);
+  if (sampleCount <= 0 || mean === null) return 0;
+  return Math.max(0, (sampleCount - noDataCount) / sampleCount);
+};
+
+const intervalDate = (item: any) =>
+  item?.interval?.from ? String(item.interval.from).slice(0, 10) : '';
+
+// Parsel dışı pikseller de "noData" sayıldığı için eşik, dönemdeki en açık güne
+// göre görecelidir: en açık günün en az %80'i kadar görünen en yeni gün seçilir.
+// Böylece kar / bulut gölgesi parseli kapattığı günler boş (şeffaf) harita üretmez.
+const pickClearDate = (data: any, allowedDates: Set<string> | null) => {
+  const intervals = (Array.isArray(data?.data) ? data.data : [])
+    .map((item: any) => ({ item, date: intervalDate(item), frac: validFraction(item) }))
+    .filter((x: any) => x.date && x.frac > 0 && (!allowedDates || allowedDates.has(x.date)));
+  if (!intervals.length) return null;
+  const best = Math.max(...intervals.map((x: any) => x.frac));
+  const good = intervals
+    .filter((x: any) => x.frac >= best * 0.8)
+    .sort((a: any, b: any) => b.date.localeCompare(a.date));
+  return good[0]?.date ?? null;
+};
+
 const rounded = (value: number | null, digits = 3) =>
   value === null ? null : Number(value.toFixed(digits));
 
-const extractStatistics = (data: any) => {
+const emptyStatistics = () => ({
+  latestImageDate: null as string | null,
+  ndviAverage: null as number | null,
+  ndviMin: null as number | null,
+  ndviMax: null as number | null,
+  ndmiAverage: null as number | null,
+  ndreAverage: null as number | null,
+  saviAverage: null as number | null,
+  gndviAverage: null as number | null,
+});
+
+const extractStatisticsForDate = (data: any, date: string | null) => {
+  if (!date) return emptyStatistics();
   const intervals = Array.isArray(data?.data) ? data.data : [];
+  const item = intervals.find((x: any) => intervalDate(x) === date);
+  if (!item || extractOutputStats(item, 'ndvi') === null) return emptyStatistics();
 
-  const valid = intervals.filter((item: any) =>
-    extractOutputStats(item, 'ndvi') !== null,
-  );
-
-  if (!valid.length) {
-    return {
-      latestImageDate: null,
-      ndviAverage: null,
-      ndviMin: null,
-      ndviMax: null,
-      ndmiAverage: null,
-      ndreAverage: null,
-      saviAverage: null,
-      gndviAverage: null,
-    };
-  }
-
-  const latest = valid[valid.length - 1];
-
-  const ndvi = extractOutputStats(latest, 'ndvi');
-  const ndmi = extractOutputStats(latest, 'ndmi');
-  const ndre = extractOutputStats(latest, 'ndre');
-  const savi = extractOutputStats(latest, 'savi');
-  const gndvi = extractOutputStats(latest, 'gndvi');
+  const ndvi = extractOutputStats(item, 'ndvi');
+  const ndmi = extractOutputStats(item, 'ndmi');
+  const ndre = extractOutputStats(item, 'ndre');
+  const savi = extractOutputStats(item, 'savi');
+  const gndvi = extractOutputStats(item, 'gndvi');
 
   return {
-    latestImageDate: latest.interval?.from
-      ? String(latest.interval.from).slice(0, 10)
-      : null,
+    latestImageDate: date,
     ndviAverage: rounded(ndvi?.mean ?? null),
     ndviMin: rounded(ndvi?.min ?? null),
     ndviMax: rounded(ndvi?.max ?? null),
@@ -612,31 +630,31 @@ const __handler = async (req: Request): Promise<Response> => {
       return jsonResponse({ success: true, dates, source: 'Sentinel-2 L2A', period: searchTimeRange });
     }
 
-    const selectedScene = await fetchLatestScene(
-      token,
-      geometry,
-      searchTimeRange,
-      maxCloudCoverage,
-    );
+    const [scenes, statisticsRaw] = await Promise.all([
+      fetchSceneList(token, geometry, searchTimeRange, maxCloudCoverage).catch(() => [] as CatalogScene[]),
+      fetchStatistics(token, geometry, bbox, searchTimeRange, maxCloudCoverage),
+    ]);
 
-    if (requestedDate && (!selectedScene || selectedScene.date !== requestedDate)) {
+    if (requestedDate && !scenes.some((scene) => scene.date === requestedDate)) {
       return jsonResponse({ success: false, message: 'Bu tarihte uygun uydu ölçümü bulunamadı.' });
     }
 
-    const imageTimeRange = selectedScene
-      ? buildDayTimeRange(selectedScene.date)
+    const catalogDates = scenes.length ? new Set(scenes.map((scene) => scene.date)) : null;
+    const clearDate = requestedDate || pickClearDate(statisticsRaw, catalogDates);
+    // İstatistik servisi yanıt vermezse eski davranış: kataloğun en yeni sahnesi.
+    const selectedDate = clearDate ?? scenes[0]?.date ?? null;
+    const selectedScene = selectedDate
+      ? scenes.find((scene) => scene.date === selectedDate) ?? null
+      : null;
+
+    const imageTimeRange = selectedDate
+      ? buildDayTimeRange(selectedDate)
       : searchTimeRange;
 
     // PusulaPDF can retrieve per-scene numerical indices without generating large
     // image payloads on every historical date (the image-only preview is separate).
     const statisticsOnly = body.statisticsOnly === true;
-    const [statisticsRaw, ndviBase64, trueColorBase64] = await Promise.all([
-      fetchStatistics(
-        token,
-        geometry,
-        imageTimeRange,
-        maxCloudCoverage,
-      ),
+    const [ndviBase64, trueColorBase64] = await Promise.all([
       statisticsOnly ? Promise.resolve(null) : fetchImage(
         token, geometry, imageTimeRange, maxCloudCoverage, NDVI_IMAGE_SCRIPT,
       ),
@@ -645,9 +663,8 @@ const __handler = async (req: Request): Promise<Response> => {
       ),
     ]);
 
-    const statistics = extractStatistics(statisticsRaw);
-    const latestImageDate =
-      selectedScene?.date ?? statistics.latestImageDate;
+    const statistics = extractStatisticsForDate(statisticsRaw, selectedDate);
+    const latestImageDate = selectedDate ?? statistics.latestImageDate;
 
     const health = healthFromNdvi(
       statistics.ndviAverage,
