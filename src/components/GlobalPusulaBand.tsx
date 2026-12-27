@@ -726,7 +726,9 @@ export default function GlobalPusulaBand({
     const current=fieldMemory.pending;
     if(current.module !== 'followup') fieldMemory.markSeen(current.id);
     setHasUnreadInsight(false);
-    setInsight(memoryEventAsInsight(current,String(fieldName??'')));
+    const memoryInsight = memoryEventAsInsight(current,String(fieldName??''));
+    // Zaten açık olan ekranı "aç" düğmesiyle önerme.
+    setInsight(memoryInsight.openAction?.screen === screen ? { ...memoryInsight, openAction: undefined } : memoryInsight);
     return true;
   };
   const [locationPermission, setLocationPermission] =

@@ -8,7 +8,17 @@ import type { CSSProperties } from 'react';
 import { addQuickCalendarReminder, calendarDateAfterDays } from '../../features/calendar/services/quickCalendar.service';
 import { createFieldOperation } from '../../features/field-operations/services/fieldOperation.service';
 
+import { CalendarPlus, ChevronDown, ChevronRight, CircleCheck, Info, OctagonAlert, ThumbsDown, ThumbsUp, TriangleAlert, X, type LucideIcon } from 'lucide-react';
+import { pusulaCardView, type PusulaTone } from '../../features/pusula/services/pusulaCardView';
 import './PusulaGuide.css';
+import './PusulaCard.css';
+
+const TONE: Record<PusulaTone, { label: string; icon: LucideIcon }> = {
+  danger: { label: 'Önemli', icon: OctagonAlert },
+  warning: { label: 'Dikkat', icon: TriangleAlert },
+  ok: { label: 'Yolunda', icon: CircleCheck },
+  info: { label: 'Bilgi', icon: Info },
+};
 
 const BODY_SRC =
   'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/compass-body.webp';
@@ -21,6 +31,8 @@ export type PusulaInsight = {
   id: string;
   gozlem: string;
   yonlendirme?: string;
+  /** Kartın rengi; verilmezse metindeki işaretlerden bulunur. */
+  tone?: PusulaTone;
   guven_skoru?: 'Yüksek' | 'Orta' | 'Düşük';
   puan_odulu?: number;
   /** All fields optional for backward compatibility with existing messages. */
@@ -134,7 +146,6 @@ export default function PusulaGuide({
 }: PusulaGuideProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [panelVisible, setPanelVisible] = useState(false);
-  const [typedText, setTypedText] = useState('');
   const [assetsReady, setAssetsReady] = useState(false);
   const [lastInsight, setLastInsight] = useState<PusulaInsight | null>(null);
   const [feedback, setFeedback] = useState<PusulaFeedbackValue | null>(null);
@@ -162,13 +173,7 @@ export default function PusulaGuide({
 
   const activeInsight = insight ?? lastInsight;
 
-  const fullText = useMemo(() => {
-    if (!activeInsight) return '';
-
-    return [activeInsight.gozlem, activeInsight.yonlendirme]
-      .filter(Boolean)
-      .join('\n\n');
-  }, [activeInsight]);
+  const card = useMemo(() => (activeInsight ? pusulaCardView(activeInsight) : null), [activeInsight]);
 
   useEffect(() => {
     const activeId = activeInsight?.id;
@@ -394,35 +399,6 @@ export default function PusulaGuide({
     };
   }, [anchorSelector, phase]);
 
-  useEffect(() => {
-    if (phase !== 'talk' && phase !== 'replay') return;
-    if (!fullText) return;
-
-    let cancelled = false;
-    let index = 0;
-    let timer = 0;
-
-    setTypedText('');
-
-    const write = () => {
-      if (cancelled) return;
-
-      index += 1;
-      setTypedText(fullText.slice(0, index));
-
-      if (index < fullText.length) {
-        timer = window.setTimeout(write, 24);
-      }
-    };
-
-    timer = window.setTimeout(write, 160);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [phase, fullText]);
-
   const returnToHeader = async (token: number) => {
     setPanelVisible(false);
     setPhase('back');
@@ -442,7 +418,6 @@ export default function PusulaGuide({
     keepOpenRef.current = false;
     setLastInsight(data);
     setPanelVisible(false);
-    setTypedText('');
     setShowDislikeReasons(false);
 
     await new Promise<void>((resolve) => {
@@ -474,22 +449,12 @@ export default function PusulaGuide({
     setPanelVisible(true);
     setPhase('talk');
 
-    const text = [data.gozlem, data.yonlendirme].filter(Boolean).join('\n\n');
-    await wait(Math.min(4200, Math.max(1900, text.length * 13)));
+    await wait(700);
 
     if (token !== runRef.current) return;
 
     setPhase('hold');
-    // An actionable suggestion stays open until the user closes it.
-    if (data.calendarAction?.fieldId || data.openAction || data.followUpAction?.fieldId) keepOpenRef.current = true;
-    // Kullanıcının minik 👍 / 👎 alanını rahatça kullanabilmesi için
-    // paneli önceki 2.3 saniyeden biraz daha uzun açık tutuyoruz.
-    await wait(14000);
-
-    if (token !== runRef.current) return;
-    if (keepOpenRef.current) return;
-
-    await returnToHeader(token);
+    // Kart kullanıcı kapatana kadar açık kalır.
   };
 
   useEffect(() => {
@@ -518,22 +483,11 @@ export default function PusulaGuide({
     setPanelVisible(true);
     setPhase('replay');
 
-    const text = [lastInsight.gozlem, lastInsight.yonlendirme]
-      .filter(Boolean)
-      .join('\n\n');
-
-    await wait(Math.min(4200, Math.max(1900, text.length * 13)));
+    await wait(700);
 
     if (token !== runRef.current) return;
 
     setPhase('hold');
-    if (lastInsight.calendarAction?.fieldId || lastInsight.openAction || lastInsight.followUpAction?.fieldId) keepOpenRef.current = true;
-    await wait(14000);
-
-    if (token !== runRef.current) return;
-    if (keepOpenRef.current) return;
-
-    await returnToHeader(token);
   };
 
   const closeMessage = () => {
@@ -562,10 +516,10 @@ export default function PusulaGuide({
   }, [phase]);
 
   const largeSize =
-    typeof window !== 'undefined' && window.innerWidth <= 600 ? 128 : 150;
+    typeof window !== 'undefined' && window.innerWidth <= 600 ? 92 : 112;
   const scale = largeSize / Math.max(anchor.size, 1);
   const dropDistance =
-    typeof window !== 'undefined' && window.innerWidth <= 600 ? 112 : 132;
+    typeof window !== 'undefined' && window.innerWidth <= 600 ? 66 : 84;
 
   const style = {
     '--pg-x': `${anchor.x}px`,
@@ -573,8 +527,10 @@ export default function PusulaGuide({
     '--pg-small': `${anchor.size}px`,
     '--pg-scale': String(scale),
     '--pg-drop': `${dropDistance}px`,
-    '--pg-panel-y': `${anchor.y + dropDistance + largeSize / 2 + 22}px`,
+    '--pg-panel-y': `${anchor.y + dropDistance + largeSize / 2 - 24}px`,
   } as CSSProperties;
+
+  const ToneIcon = TONE[card?.tone ?? 'info'].icon;
 
   return (
     <div
@@ -637,226 +593,201 @@ export default function PusulaGuide({
         </span>
       </button>
 
-      {panelVisible && activeInsight && (
-        <section className="pusula-guide__speech" aria-live="polite">
-          <button
-            type="button"
-            className="pusula-guide__close"
-            onClick={closeMessage}
-            aria-label="Pusula mesajını kapat"
-          >
-            ×
-          </button>
+      {panelVisible && <button type="button" className="tp-pc-scrim" aria-label="Pusula kartını kapat" tabIndex={-1} onClick={closeMessage} />}
 
-          <div className="pusula-guide__wave" aria-hidden="true">
-            {Array.from({ length: 23 }).map((_, index) => (
-              <i
-                key={index}
-                style={{ '--pg-bar': index } as CSSProperties}
-              />
-            ))}
-          </div>
-
-          <div className="pusula-guide__message">
-            <div className="pusula-guide__message-heading">
-              <strong>Pusula</strong>
-              <span>AI Tarım Rehberi</span>
+      {panelVisible && activeInsight && card && (
+        <section className={`pusula-guide__speech tp-pc is-${card.tone}`} role="dialog" aria-label="Pusula önerisi">
+          <header className="tp-pc-head">
+            <div className="tp-pc-top">
+              <span className="tp-pc-tone"><ToneIcon size={16} strokeWidth={2.5} aria-hidden="true" />{TONE[card.tone].label}</span>
+              <button type="button" className="pusula-guide__close" onClick={closeMessage} aria-label="Pusula mesajını kapat"><X size={19} aria-hidden="true" /></button>
             </div>
-
-            {phase === 'hold' ? (
-              <div className="pusula-guide__structured">
-                {(activeInsight.fieldName || activeInsight.observationDate) && (
-                  <div className="pusula-guide__context">
-                    {activeInsight.fieldName && <strong>{activeInsight.fieldName}</strong>}
-                    {activeInsight.observationDate && (
-                      <time>{/^\d{4}-\d{2}-\d{2}/.test(activeInsight.observationDate)
-                        ? new Date(activeInsight.observationDate.slice(0, 10) + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
-                        : activeInsight.observationDate}</time>
-                    )}
-                  </div>
+            <h2>{card.title}</h2>
+            {(activeInsight.fieldName || activeInsight.observationDate) && (
+              <p className="pusula-guide__context">
+                {activeInsight.fieldName && <strong>{activeInsight.fieldName}</strong>}
+                {activeInsight.observationDate && (
+                  <time>{/^\d{4}-\d{2}-\d{2}/.test(activeInsight.observationDate)
+                    ? new Date(activeInsight.observationDate.slice(0, 10) + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })
+                    : activeInsight.observationDate}</time>
                 )}
-                <div className="pusula-guide__section">
-                  <span className="pusula-guide__section-label">Gözlem</span>
-                  <p>{activeInsight.gozlem}</p>
-                </div>
-                {activeInsight.yonlendirme && (
-                  <div className="pusula-guide__section">
-                    <span className="pusula-guide__section-label">Ne yapabilirsin?</span>
-                    <p>{activeInsight.yonlendirme}</p>
-                  </div>
-                )}
-                {Boolean(activeInsight.sources?.length) && (
-                  <div className="pusula-guide__evidence">
-                    <span className="pusula-guide__section-label">Birlikte incelenen veriler</span>
-                    <p>{activeInsight.sources?.slice(0, 5).join(' · ')}</p>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <p className="pusula-guide__typing">
-                {typedText}
-                {(phase === 'talk' || phase === 'replay') &&
-                  typedText.length < fullText.length && (
-                    <span className="pusula-guide__cursor" aria-hidden="true" />
-                  )}
               </p>
             )}
+          </header>
 
-            {phase === 'hold' && (
-              <>
-                {(activeInsight.guven_skoru || !!activeInsight.puan_odulu) && (
-                  <div className="pusula-guide__meta">
-                    {activeInsight.guven_skoru && (
-                      <span>Güven: {activeInsight.guven_skoru}</span>
-                    )}
+          <div className="tp-pc-body">
+            <div className="pusula-guide__structured">
+              {card.detail && <p className="tp-pc-detail">{card.detail}</p>}
 
-                    {!!activeInsight.puan_odulu && (
-                      <span>+{activeInsight.puan_odulu} puan</span>
-                    )}
-                  </div>
-                )}
+              {card.actions.length > 0 && (
+                <div className="tp-pc-do">
+                  <h3>Ne yapabilirsin?</h3>
+                  <ul>
+                    {card.actions.map((action) => (
+                      <li key={action.text} className={action.tone ? `is-${action.tone}` : undefined}>
+                        <span aria-hidden="true"><ChevronRight size={16} strokeWidth={3} /></span>
+                        <p>{action.text}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-                {activeInsight.openAction && onOpenAction && (
-                  <div className="pusula-guide__open-action">
+              {card.reasons.length > 0 && (
+                <div className="tp-pc-why">
+                  <h3>Neden?</h3>
+                  <ul>{card.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+                </div>
+              )}
+            </div>
+
+            {activeInsight.openAction && onOpenAction && (
+              <button
+                type="button"
+                className="tp-pc-go"
+                onClick={() => onOpenAction(activeInsight.openAction!.screen, activeInsight.openAction!.contentId)}
+              >
+                {activeInsight.openAction.label}<ChevronRight size={18} aria-hidden="true" />
+              </button>
+            )}
+
+            {activeInsight.followUpAction?.fieldId && (
+              <div className="pusula-guide__calendar-action" aria-label="İşlem sonu gözlem">
+                <label htmlFor="pusula-followup-note">Tarlada ne değişti?</label>
+                <div className="pusula-guide__followup-options">
+                  {([
+                    ['improved', 'İyileşme var'],
+                    ['unchanged', 'Değişmedi'],
+                    ['worsened', 'Kötüleşti'],
+                    ['uncertain', 'Emin değilim'],
+                  ] as const).map(([value, label]) => (
                     <button
+                      key={value}
                       type="button"
-                      onClick={() => onOpenAction(activeInsight.openAction!.screen, activeInsight.openAction!.contentId)}
-                    >
-                      {activeInsight.openAction.label}
-                    </button>
-                  </div>
+                      disabled={followUpSaving || Boolean(followUpAnswer)}
+                      aria-pressed={followUpAnswer === value}
+                      onClick={() => void saveFollowUp(value)}
+                    >{followUpAnswer === value ? '✓ ' : ''}{label}</button>
+                  ))}
+                </div>
+                {!followUpAnswer && (
+                  <textarea
+                    id="pusula-followup-note"
+                    maxLength={450}
+                    rows={2}
+                    value={followUpNote}
+                    onChange={event => { keepOpenRef.current = true; setFollowUpNote(event.target.value); }}
+                    placeholder="İstersen kısa bir gözlem ekle (isteğe bağlı)"
+                  />
                 )}
+                {followUpMessage && <p role="status">{followUpMessage}</p>}
+                <small>Bu kayıt bir hastalık teşhisi değildir. Gözlemini daha sonra Tarla Defteri’nde inceleyebilirsin.</small>
+              </div>
+            )}
 
-                {activeInsight.followUpAction?.fieldId && (
-                  <div className="pusula-guide__calendar-action" aria-label="İşlem sonu gözlem">
-                    <label htmlFor="pusula-followup-note">Tarlada ne değişti?</label>
-                    <div className="pusula-guide__followup-options">
-                      {([
-                        ['improved', 'İyileşme var'],
-                        ['unchanged', 'Değişmedi'],
-                        ['worsened', 'Kötüleşti'],
-                        ['uncertain', 'Emin değilim'],
-                      ] as const).map(([value, label]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          disabled={followUpSaving || Boolean(followUpAnswer)}
-                          aria-pressed={followUpAnswer === value}
-                          onClick={() => void saveFollowUp(value)}
-                        >{followUpAnswer === value ? '✓ ' : ''}{label}</button>
-                      ))}
-                    </div>
-                    {!followUpAnswer && (
-                      <textarea
-                        id="pusula-followup-note"
-                        maxLength={450}
-                        rows={2}
-                        value={followUpNote}
-                        onChange={event => { keepOpenRef.current = true; setFollowUpNote(event.target.value); }}
-                        placeholder="İstersen kısa bir gözlem ekle (isteğe bağlı)"
-                      />
-                    )}
-                    {followUpMessage && <p role="status">{followUpMessage}</p>}
-                    <small>Bu kayıt bir hastalık teşhisi değildir. Gözlemini daha sonra Tarla Defteri’nde inceleyebilirsin.</small>
-                  </div>
-                )}
+            {activeInsight.calendarAction?.fieldId && (
+              <div className="pusula-guide__calendar-action">
+                <label htmlFor="pusula-plan-date">Planın tarihi</label>
+                <div className="pusula-guide__calendar-controls">
+                  <input
+                    id="pusula-plan-date"
+                    type="date"
+                    value={calendarDate}
+                    onChange={(event) => {
+                      keepOpenRef.current = true;
+                      setCalendarDate(event.target.value);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={calendarSaving || !calendarDate}
+                    onClick={() => void saveCalendarAction()}
+                  >
+                    <CalendarPlus size={18} aria-hidden="true" />{calendarSaving ? 'Ekleniyor…' : 'Takvime ekle'}
+                  </button>
+                </div>
+                {calendarMessage && <p role="status">{calendarMessage}</p>}
+              </div>
+            )}
 
-                {activeInsight.calendarAction?.fieldId && (
-                  <div className="pusula-guide__calendar-action">
-                    <label htmlFor="pusula-plan-date">Planın tarihi</label>
-                    <div className="pusula-guide__calendar-controls">
-                      <input
-                        id="pusula-plan-date"
-                        type="date"
-                        value={calendarDate}
-                        onChange={(event) => {
-                          keepOpenRef.current = true;
-                          setCalendarDate(event.target.value);
-                        }}
-                      />
-                      <button
-                        type="button"
-                        disabled={calendarSaving || !calendarDate}
-                        onClick={() => void saveCalendarAction()}
-                      >
-                        {calendarSaving ? 'Ekleniyor…' : 'Takvime ekle'}
-                      </button>
-                    </div>
-                    {calendarMessage && <p role="status">{calendarMessage}</p>}
-                  </div>
-                )}
+            {(Boolean(activeInsight.sources?.length) || activeInsight.guven_skoru || !!activeInsight.puan_odulu) && (
+              <details className="pusula-guide__evidence">
+                <summary><span>Birlikte incelenen veriler</span><ChevronDown size={16} aria-hidden="true" /></summary>
+                {Boolean(activeInsight.sources?.length) && <p>{activeInsight.sources?.slice(0, 5).join(' · ')}</p>}
+                {activeInsight.guven_skoru && <p>Güven: {activeInsight.guven_skoru}</p>}
+                {!!activeInsight.puan_odulu && <p>+{activeInsight.puan_odulu} puan</p>}
+              </details>
+            )}
 
-                <div className="pusula-guide__feedback">
-                  <span className="pusula-guide__feedback-label">
-                    {feedbackSaving
-                      ? 'Kaydediliyor…'
-                      : feedback
-                        ? 'Geri bildirimin alındı ✓'
-                        : 'Bu öneri nasıldı?'}
-                  </span>
+            <div className="pusula-guide__feedback">
+              <span className="pusula-guide__feedback-label">
+                {feedbackSaving
+                  ? 'Kaydediliyor…'
+                  : feedback
+                    ? 'Teşekkürler, aldım'
+                    : 'Bu öneri nasıldı?'}
+              </span>
 
-                  <div className="pusula-guide__feedback-actions">
+              <div className="pusula-guide__feedback-actions">
+                <button
+                  type="button"
+                  className={`pusula-guide__feedback-button pusula-guide__feedback-button--like${
+                    feedback?.liked === true ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={feedback?.liked === true}
+                  onClick={() => {
+                    setShowDislikeReasons(false);
+                    void submitFeedback(true);
+                    window.setTimeout(closeMessage, 280);
+                  }}
+                >
+                  <ThumbsUp size={16} aria-hidden="true" />
+                  Beğendim
+                </button>
+
+                <button
+                  type="button"
+                  className={`pusula-guide__feedback-button pusula-guide__feedback-button--dislike${
+                    feedback?.liked === false ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={feedback?.liked === false}
+                  onClick={() => {
+                    setShowDislikeReasons(true);
+                    void submitFeedback(
+                      false,
+                      feedback?.liked === false ? feedback.reason : null,
+                    );
+                  }}
+                >
+                  <ThumbsDown size={16} aria-hidden="true" />
+                  Beğenmedim
+                </button>
+              </div>
+
+              {showDislikeReasons && feedback?.liked === false && (
+                <div
+                  className="pusula-guide__feedback-reasons"
+                  aria-label="Beğenmeme nedeni"
+                >
+                  {feedbackReasonOptions.map((option) => (
                     <button
+                      key={option.value}
                       type="button"
-                      className={`pusula-guide__feedback-button pusula-guide__feedback-button--like${
-                        feedback?.liked === true ? ' is-selected' : ''
-                      }`}
-                      aria-pressed={feedback?.liked === true}
+                      className={
+                        feedback.reason === option.value ? 'is-selected' : ''
+                      }
+                      aria-pressed={feedback.reason === option.value}
                       onClick={() => {
-                        setShowDislikeReasons(false);
-                        void submitFeedback(true);
+                        void submitFeedback(false, option.value);
                         window.setTimeout(closeMessage, 280);
                       }}
                     >
-                      <span aria-hidden="true">👍</span>
-                      Beğendim
+                      {option.label}
                     </button>
-
-                    <button
-                      type="button"
-                      className={`pusula-guide__feedback-button pusula-guide__feedback-button--dislike${
-                        feedback?.liked === false ? ' is-selected' : ''
-                      }`}
-                      aria-pressed={feedback?.liked === false}
-                      onClick={() => {
-                        setShowDislikeReasons(true);
-                        void submitFeedback(
-                          false,
-                          feedback?.liked === false ? feedback.reason : null,
-                        );
-                      }}
-                    >
-                      <span aria-hidden="true">👎</span>
-                      Beğenmedim
-                    </button>
-                  </div>
-
-                  {showDislikeReasons && feedback?.liked === false && (
-                    <div
-                      className="pusula-guide__feedback-reasons"
-                      aria-label="Beğenmeme nedeni"
-                    >
-                      {feedbackReasonOptions.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          className={
-                            feedback.reason === option.value ? 'is-selected' : ''
-                          }
-                          aria-pressed={feedback.reason === option.value}
-                          onClick={() => {
-                            void submitFeedback(false, option.value);
-                            window.setTimeout(closeMessage, 280);
-                          }}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  ))}
                 </div>
-              </>
-            )}
+              )}
+            </div>
           </div>
         </section>
       )}

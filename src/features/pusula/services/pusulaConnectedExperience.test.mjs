@@ -10,11 +10,11 @@ const weather = file('../../../pages/Weather/WeatherHubScreen.tsx');
 test('Pusula displays meaningful Turkish paragraphs and a field/date header', () => {
   assert.match(guide, /className="pusula-guide__context"/);
   assert.match(guide, /className="pusula-guide__structured"/);
-  assert.match(guide, />Gözlem</);
+  assert.match(guide, /<h2>\{card\.title\}<\/h2>/);
   assert.match(guide, />Ne yapabilirsin\?</);
   assert.match(guide, />Birlikte incelenen veriler</);
   assert.match(guide, /toLocaleDateString\('tr-TR'/);
-  assert.match(guide, /join\('\\n\\n'\)/);
+  assert.match(guide, /pusulaCardView\(activeInsight\)/);
 });
 
 test('Multi-layer synthesis is the first choice and cannot be overruled by an active-layer hotspot', () => {

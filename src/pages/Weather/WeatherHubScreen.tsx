@@ -125,6 +125,7 @@ type WeatherHubScreenProps = {
 type WeatherPusulaInsight = {
   id: string;
   gozlem: string;
+  tone?: 'danger' | 'warning' | 'ok' | 'info';
   yonlendirme?: string;
   guven_skoru?: 'Yüksek' | 'Orta' | 'Düşük';
   fieldName?: string;
@@ -827,6 +828,8 @@ export default function WeatherHubScreen(props: WeatherHubScreenProps) {
       rootMoistureForPusula === null ? 'nrm' : rootMoistureForPusula.toFixed(3),
     ].join('-'),
     gozlem: weatherPusulaObservation,
+    tone: !hasWeatherData || !cropNameForPusula ? 'info' : frostSignal ? 'danger'
+      : stormSignal || rainChance >= 60 || majorityRain || sprayWindRisk || rainLikelyNext48h || modelsDisagree || surfaceMoistureLow || rootMoistureLow ? 'warning' : 'ok',
     yonlendirme: weatherPusulaGuidance,
     guven_skoru: weatherPusulaConfidence,
     fieldName: fieldNameForPusula,

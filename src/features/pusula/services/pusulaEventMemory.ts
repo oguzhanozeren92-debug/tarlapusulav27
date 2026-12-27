@@ -42,10 +42,14 @@ export function buildPusulaMemoryEvents(input:MemorySnapshot):PusulaMemoryEvent[
   if(!/weather|hava|open-meteo/i.test(clean(r.category??r.source)))continue;
   const created=ms(r.created_at??r.createdAt);
   if(!Number.isFinite(created)||created<t-36*3600000||created>t+60000)continue;
+  // Geçici bağlantı hatası bir tarla önerisi değildir; saklanıp sonradan gösterilmez.
+  if(/:error:/.test(clean(r.id,200))||/^hava verisini kontrol et$/i.test(clean(r.title))||/^hava verisi olmadan/i.test(clean(r.message??r.detail)))continue;
   const forecast=ms(r.data?.forecastAt??r.data?.forecast_at);
   // A frost warning without a forecast time could refer to yesterday's
   // already-passed minimum. Do not repeat it as a current Pusula risk.
   if(/don|frost/i.test(clean(r.title)+' '+clean(r.message))&&!Number.isFinite(forecast))continue;
+  // Tahmin saati olmayan uyarı yalnız yazıldığı gün için geçerlidir.
+  if(!Number.isFinite(forecast)&&created<t-18*3600000)continue;
   if(Number.isFinite(forecast)&&(forecast<t-12*3600000||forecast>t+72*3600000))continue;
   put({id:'weather:'+clean(r.id,90),module:'weather',
     title:clean(r.title)||'Hava tahmini uyarısı',
@@ -262,6 +266,7 @@ export function memoryEventAsInsight(e:PusulaMemoryEvent,fieldName:string){
   id:'pusula-memory:'+e.id,fieldName:clean(fieldName,80)||undefined,
   observationDate:e.recordedAt,
   gozlem:e.title+'\n'+e.detail,yonlendirme:e.action,
+  tone:e.priority>=100?'danger' as const:e.priority>=89?'warning' as const:'info' as const,
   guven_skoru:e.priority>=90?'Orta' as const:'Düşük' as const,
   sources:[e.source],
   calendarAction:e.module==='outcome'&&/kötüleşme/i.test(e.title)?{
