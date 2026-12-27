@@ -48,11 +48,3 @@
 @keyframes tpSkyFlash { 0%, 91%, 94%, 100% { opacity: 0; } 92%, 95% { opacity: .75; } }
 .tp-sky.is-still * { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tp-sky * { animation: none !important; } }
-
-/* Ana sayfa: gri fotoğrafın yerine tarlanın o anki gökyüzü. ":not(#_)" eski arka plan kurallarını aşmak içindir. */
-html body .tp-v1:not(#_)::before, html body .tp-v1 .tp-v1-header:not(#_)::before { display: none !important; }
-html body .tp-v1 .tp-v1-header:not(#_) { border-bottom-color: rgba(255, 255, 255, .3) !important; background: transparent !important; box-shadow: none !important; }
-html body .tp-v1:not(#_) { background: transparent !important; }
-.tp-sky.tp-home-sky { position: fixed; z-index: -1; }
-.tp-sky.tp-home-sky .tp-sky-land { height: 34%; }
-.tp-sky.tp-home-sky .tp-sky-puff { min-width: 210px; }

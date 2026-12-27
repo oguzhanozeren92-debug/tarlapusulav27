@@ -1,23 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { supabase } from '../supabaseClient';
+import { createPortal } from 'react-dom';
+import { Bell, ChevronRight, Info, MapPin, RefreshCw, Search, Trash2, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { collectPusulaContext } from '../services/pusulaContextRegistry';
-import {
-  getOrCreatePusulaDailyBrief,
-  getPusulaDailySection,
-} from '../services/pusulaDailyBrief';
+import { getOrCreatePusulaDailyBrief, getPusulaDailySection } from '../services/pusulaDailyBrief';
 import type { Field, Screen } from '../types';
+import { fetchMarketData, type MarketData, type MarketLocation } from '../services/marketPricesService';
 import {
-  fetchMarketData,
-  getFeaturedCropMarkets,
-  getLatestRowsByKey,
-  getFuelProvinceSummaries,
-  type MarketCropPrice,
-  type MarketData,
-  type MarketFertilizerPrice,
-  type MarketLocation,
-} from '../services/marketPricesService';
-import './MarketPricesScreen.css';
+  buildCropCards, buildFertilizers, buildFuel, familyIdOfCrop, fold, GROUP_LABELS, reachedAlarms,
+  type CropCard, type CropGroup, type Point, type PriceAlarm,
+} from '../features/market/marketView';
+import { MARKET_PHOTOS } from '../features/market/marketPhotos';
 import ClassicBottomNav from './ClassicBottomNav';
+import './MarketPricesScreen.css';
 
 type Props = {
   fields: Field[];
@@ -25,205 +19,9 @@ type Props = {
   screen?: Screen | string;
   setScreen?: (screen: Screen) => void;
 };
-
 type Tab = 'crop' | 'fuel' | 'fertilizer';
-
-
-const MARKET_ICON_BUCKET = 'market-icons';
-
-const MARKET_ICON_FILES = {
-  crop: 'product-prices.webp',
-  fuel: 'fuel-prices.webp',
-  fertilizer: 'fertilizer-prices.webp',
-  exchange: 'nearby-exchange.webp',
-  alarm: 'price-alarm.webp',
-  analysis: 'market-analysis.webp',
-} as const;
-
-const MARKET_ICON_FALLBACKS = {
-  crop: 'crop',
-  fuel: 'fuel',
-  fertilizer: 'fertilizer',
-  exchange: 'trend',
-  alarm: 'bell',
-  analysis: 'trend',
-} as const;
-
-function marketIconUrl(name: keyof typeof MARKET_ICON_FILES) {
-  return supabase.storage
-    .from(MARKET_ICON_BUCKET)
-    .getPublicUrl(MARKET_ICON_FILES[name])
-    .data.publicUrl;
-}
-
-function MarketImageIcon({
-  name,
-  size = 28,
-  className = '',
-}: {
-  name: keyof typeof MARKET_ICON_FILES;
-  size?: number;
-  className?: string;
-}) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <span
-        className={className}
-        aria-hidden="true"
-        style={{
-          width: size,
-          height: size,
-          display: 'grid',
-          placeItems: 'center',
-          flex: '0 0 auto',
-        }}
-      >
-        <Icon
-          name={MARKET_ICON_FALLBACKS[name]}
-          size={Math.max(16, Math.round(size * 0.72))}
-        />
-      </span>
-    );
-  }
-
-  return (
-    <img
-      src={marketIconUrl(name)}
-      alt=""
-      aria-hidden="true"
-      className={className}
-      onError={() => setFailed(true)}
-      style={{
-        width: size,
-        height: size,
-        objectFit: 'contain',
-        flex: '0 0 auto',
-        display: 'block',
-      }}
-    />
-  );
-}
-
-const TURKISH_PRODUCT_WORD_FIXES: Array<[RegExp, string]> = [
-  [/\bBUGDAY\b/g, 'BUĞDAY'],
-  [/\bYEMLIK\b/g, 'YEMLİK'],
-  [/\bYAGLIK\b/g, 'YAĞLIK'],
-  [/\bCEREZLIK\b/g, 'ÇEREZLİK'],
-  [/\bAYCICEGI\b/g, 'AYÇİÇEĞİ'],
-  [/\bFISTIGI\b/g, 'FISTIĞI'],
-  [/\bKOFTELIK\b/g, 'KÖFTELİK'],
-  [/\bNATUREL\b/g, 'NATÜREL'],
-  [/\bUZUM\b/g, 'ÜZÜM'],
-  [/\bCAVDAR\b/g, 'ÇAVDAR'],
-  [/\bSEFTALI\b/g, 'ŞEFTALİ'],
-  [/\bCEKIRDEK\b/g, 'ÇEKİRDEK'],
-  [/\bSEKER\b/g, 'ŞEKER'],
-  [/\bIC\b/g, 'İÇ'],
-];
-
-const repairTurkishEncoding = (value: unknown) => {
-  let text = String(value ?? '');
-
-  // TOBB kayıtlarının bir kısmı UTF-8 baytları ikinci kez yanlış çözülmüş
-  // biçimde geliyor. Özellikle Ğ / Ş karakterlerinde 0x9E / 0x9F kontrol
-  // karakterleri görülebiliyor: "BUÄ\u009eDAY", "EKMEKLÄ°K" vb.
-  // Hem gerçek kontrol karakterlerini hem Windows-1252 mojibake varyantlarını
-  // aynı kanonik Türkçe harfe çevir.
-  text = text
-    .replace(/Ä(?:\u009e|ž|)/g, 'Ğ')
-    .replace(/Ä(?:\u009f|Ÿ|)/g, 'ğ')
-    .replace(/Å(?:\u009e|ž|)/g, 'Ş')
-    .replace(/Å(?:\u009f|Ÿ|)/g, 'ş')
-    .replace(/Ä°/g, 'İ')
-    .replace(/Ä±/g, 'ı')
-    .replace(/Ãœ/g, 'Ü')
-    .replace(/Ã¼/g, 'ü')
-    .replace(/Ã–/g, 'Ö')
-    .replace(/Ã¶/g, 'ö')
-    .replace(/Ã‡/g, 'Ç')
-    .replace(/Ã§/g, 'ç')
-    .replace(/Â/g, '');
-
-  // Kaynaktan farklı bozuk byte dizisi gelirse ürün sözlüğü ikinci emniyet.
-  return text
-    .replace(/bu(?:.|[\u0080-\u009f]){0,3}day/gi, 'BUĞDAY')
-    .replace(/ekmekl(?:.|[\u0080-\u009f]){0,3}k/gi, 'EKMEKLİK')
-    .replace(/ya(?:.|[\u0080-\u009f]){0,3}l(?:.|[\u0080-\u009f]){0,3}k/gi, 'YAĞLIK')
-    .replace(/f(?:.|[\u0080-\u009f]){0,3}st(?:.|[\u0080-\u009f]){0,3}(?:.|[\u0080-\u009f]){0,3}i/gi, 'FISTIĞI')
-    .replace(/ay(?:.|[\u0080-\u009f]){0,3}i(?:.|[\u0080-\u009f]){0,3}e(?:.|[\u0080-\u009f]){0,3}i/gi, 'AYÇİÇEĞİ')
-    .replace(/(?:.|[\u0080-\u009f])erezlik/gi, 'ÇEREZLİK')
-    .replace(/k(?:.|[\u0080-\u009f])ftelik/gi, 'KÖFTELİK')
-    .replace(/nat(?:.|[\u0080-\u009f])rel/gi, 'NATÜREL')
-    .replace(/(?:.|[\u0080-\u009f])z(?:.|[\u0080-\u009f])m/gi, 'ÜZÜM')
-    .replace(/(?:.|[\u0080-\u009f])avdar/gi, 'ÇAVDAR')
-    .replace(/(?:.|[\u0080-\u009f])eftali/gi, 'ŞEFTALİ')
-    .replace(/(?:.|[\u0080-\u009f])ekirdek/gi, 'ÇEKİRDEK')
-    .replace(/(?:.|[\u0080-\u009f])eker/gi, 'ŞEKER')
-    .replace(/[\u0080-\u009f�]/g, '');
-};
-
-const formatCropName = (value: unknown) => {
-  let text = repairTurkishEncoding(value)
-    .replace(/\*+/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (!text) return '';
-
-  text = text.toLocaleUpperCase('tr-TR');
-  TURKISH_PRODUCT_WORD_FIXES.forEach(([pattern, replacement]) => {
-    text = text.replace(pattern, replacement);
-  });
-
-  text = text
-    .replace(/\(\s*(\d+)\s*\.\s*DERECE\s*\)/g, '($1. DERECE)')
-    .replace(/\s+([),])/g, '$1')
-    .replace(/([(/-])\s+/g, '$1')
-    .replace(/�/g, '');
-
-  const lower = text.toLocaleLowerCase('tr-TR');
-  return lower.replace(
-    /(^|[\s(/-])([a-zçğıöşü])/g,
-    (_match, prefix: string, letter: string) =>
-      `${prefix}${letter.toLocaleUpperCase('tr-TR')}`,
-  );
-};
-
-const formatMarketLabel = (value: unknown) => {
-  const text = repairTurkishEncoding(value)
-    .replace(/\*+/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/�/g, '')
-    .trim();
-
-  if (!text) return '';
-
-  const lower = text.toLocaleLowerCase('tr-TR');
-  return lower.replace(
-    /(^|[\s(/-])([a-zçğıöşü])/g,
-    (_match: string, prefix: string, letter: string) =>
-      `${prefix}${letter.toLocaleUpperCase('tr-TR')}`,
-  );
-};
-
-const normalize = (value: unknown) =>
-  formatCropName(value)
-    .toLocaleLowerCase('tr-TR')
-    .replace(/ı/g, 'i')
-    .replace(/ğ/g, 'g')
-    .replace(/ü/g, 'u')
-    .replace(/ş/g, 's')
-    .replace(/ö/g, 'o')
-    .replace(/ç/g, 'c')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
-const TURKISH_CROP_COLLATOR = new Intl.Collator('tr-TR', {
-  sensitivity: 'base',
-  numeric: true,
-});
+const ALARM_KEY = 'tp_market_price_alarms_v3';
+const DAY = 86_400_000;
 
 const cropNameOf = (field: Field) =>
   String(
@@ -268,530 +66,185 @@ const fieldLocation = (field?: Field | null): MarketLocation => {
   };
 };
 
-const formatPrice = (value?: number | null, digits = 2) => {
-  if (!Number.isFinite(Number(value))) return '—';
-
-  return new Intl.NumberFormat('tr-TR', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: digits,
-  }).format(Number(value));
+const tl = (value?: number | null, digits = 2) => (Number.isFinite(Number(value)) && value != null
+  ? new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: digits }).format(Number(value)) : '—');
+/** Büyük fiyatta kuruş okunmaz: 610 TL, 14,5 TL. */
+const price = (value: number) => tl(value, value >= 100 ? 0 : 2);
+const day = (value: string) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' }).format(new Date(value));
+const isOld = (value: string) => Date.now() - new Date(value).getTime() > 45 * DAY;
+const dated = (value: string) => (isOld(value)
+  ? new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(new Date(value)) : day(value));
+const readAlarms = (): PriceAlarm[] => {
+  try { const list = JSON.parse(window.localStorage.getItem(ALARM_KEY) ?? '[]'); return Array.isArray(list) ? list : []; } catch { return []; }
 };
+const toNumber = (text: string) => Number(text.replace(/\./g, '').replace(',', '.'));
 
-const formatCropPriceUnit = (value?: string | null) => {
-  const raw = String(value ?? '').trim();
-  if (!raw) return 'TL/kg';
-
-  const normalized = raw
-    .toLocaleLowerCase('tr-TR')
-    .replace(/₺/g, 'tl')
-    .replace(/\s+/g, '')
-    .replace(/litre|liter/g, 'l');
-
-  if (normalized === 'kg' || normalized === 'tl/kg' || normalized === 'tlkg') {
-    return 'TL/kg';
-  }
-
-  if (
-    normalized === 'ton' ||
-    normalized === 'tonne' ||
-    normalized === 'tl/ton' ||
-    normalized === 'tlton'
-  ) {
-    return 'TL/ton';
-  }
-
-  if (normalized === 'l' || normalized === 'lt' || normalized === 'tl/l' || normalized === 'tll') {
-    return 'TL/L';
-  }
-
-  return raw;
-};
-
-const formatDate = (value?: string | null) => {
-  if (!value) return 'Tarih yok';
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-
-  return new Intl.DateTimeFormat('tr-TR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date);
-};
-
-const ageDays = (value?: string | null) => {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  return Math.max(
-    0,
-    Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24)),
+/** `cost`: mazot ve gübrede artış çiftçinin aleyhinedir, kırmızı görünür. */
+function Change({ value, label, cost = false }: { value: number | null; label?: string; cost?: boolean }) {
+  if (value == null) return null;
+  const flat = Math.abs(value) < 0.5;
+  return (
+    <span className={`tp-mk-change ${flat ? 'is-flat' : (value > 0) !== cost ? 'is-up' : 'is-down'}`}>
+      {flat ? null : value > 0 ? <TrendingUp size={13} strokeWidth={2.6} /> : <TrendingDown size={13} strokeWidth={2.6} />}
+      {flat ? 'Değişmedi' : `%${tl(Math.abs(value), 1)}${label ? ` ${label}` : ''}`}
+    </span>
   );
-};
-
-const dateBadge = (value?: string | null) => {
-  const days = ageDays(value);
-
-  if (days === null) return { text: 'Tarih yok', tone: 'old' };
-  if (days <= 7) return { text: 'Güncel kayıt', tone: 'fresh' };
-  if (days <= 30) return { text: 'Yakın tarihli', tone: 'recent' };
-
-  return { text: 'Son kayıt', tone: 'old' };
-};
-
-function Icon({
-  name,
-  size = 18,
-}: {
-  name:
-    | 'crop'
-    | 'fuel'
-    | 'fertilizer'
-    | 'bell'
-    | 'pin'
-    | 'trend'
-    | 'refresh'
-    | 'source'
-    | 'chevron'
-    | 'info';
-  size?: number;
-}) {
-  const common = {
-    width: size,
-    height: size,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.8,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-  };
-
-  switch (name) {
-    case 'crop':
-      return (
-        <svg {...common}>
-          <path d="M12 21V7" />
-          <path d="M12 12c-4 0-6-2-7-5 4 0 6 2 7 5Z" />
-          <path d="M12 9c3.7 0 5.7-1.8 7-5-3.8 0-5.8 1.8-7 5Z" />
-          <path d="M6 21h12" />
-        </svg>
-      );
-    case 'fuel':
-      return (
-        <svg {...common}>
-          <path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16" />
-          <path d="M4 21h13" />
-          <path d="M8 7h5v4H8z" />
-          <path d="M16 8h2l2 2v7a2 2 0 0 1-4 0v-3" />
-        </svg>
-      );
-    case 'fertilizer':
-      return (
-        <svg {...common}>
-          <path d="M7 5h10l2 4-2 12H7L5 9l2-4Z" />
-          <path d="M9 5V3h6v2" />
-          <path d="M12 17v-6" />
-          <path d="M12 13c-2.5 0-4-1.2-4.7-3.4 2.5 0 4 1.1 4.7 3.4Z" />
-          <path d="M12 11c2.3 0 3.8-1 4.7-3.1-2.4 0-3.9 1-4.7 3.1Z" />
-        </svg>
-      );
-    case 'bell':
-      return (
-        <svg {...common}>
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          <path d="M10 21h4" />
-        </svg>
-      );
-    case 'pin':
-      return (
-        <svg {...common}>
-          <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-          <circle cx="12" cy="10" r="2.5" />
-        </svg>
-      );
-    case 'trend':
-      return (
-        <svg {...common}>
-          <path d="M4 18 10 12l4 4 6-8" />
-          <path d="M15 8h5v5" />
-        </svg>
-      );
-    case 'refresh':
-      return (
-        <svg {...common}>
-          <path d="M20 7v5h-5" />
-          <path d="M4 17v-5h5" />
-          <path d="M6.1 9a7 7 0 0 1 11.5-2L20 12M4 12l2.4 5a7 7 0 0 0 11.5-2" />
-        </svg>
-      );
-    case 'source':
-      return (
-        <svg {...common}>
-          <ellipse cx="12" cy="5" rx="7" ry="3" />
-          <path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5" />
-          <path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
-        </svg>
-      );
-    case 'info':
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 11v5M12 8h.01" />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...common}>
-          <path d="m9 18 6-6-6-6" />
-        </svg>
-      );
-  }
 }
 
-function MiniTrend({
-  rows,
-  unit,
-}: {
-  rows: Array<{ date: string; price: number }>;
-  unit: string;
-}) {
-  const data = [...rows]
-    .filter((item) => Number.isFinite(Number(item.price)))
-    .sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-    );
-
-  if (data.length < 2) {
-    return (
-      <div className="tp-market-mini-chart empty">
-        <span>Trend için yeterli geçmiş kayıt yok</span>
-      </div>
-    );
-  }
-
-  const width = 260;
-  const height = 86;
-  const pad = 7;
-
-  const prices = data.map((item) => Number(item.price));
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
-  const range = Math.max(0.0001, max - min);
-
-  const points = data
-    .map((item, index) => {
-      const x =
-        pad +
-        (index / Math.max(1, data.length - 1)) * (width - pad * 2);
-      const y =
-        height -
-        pad -
-        ((Number(item.price) - min) / range) * (height - pad * 2);
-
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  const first = prices[0];
-  const last = prices[prices.length - 1];
-  const change = first ? ((last - first) / first) * 100 : 0;
-
+function Trend({ points, unit }: { points: Point[]; unit: string }) {
+  if (points.length < 3) return null;
+  const W = 320; const H = 96; const values = points.map((p) => p.price); const min = Math.min(...values); const max = Math.max(...values);
+  const xy = points.map((p, i) => [6 + (i / (points.length - 1)) * (W - 12), H - 10 - ((p.price - min) / (max - min || 1)) * (H - 22)] as const);
+  const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+  const [lx, ly] = xy[xy.length - 1];
   return (
-    <div className="tp-market-mini-chart">
-      <div className="tp-market-mini-chart-head">
-        <span>{formatPrice(last)} {unit}</span>
-        <strong className={change >= 0 ? 'up' : 'down'}>
-          {change >= 0 ? '▲' : '▼'} %{formatPrice(Math.abs(change), 2)}
-        </strong>
-      </div>
-
-      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-        <polyline points={points} />
+    <div className="tp-mk-trend">
+      <div><b>Fiyatın seyri</b><span>En düşük {price(min)} · en yüksek {price(max)} {unit}</span></div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Fiyat grafiği">
+        <path d={`${line}L${lx} ${H}L6 ${H}Z`} className="is-area" /><path d={line} className="is-line" /><circle cx={lx} cy={ly} r="4.5" />
       </svg>
+      <div className="tp-mk-trend-days"><span>{day(points[0].date)}</span><span>{day(points[points.length - 1].date)}</span></div>
     </div>
   );
 }
 
-export default function MarketPricesScreen({
-  fields,
-  selectedFieldId = '',
-  screen = 'marketHub',
-  setScreen,
-}: Props) {
-  const realFields = useMemo(
-    () => fields.filter((field) => !(field as any).demo),
-    [fields],
+/** Miktar yaz, tutarı gör. */
+function Calculator({ label, unit, value }: { label: string; unit: string; value: number }) {
+  const [amount, setAmount] = useState('');
+  const n = toNumber(amount); const ok = Number.isFinite(n) && n > 0;
+  return (
+    <div className="tp-mk-calc">
+      <label><span>{label}</span><span className="tp-mk-input"><input inputMode="decimal" value={amount} placeholder="0" onChange={(e) => setAmount(e.target.value)} /><i>{unit}</i></span></label>
+      <p>{ok ? <><small>Yaklaşık tutar</small><b>{tl(n * value, 0)} TL</b></> : <small>Miktarı yaz, bu fiyattan tutarını göstereyim.</small>}</p>
+    </div>
   );
+}
 
+function CropSheet({ card, alarms, onAlarm, onRemoveAlarm, onClose }: {
+  card: CropCard; alarms: PriceAlarm[]; onAlarm: (product: string, target: number) => boolean; onRemoveAlarm: (id: string) => void; onClose: () => void;
+}) {
+  const [key, setKey] = useState(card.main.key);
+  const [target, setTarget] = useState('');
+  const [note, setNote] = useState('');
+  const v = card.varieties.find((x) => x.key === key) ?? card.main;
+  const mine = alarms.filter((a) => fold(a.product) === v.key);
+  const top = Math.max(...v.exchanges.map((e) => e.price));
+  const save = () => {
+    const n = toNumber(target);
+    if (!Number.isFinite(n) || n <= 0) { setNote('Hedef fiyatı yaz.'); return; }
+    if (n <= v.price) { setNote(`Şu anki fiyat ${price(v.price)} TL/kg. Bundan yüksek bir hedef yaz.`); return; }
+    if (onAlarm(v.name, n)) { setTarget(''); setNote('Kaydedildi. Piyasa ekranını her açtığında kontrol edip haber veririm.'); } else setNote('Kaydedilemedi, tekrar dene.');
+  };
+  return createPortal(
+    <div className="tp-mk-layer" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="tp-mk-sheet" role="dialog" aria-modal="true" aria-label={`${card.label} fiyatı`}>
+        <header className="tp-mk-cover">
+          <img src={MARKET_PHOTOS[card.photo]} alt="" />
+          <div><h2>{card.label}</h2><span>{v.label === 'Genel' ? 'Borsa fiyatı' : v.label}</span></div>
+          <button type="button" onClick={onClose} aria-label="Kapat"><X size={20} /></button>
+        </header>
+        <div className="tp-mk-sheet-body">
+          {card.varieties.length > 1 ? (
+            <div className="tp-mk-chips is-kinds" aria-label="Çeşit">
+              {card.varieties.map((x) => <button key={x.key} type="button" className={x.key === v.key ? 'active' : ''} onClick={() => { setKey(x.key); setNote(''); }}>{x.label}</button>)}
+            </div>
+          ) : null}
+          <div className={`tp-mk-now${isOld(v.date) ? ' is-old' : ''}`}>
+            <small>{isOld(v.date) ? 'Son kayıt eski' : 'Son borsa fiyatı'}</small>
+            <strong>{price(v.price)} <i>TL/kg</i></strong>
+            <p><Change value={v.change} label="son bir ayda" /><span>{dated(v.date)}</span></p>
+          </div>
+          <Trend points={v.trend} unit="TL" />
+          <h3>Hangi borsada kaça?</h3>
+          <ul className="tp-mk-places">
+            {v.exchanges.slice(0, 6).map((e) => (
+              <li key={e.name} className={isOld(e.date) ? 'is-old' : ''}>
+                <div><b>{e.name}</b><span>{e.km != null ? `${tl(e.km, 0)} km · ` : ''}{dated(e.date)}</span></div>
+                <div className="tp-mk-bar" aria-hidden="true"><i style={{ width: `${Math.max(12, (e.price / top) * 100)}%` }} /></div>
+                <strong>{price(e.price)} TL</strong>
+              </li>
+            ))}
+          </ul>
+          <Calculator key={v.key} label="Ne kadar satacaksın?" unit="kg" value={v.price} />
+          <div className="tp-mk-alarm">
+            <h3><Bell size={18} /> Fiyat alarmı</h3>
+            {mine.map((a) => (
+              <p key={a.id}><span>{a.triggeredAt ? 'Hedefe ulaştı: ' : 'Hedef: '}<b>{tl(a.targetPrice)} TL/kg</b></span>
+                <button type="button" onClick={() => onRemoveAlarm(a.id)} aria-label="Alarmı sil"><Trash2 size={16} /></button></p>
+            ))}
+            <div><span className="tp-mk-input"><input inputMode="decimal" value={target} placeholder="Hedef fiyat" onChange={(e) => setTarget(e.target.value)} /><i>TL/kg</i></span>
+              <button type="button" className="tp-mk-go" onClick={save}>Kur</button></div>
+            {note ? <small role="status">{note}</small> : null}
+          </div>
+        </div>
+      </section>
+    </div>, document.body);
+}
+
+function CropTile({ card, own, alarm, onOpen }: { card: CropCard; own: boolean; alarm: boolean; onOpen: () => void }) {
+  const v = card.main; const old = isOld(v.date);
+  return (
+    <button type="button" className={`tp-mk-tile${old ? ' is-old' : ''}${own ? ' is-own' : ''}`} onClick={onOpen}>
+      <span className="tp-mk-photo"><img src={MARKET_PHOTOS[card.photo]} alt="" loading="lazy" />{own ? <em>Senin ürünün</em> : null}{alarm ? <i><Bell size={13} /></i> : null}</span>
+      <b>{card.label}</b>
+      <small>{v.label === 'Genel' ? 'Borsa fiyatı' : v.label}</small>
+      <strong>{price(v.price)} <i>TL/kg</i></strong>
+      <span className="tp-mk-foot">{old ? <span>Son kayıt {dated(v.date)}</span> : <><Change value={v.change} /><span>{day(v.date)}</span></>}</span>
+    </button>
+  );
+}
+
+export default function MarketPricesScreen({ fields, selectedFieldId = '', screen = 'marketHub', setScreen }: Props) {
+  const realFields = useMemo(() => fields.filter((field) => !(field as any).demo), [fields]);
   const selectedField = useMemo(
-    () =>
-      realFields.find(
-        (field) => String(field.id) === String(selectedFieldId),
-      ) ??
-      realFields[0] ??
-      null,
+    () => realFields.find((field) => String(field.id) === String(selectedFieldId)) ?? realFields[0] ?? null,
     [realFields, selectedFieldId],
   );
-
-  const location = useMemo(
-    () => fieldLocation(selectedField),
-    [selectedField],
-  );
-
-  const fieldCrops = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          realFields
-            .map(cropNameOf)
-            .map(formatCropName)
-            .filter(Boolean),
-        ),
-      ),
-    [realFields],
-  );
+  const location = useMemo(() => fieldLocation(selectedField), [selectedField]);
 
   const [data, setData] = useState<MarketData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
   const [activeTab, setActiveTab] = useState<Tab>('crop');
-  const [selectedCrop, setSelectedCrop] = useState('');
-  const [alarmOpen, setAlarmOpen] = useState(false);
-  const [alarmProduct, setAlarmProduct] = useState('');
-  const [alarmTarget, setAlarmTarget] = useState('');
-  const [alarmMessage, setAlarmMessage] = useState('');
+  const [group, setGroup] = useState<CropGroup | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const [openId, setOpenId] = useState('');
+  const [city, setCity] = useState('');
+  const [alarms, setAlarms] = useState<PriceAlarm[]>(readAlarms);
+  const [reached, setReached] = useState<string[]>([]);
 
   const load = async () => {
     setLoading(true);
-    setMessage('');
-
-    try {
-      const result = await fetchMarketData(location);
-      setData(result);
-
-      if (result.dataSource === 'unavailable') {
-        setMessage(
-          'Güvenilir piyasa verisi henüz bağlı değil. TarlaPusula örnek fiyat üretmez; gerçek kaynak kaydı geldiğinde bu ekran otomatik dolar.',
-        );
-      }
-    } catch (error) {
-      setData(null);
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Piyasa verileri alınamadı.',
-      );
-    } finally {
-      setLoading(false);
-    }
+    try { setData(await fetchMarketData(location)); } catch { setData(null); } finally { setLoading(false); }
   };
+  useEffect(() => { void load(); }, [location.city, location.district, location.latitude, location.longitude]);
 
-  useEffect(() => {
-    void load();
-  }, [
-    location.city,
-    location.district,
-    location.latitude,
-    location.longitude,
-  ]);
+  const cards = useMemo(() => buildCropCards(data?.cropPrices ?? [], { lat: location.latitude, lng: location.longitude }), [data, location]);
+  const ownNames = useMemo(() => [...new Set(realFields.map(cropNameOf).filter(Boolean))], [realFields]);
+  const ownIds = useMemo(() => new Set(ownNames.map(familyIdOfCrop).filter((id): id is string => Boolean(id))), [ownNames]);
+  const ownCards = useMemo(() => {
+    const first = familyIdOfCrop(selectedField ? cropNameOf(selectedField) : '');
+    return cards.filter((c) => ownIds.has(c.id)).sort((a, b) => Number(b.id === first) - Number(a.id === first));
+  }, [cards, ownIds, selectedField]);
+  const missing = data?.cropPrices.length ? ownNames.filter((n) => !cards.some((c) => c.id === familyIdOfCrop(n))) : [];
+  const shown = useMemo(() => {
+    const q = fold(query);
+    return cards.filter((c) => (group === 'all' || c.group === group) && (!q || fold(`${c.label} ${c.varieties.map((v) => v.name).join(' ')}`).includes(q)))
+      .sort((a, b) => Number(ownIds.has(b.id)) - Number(ownIds.has(a.id)) || Number(isOld(a.main.date)) - Number(isOld(b.main.date))
+        || (group === 'all' ? Object.keys(GROUP_LABELS).indexOf(a.group) - Object.keys(GROUP_LABELS).indexOf(b.group) : 0)
+        || b.varieties.reduce((n, v) => n + v.count, 0) - a.varieties.reduce((n, v) => n + v.count, 0));
+  }, [cards, group, query, ownIds]);
+  const groups = (Object.keys(GROUP_LABELS) as CropGroup[]).filter((g) => cards.some((c) => c.group === g));
 
-  const cropOptions = useMemo(() => {
-    /*
-     * Dropdown yalnızca gerçek piyasa kaydı bulunan ürünlerden oluşur.
-     * Tarladaki ürün fiyat kaydı yoksa listeye eklenmez.
-     */
-    const fromMarket =
-      data?.cropPrices
-        .map((row) => formatCropName(row.product))
-        .filter(Boolean) ?? [];
+  const fuels = useMemo(() => buildFuel(data?.fuelPrices ?? []), [data]);
+  const localFuel = fuels.find((f) => fold(f.city) === fold(location.city)) ?? null;
+  const fuel = fuels.find((f) => f.city === city) ?? localFuel ?? fuels[0] ?? null;
+  const fertilizers = useMemo(() => buildFertilizers(data?.fertilizerPrices ?? []), [data]);
+  const nitrogen = fertilizers.filter((f) => f.nitrogenKg != null).sort((a, b) => a.nitrogenKg! - b.nitrogenKg!);
+  const open = cards.find((c) => c.id === openId) ?? null;
 
-    return Array.from(new Set(fromMarket)).sort((a, b) =>
-      TURKISH_CROP_COLLATOR.compare(a, b),
-    );
-  }, [data]);
-
-  useEffect(() => {
-    if (selectedCrop) return;
-
-    const preferred =
-      fieldCrops.find((crop) =>
-        cropOptions.some(
-          (option) => normalize(option) === normalize(crop),
-        ),
-      ) ??
-      cropOptions[0] ??
-      '';
-
-    setSelectedCrop(preferred);
-    setAlarmProduct(preferred);
-  }, [cropOptions, fieldCrops, selectedCrop]);
-
-  const cropRows = useMemo(
-    () =>
-      (data?.cropPrices ?? []).filter(
-        (row) => normalize(row.product) === normalize(selectedCrop),
-      ),
-    [data, selectedCrop],
-  );
-
-  const latestMarketRows = useMemo(
-    () => getLatestRowsByKey(cropRows, (row) => row.marketName),
-    [cropRows],
-  );
-
-  const featuredMarkets = useMemo(() => {
-    const raw = getFeaturedCropMarkets(
-      latestMarketRows,
-      location,
-      selectedCrop,
-    );
-
-    const unique = new Map<string, MarketCropPrice>();
-
-    raw.forEach((row) => {
-      const marketName = formatMarketLabel(row.marketName || row.city || '');
-      const city = formatMarketLabel(row.city || '');
-      const key = [
-        normalize(marketName || city),
-        normalize(city),
-      ].join('|');
-
-      if (unique.has(key)) return;
-
-      unique.set(key, {
-        ...row,
-        marketName: marketName || city || row.marketName,
-        city: city || row.city,
-      });
-    });
-
-    return Array.from(unique.values()).slice(0, 3);
-  }, [latestMarketRows, location, selectedCrop]);
-
-  const fuelSummaries = useMemo(
-    () => getFuelProvinceSummaries(data?.fuelPrices ?? []),
-    [data],
-  );
-
-  const fertilizerRowsLatest = useMemo(
-    () =>
-      getLatestRowsByKey(
-        data?.fertilizerPrices ?? [],
-        (row) => row.product,
-      ),
-    [data],
-  );
-
-  const latestFuelSummary =
-    fuelSummaries.find(
-      (row) =>
-        location.city &&
-        normalize(row.city) === normalize(location.city),
-    ) ??
-    fuelSummaries[0] ??
-    null;
-
-  const fuelHistory = useMemo(() => {
-    if (!latestFuelSummary) return [];
-
-    const grouped = new Map<string, number[]>();
-
-    for (const row of data?.fuelPrices ?? []) {
-      if (normalize(row.city) !== normalize(latestFuelSummary.city)) continue;
-      const day = row.date.slice(0, 10);
-      if (!day) continue;
-      const bucket = grouped.get(day) ?? [];
-      bucket.push(row.price);
-      grouped.set(day, bucket);
-    }
-
-    return Array.from(grouped.entries())
-      .map(([date, prices]) => ({
-        date,
-        price: prices.reduce((sum, value) => sum + value, 0) / prices.length,
-      }))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  }, [data, latestFuelSummary]);
-
-  const fuelHistory7 = fuelHistory.slice(-7);
-  const fuelHistory30 = fuelHistory.slice(-30);
-
-  const selectedCropLatestDate = featuredMarkets
-    .map((row) => row.date)
-    .filter(Boolean)
-    .sort()
-    .at(-1);
-
-  const selectedCropBadge = dateBadge(selectedCropLatestDate);
-
-  const latestCropAverage =
-    featuredMarkets.length > 0
-      ? featuredMarkets.reduce(
-          (sum, row) => sum + row.avgPrice,
-          0,
-        ) / featuredMarkets.length
-      : null;
-
-  const selectedCropSourceNames = Array.from(
-    new Set(featuredMarkets.map((row) => row.sourceName).filter(Boolean)),
-  );
-
-  const latestCropAverageByProduct = useMemo(() => {
-    const grouped = new Map<string, MarketCropPrice[]>();
-
-    for (const row of data?.cropPrices ?? []) {
-      const key = normalize(row.product);
-      if (!key) continue;
-      const bucket = grouped.get(key) ?? [];
-      bucket.push(row);
-      grouped.set(key, bucket);
-    }
-
-    const summary = new Map<
-      string,
-      {
-        product: string;
-        averagePrice: number;
-        latestDate: string | null;
-        unit: string;
-      }
-    >();
-
-    grouped.forEach((rows, key) => {
-      const latestRows = getLatestRowsByKey(rows, (row) => row.marketName);
-      const featured = getFeaturedCropMarkets(
-        latestRows,
-        location,
-        rows[0]?.product ?? '',
-      );
-
-      if (!featured.length) return;
-
-      const averagePrice =
-        featured.reduce((sum, row) => sum + row.avgPrice, 0) /
-        featured.length;
-
-      const latestDate =
-        featured
-          .map((row) => row.date)
-          .filter(Boolean)
-          .sort()
-          .at(-1) ?? null;
-
-      summary.set(key, {
-        product: formatCropName(rows[0]?.product ?? ''),
-        averagePrice,
-        latestDate,
-        unit: formatCropPriceUnit(featured[0]?.unit),
-      });
-    });
-
-    return summary;
-  }, [data, location]);
+  const storeAlarms = (next: PriceAlarm[]) => {
+    try { window.localStorage.setItem(ALARM_KEY, JSON.stringify(next)); setAlarms(next); return true; } catch { return false; }
+  };
 
   useEffect(() => {
     if (loading || !data || !selectedField?.id) return;
@@ -803,26 +256,19 @@ export default function MarketPricesScreen({
         new Date().toLocaleDateString('en-CA');
 
       try {
+        const own = ownCards[0] ?? null;
         const marketSnapshot = {
-          selectedCrop,
+          selectedCrop: own?.main.name ?? '',
           crop: {
-            latestRecordedDate:
-              selectedCropLatestDate ?? null,
-            averagePrice: latestCropAverage,
-            featuredMarkets,
-            sources: selectedCropSourceNames,
+            latestRecordedDate: own?.main.date ?? null,
+            averagePrice: own?.main.price ?? null,
+            unit: 'TL/kg',
+            changePercent: own?.main.change ?? null,
+            featuredMarkets: own?.main.exchanges.slice(0, 3) ?? [],
+            sources: ['TOBB'],
           },
-          fuel: {
-            location: location.label,
-            latestFuelSummary,
-            history7: fuelHistory7,
-            history30: fuelHistory30,
-            nearbyProvinceSummaries:
-              fuelSummaries.slice(0, 5),
-          },
-          fertilizer: {
-            rows: fertilizerRowsLatest,
-          },
+          fuel: { location: location.label, latest: localFuel ? { city: localFuel.city, price: localFuel.price, date: localFuel.date, changePercent: localFuel.change } : null },
+          fertilizer: { rows: fertilizers },
         };
 
         const context =
@@ -1001,774 +447,97 @@ export default function MarketPricesScreen({
       cancelled = true;
     };
   }, [
-    activeTab,
     data,
     loading,
-    selectedCrop,
     selectedField?.id,
     screen,
   ]);
 
+  // Hedefe ulaşan alarm: ekranda yazar, izin varsa bildirim de gönderir.
   useEffect(() => {
-    if (loading || latestCropAverageByProduct.size === 0) return;
-
+    if (loading || !cards.length) return;
+    const hits = reachedAlarms(alarms, cards);
+    if (!hits.length) return;
+    const lines = hits.map((h) => `${h.name} ${tl(h.price)} TL/kg oldu, hedefin ${tl(h.alarm.targetPrice)} TL idi.`);
+    setReached((current) => [...current, ...lines]);
+    storeAlarms(alarms.map((a) => { const h = hits.find((x) => x.alarm.id === a.id); return h ? { ...a, triggeredAt: new Date().toISOString(), currentPrice: h.price } : a; }));
     try {
-      const raw =
-        window.localStorage.getItem('tp_market_price_alarms_v3') ?? '[]';
-      const alarms = JSON.parse(raw);
-
-      if (!Array.isArray(alarms) || alarms.length === 0) return;
-
-      let changed = false;
-
-      const next = alarms.map((alarm: any) => {
-        const productKey = normalize(alarm?.product);
-        const live = latestCropAverageByProduct.get(productKey);
-
-        if (!live) return alarm;
-
-        const target = Number(alarm?.targetPrice);
-        if (!Number.isFinite(target) || target <= 0) return alarm;
-
-        const reached = live.averagePrice >= target;
-        if (!reached || alarm?.triggeredAt) return alarm;
-
-        changed = true;
-
-        const title = 'TarlaPusula fiyat alarmı';
-        const body =
-          `${live.product} için ortalama fiyat ` +
-          `${formatPrice(live.averagePrice)} ${live.unit} oldu. ` +
-          `Hedef ${formatPrice(target)} TL seviyesine ulaşıldı.`;
-
-        try {
-          if (
-            'Notification' in window &&
-            Notification.permission === 'granted'
-          ) {
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker
-                .getRegistration()
-                .then((registration) => {
-                  if (registration) {
-                    void registration.showNotification(title, {
-                      body,
-                      tag: `market-alarm-${productKey}`,
-                      data: { url: window.location.href },
-                    });
-                  } else {
-                    new Notification(title, {
-                      body,
-                      tag: `market-alarm-${productKey}`,
-                    });
-                  }
-                });
-            } else {
-              new Notification(title, {
-                body,
-                tag: `market-alarm-${productKey}`,
-              });
-            }
-          }
-        } catch (error) {
-          console.warn('Fiyat alarm bildirimi gösterilemedi:', error);
-        }
-
-        return {
-          ...alarm,
-          triggeredAt: new Date().toISOString(),
-          currentPrice: Number(live.averagePrice.toFixed(2)),
-          currentUnit: live.unit,
-          currentDate: live.latestDate,
-        };
-      });
-
-      if (changed) {
-        window.localStorage.setItem(
-          'tp_market_price_alarms_v3',
-          JSON.stringify(next),
-        );
+      if ('Notification' in window && Notification.permission === 'granted') {
+        lines.forEach((body, i) => {
+          const options = { body, tag: `market-alarm-${hits[i].alarm.id}` };
+          if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration().then((reg) => { if (reg) void reg.showNotification('TarlaPusula fiyat alarmı', options); else new Notification('TarlaPusula fiyat alarmı', options); });
+          else new Notification('TarlaPusula fiyat alarmı', options);
+        });
       }
-    } catch (error) {
-      console.warn('Fiyat alarm kontrolü çalıştırılamadı:', error);
-    }
-  }, [latestCropAverageByProduct, loading]);
+    } catch { /* ekrandaki yazı yeterli */ }
+  }, [alarms, cards, loading]);
 
-  const saveAlarm = () => {
-    const target = Number(alarmTarget.replace(',', '.'));
-
-    if (!alarmProduct) {
-      setAlarmMessage('Önce takip etmek istediğin ürünü seç.');
-      return;
-    }
-
-    if (!Number.isFinite(target) || target <= 0) {
-      setAlarmMessage('Geçerli bir hedef fiyat gir.');
-      return;
-    }
-
-    try {
-      const raw =
-        window.localStorage.getItem('tp_market_price_alarms_v3') ?? '[]';
-      const current = JSON.parse(raw);
-      const next = Array.isArray(current) ? current : [];
-
-      next.unshift({
-        id: `market-alarm-${Date.now()}`,
-        product: alarmProduct,
-        targetPrice: target,
-        createdAt: new Date().toISOString(),
-        location: location.label,
-        triggeredAt: null,
-      });
-
-      window.localStorage.setItem(
-        'tp_market_price_alarms_v3',
-        JSON.stringify(next),
-      );
-
-      if (
-        'Notification' in window &&
-        Notification.permission !== 'granted'
-      ) {
-        setAlarmMessage(
-          'Alarm kaydedildi. Telefon bildirimi için Takvim > Bildirimler bölümünden bildirimleri aç.',
-        );
-      } else {
-        setAlarmMessage(
-          'Alarm kaydedildi. Hedef fiyat gelirse TarlaPusula bildirim verir.',
-        );
-      }
-    } catch {
-      setAlarmMessage('Fiyat alarmı kaydedilemedi.');
-    }
-  };
+  const tabs: Array<[Tab, string]> = [['crop', 'Ürün'], ['fuel', 'Mazot'], ['fertilizer', 'Gübre']];
+  const empty = (text: string) => <div className="tp-mk-empty">{loading ? 'Fiyatlar geliyor…' : text}</div>;
 
   return (
-    <div className="tp-market-ref-page">
+    <div className="tp-market-ref-page tp-mk">
       <main className="tp-market-ref-main">
-        <section className="tp-market-ref-heading">
-          <div className="tp-market-ref-heading-copy">
-            <span>PİYASA MERKEZİ</span>
-            <h1>Piyasa Fiyatları</h1>
-            <p>
-              Bitkisel ürün, mazot ve gübre piyasasının en son kayıtlı
-              fiyatlarını takip et.
-            </p>
-          </div>
+        <header className="tp-mk-head">
+          <div><h1>Piyasa Fiyatları</h1><p><MapPin size={14} /> {location.label}</p></div>
+          <button type="button" onClick={() => void load()} disabled={loading} aria-label="Fiyatları yenile"><RefreshCw size={18} className={loading ? 'is-spin' : ''} /></button>
+        </header>
 
-          <div
-            className="tp-market-ref-quick-actions"
-            aria-label="Piyasa hızlı işlemleri"
-          >
-            <button
-              type="button"
-              onClick={() => void load()}
-              aria-label="Fiyatları yenile"
-              title="Yenile"
-            >
-              <Icon name="refresh" size={17} />
-            </button>
+        <nav className="tp-mk-tabs" aria-label="Fiyat türü">
+          {tabs.map(([id, label]) => <button key={id} type="button" className={activeTab === id ? 'active' : ''} onClick={() => setActiveTab(id)}>{label}</button>)}
+        </nav>
 
-            <button
-              type="button"
-              onClick={() => {
-                setAlarmMessage('');
-                setAlarmOpen(true);
-              }}
-              aria-label="Fiyat alarmı oluştur"
-              title="Fiyat Alarmı"
-            >
-              <Icon name="bell" size={17} />
-            </button>
-          </div>
+        {reached.length ? <div className="tp-mk-hit" role="status"><Bell size={18} /><div>{reached.map((t) => <p key={t}>{t}</p>)}</div><button type="button" onClick={() => setReached([])} aria-label="Kapat"><X size={16} /></button></div> : null}
 
-          <div className="tp-market-ref-heading-actions">
-            <div className="tp-market-ref-location">
-              <Icon name="pin" size={15} />
-              <span>
-                <small>KONUM</small>
-                <strong>{location.label}</strong>
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section className="tp-market-ref-tabs">
-          <button
-            type="button"
-            className={activeTab === 'crop' ? 'active' : ''}
-            onClick={() => setActiveTab('crop')}
-          >
-            <MarketImageIcon name="crop" size={20} />
-            Ürün Fiyatları
-          </button>
-          <button
-            type="button"
-            className={activeTab === 'fuel' ? 'active' : ''}
-            onClick={() => setActiveTab('fuel')}
-          >
-            <MarketImageIcon name="fuel" size={20} />
-            Mazot Fiyatları
-          </button>
-          <button
-            type="button"
-            className={activeTab === 'fertilizer' ? 'active' : ''}
-            onClick={() => setActiveTab('fertilizer')}
-          >
-            <MarketImageIcon name="fertilizer" size={20} />
-            Gübre Fiyatları
-          </button>
-
-          <div className="tp-market-ref-source-state">
-            <span
-              className={
-                data?.dataSource === 'supabase'
-                  ? 'live'
-                  : 'offline'
-              }
-            />
-            {data?.dataSource === 'supabase'
-              ? 'Gerçek veri kaynağı'
-              : 'Kaynak bekleniyor'}
-          </div>
-        </section>
-
-        {activeTab === 'crop' && (
+        {activeTab === 'crop' ? (
           <>
-            <section className="tp-market-ref-top-grid">
-              <article className="tp-market-ref-card crop-card">
-                <header className="tp-market-ref-card-head">
-                  <div>
-                    <span>YAKIN / REFERANS TİCARET BORSALARI</span>
-                    <h2>
-                      {selectedCrop || 'Ürün'} · Son Kayıtlı Fiyat
-                    </h2>
-                  </div>
-
-                  <select
-                    className="tp-market-ref-dark-select"
-                    value={selectedCrop}
-                    onChange={(event) => {
-                      setSelectedCrop(event.target.value);
-                      setAlarmProduct(event.target.value);
-                    }}
-                  >
-                    {!cropOptions.length && (
-                      <option value="">Ürün kaydı yok</option>
-                    )}
-                    {cropOptions.map((crop) => (
-                      <option key={crop} value={crop}>
-                        {crop}
-                      </option>
-                    ))}
-                  </select>
-                </header>
-
-                <div className="tp-market-ref-date-banner">
-                  <div>
-                    <span
-                      className={`tp-market-ref-date-dot ${selectedCropBadge.tone}`}
-                    />
-                    <strong>{selectedCropBadge.text}</strong>
-                  </div>
-                  <p>
-                    Bu tablo anlık borsa ekranı değildir. Her borsada bulunan
-                    <b> en son kayıtlı fiyat </b>
-                    gösterilir.
-                  </p>
-                </div>
-
-                {loading ? (
-                  <div className="tp-market-ref-loading">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                ) : featuredMarkets.length > 0 ? (
-                  <div className="tp-market-ref-table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Borsa</th>
-                          <th>En Düşük</th>
-                          <th>Ortalama</th>
-                          <th>En Yüksek</th>
-                          <th>Son Kayıt</th>
-                          <th>Kaynak</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {featuredMarkets.map((row, index) => (
-                          <tr key={row.id}>
-                            <td>
-                              <div className="tp-market-ref-market-name">
-                                <MarketImageIcon name="exchange" size={34} />
-                                <b>{index + 1}</b>
-                                <span>
-                                  <strong>{formatMarketLabel(row.marketName)}</strong>
-                                  <small>
-                                    {index === 0
-                                      ? 'En yakın'
-                                      : index === 1
-                                        ? '2. en yakın'
-                                        : 'Referans borsa'}
-                                    {row.distanceKm < 9999
-                                      ? ` · ${formatPrice(
-                                          row.distanceKm,
-                                          0,
-                                        )} km`
-                                      : ''}
-                                  </small>
-                                </span>
-                              </div>
-                            </td>
-                            <td>
-                              {formatPrice(row.minPrice)} {formatCropPriceUnit(row.unit)}
-                            </td>
-                            <td className="average">
-                              {formatPrice(row.avgPrice)} {formatCropPriceUnit(row.unit)}
-                            </td>
-                            <td>
-                              {formatPrice(row.maxPrice)} {formatCropPriceUnit(row.unit)}
-                            </td>
-                            <td>
-                              <strong>{formatDate(row.date)}</strong>
-                              <small
-                                className={`tp-market-ref-age ${dateBadge(row.date).tone}`}
-                              >
-                                {dateBadge(row.date).text}
-                              </small>
-                            </td>
-                            <td>
-                              <span className="tp-market-ref-source">
-                                {row.sourceName}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="tp-market-ref-empty">
-                    <MarketImageIcon name="crop" size={46} />
-                    <div>
-                      <h3>Bu ürün için piyasa kaydı bulunamadı</h3>
-                      <p>
-                        TarlaPusula fiyat uydurmaz. Ticaret borsası kaydı
-                        geldiğinde en yakın iki borsa ve bir referans borsa
-                        burada gösterilecek.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                <footer className="tp-market-ref-crop-footer">
-                  <div>
-                    <small>Yakın 3 borsa ortalaması</small>
-                    <strong>
-                      {latestCropAverage == null
-                        ? '—'
-                        : `${formatPrice(latestCropAverage)} ${
-                            formatCropPriceUnit(featuredMarkets[0]?.unit)
-                          }`}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <small>Son kayıt tarihi</small>
-                    <strong>{formatDate(selectedCropLatestDate)}</strong>
-                  </div>
-
-                  <div>
-                    <small>Kaynaklar</small>
-                    <strong>
-                      {selectedCropSourceNames.length
-                        ? selectedCropSourceNames.join(' · ')
-                        : '—'}
-                    </strong>
-                  </div>
-                </footer>
-              </article>
-
-              <article className="tp-market-ref-card fuel-preview">
-                <header className="tp-market-ref-card-head tp-market-ref-card-head--compact">
-                  <div>
-                    <span>MAZOT / MOTORİN</span>
-                    <h2>
-                      {latestFuelSummary?.city || location.city || 'Türkiye'} · Son Kayıtlı Motorin Fiyatı
-                    </h2>
-                  </div>
-
-                  <div className="tp-market-ref-big-price">
-                    <strong>
-                      {latestFuelSummary
-                        ? formatPrice(latestFuelSummary.averagePrice)
-                        : '—'}
-                    </strong>
-                    <span>{latestFuelSummary?.unit ?? 'TL/L'} · il ortalaması</span>
-                    <small>{formatDate(latestFuelSummary?.date)}</small>
-                  </div>
-                </header>
-
-                <div className="tp-market-ref-trend-grid tp-market-ref-trend-grid--single">
-                  <div>
-                    <header>
-                      <span>Aylık eğilim · son 30 kayıt</span>
-                    </header>
-                    <MiniTrend
-                      rows={fuelHistory30}
-                      unit={latestFuelSummary?.unit ?? 'TL/L'}
-                    />
-                  </div>
-                </div>
-
-                <div className="tp-market-ref-nearby">
-                  <span>YAKIN İLLER · SON KAYITLI MOTORİN</span>
-
-                  <div>
-                    {fuelSummaries.slice(0, 5).map((row) => (
-                      <article key={`${row.city}-${row.date}`}>
-                        <strong>{row.city}</strong>
-                        <span>
-                          {formatPrice(row.averagePrice)} {row.unit}
-                        </span>
-                        <small>
-                          {formatDate(row.date)} · {row.brandCount} marka
-                        </small>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            </section>
-
-            <section className="tp-market-ref-bottom-grid">
-              <article className="tp-market-ref-card fertilizer-preview">
-                <header className="tp-market-ref-card-head">
-                  <div>
-                    <span>GÜBRE PİYASASI</span>
-                    <h2>Gübre Fiyatları · En Son Kayıtlar</h2>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('fertilizer')}
-                  >
-                    Tümünü Gör
-                    <Icon name="chevron" size={13} />
-                  </button>
-                </header>
-
-                {fertilizerRowsLatest.length > 0 ? (
-                  <div className="tp-market-ref-table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Gübre</th>
-                          <th>Ortalama</th>
-                          <th>Birim</th>
-                          <th>Son Kayıt</th>
-                          <th>Kaynak</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {fertilizerRowsLatest
-                          .slice(0, 6)
-                          .map((row) => (
-                            <tr key={row.id}>
-                              <td>
-                                <strong>{row.product}</strong>
-                              </td>
-                              <td className="average">
-                                {formatPrice(row.avgPrice)}
-                              </td>
-                              <td>{row.unit}</td>
-                              <td>{formatDate(row.date)}</td>
-                              <td>
-                                <span className="tp-market-ref-source">
-                                  {row.sourceName}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="tp-market-ref-inline-empty">
-                    Gübre fiyat kaynağı bağlandığında en son kayıtlar burada
-                    görünecek.
-                  </div>
-                )}
-              </article>
-
-              <aside className="tp-market-ref-side-stack">
-                <article>
-                  <span>VERİ NOTU</span>
-                  <Icon name="info" size={20} />
-                  <strong>Fiyat tarihi her zaman görünür</strong>
-                  <p>
-                    Sezon dışında eski kayıt görüntülenebilir. Bu nedenle hiçbir
-                    veri “bugünkü fiyat” olarak etiketlenmez.
-                  </p>
-                </article>
-
-                <article>
-                  <span>FİYAT ALARMI</span>
-                  <MarketImageIcon name="alarm" size={40} />
-                  <strong>Ürünü takip et</strong>
-                  <p>
-                    Belirlediğin hedef fiyat için kayıt oluştur.
-                  </p>
-                  <button
-                    type="button"
-                    className="tp-market-ref-black-button"
-                    onClick={() => {
-                      setAlarmMessage('');
-                      setAlarmOpen(true);
-                    }}
-                  >
-                    Alarm Ayarla
-                  </button>
-                </article>
-              </aside>
-            </section>
+            <label className="tp-mk-search"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ürün ara: badem, arpa, nohut" /></label>
+            <div className="tp-mk-chips" aria-label="Ürün grubu">
+              <button type="button" className={group === 'all' ? 'active' : ''} onClick={() => setGroup('all')}>Hepsi</button>
+              {groups.map((g) => <button key={g} type="button" className={group === g ? 'active' : ''} onClick={() => setGroup(g)}>{GROUP_LABELS[g]}</button>)}
+            </div>
+            {missing.length && group === 'all' && !query ? <p className="tp-mk-miss"><Info size={15} /> {missing.join(', ')} için borsada fiyat kaydı yok.</p> : null}
+            {shown.length ? (
+              <div className="tp-mk-grid">{shown.map((c) => <CropTile key={c.id} card={c} own={ownIds.has(c.id)} alarm={alarms.some((a) => !a.triggeredAt && c.varieties.some((v) => v.key === fold(a.product)))} onOpen={() => setOpenId(c.id)} />)}</div>
+            ) : empty(query ? 'Bu isimde ürün bulamadım.' : 'Fiyat kaydı alınamadı. Yenile düğmesine bas.')}
           </>
-        )}
+        ) : null}
 
-        {activeTab === 'fuel' && (
-          <section className="tp-market-ref-card full-page-card">
-            <header className="tp-market-ref-card-head">
-              <div>
-                <span>MAZOT / MOTORİN</span>
-                <h2>Bölgesel En Son Kayıtlı Fiyatlar</h2>
-              </div>
-            </header>
+        {activeTab === 'fuel' ? (fuel ? (
+          <>
+            <section className="tp-mk-hero"><img src={MARKET_PHOTOS.mazot} alt="" />
+              <div><span>{fuel.city} · motorin</span><strong>{tl(fuel.price)} <i>TL/litre</i></strong><p><Change cost value={fuel.change} label="son bir ayda" /><span>{day(fuel.date)}</span></p></div></section>
+            {location.city && !localFuel ? <p className="tp-mk-miss"><Info size={15} /> {location.city} için kayıt yok, {fuel.city} gösteriliyor.</p> : null}
+            <Trend points={fuel.trend} unit="TL" />
+            <Calculator key={fuel.city} label="Kaç litre alacaksın?" unit="litre" value={fuel.price} />
+            <h2 className="tp-mk-title">En uygun markalar</h2>
+            <ul className="tp-mk-list">{fuel.brands.slice(0, 5).map((b, i) => <li key={b.name} className={i === 0 ? 'is-best' : ''}><b>{b.name}</b><span>{fuel.price - b.price >= 0.05 ? `Ortalamadan ${tl(fuel.price - b.price)} TL ucuz` : 'Ortalama fiyat'}</span><strong>{tl(b.price)} TL</strong></li>)}</ul>
+            <h2 className="tp-mk-title">Diğer iller</h2>
+            <div className="tp-mk-cities">{fuels.filter((f) => f.city !== fuel.city).map((f) => <button key={f.city} type="button" onClick={() => { setCity(f.city); document.querySelector('.tp-mk-head')?.scrollIntoView({ behavior: 'smooth' }); }}><b>{f.city}</b><strong>{tl(f.price)}</strong><small>{day(f.date)}</small></button>)}</div>
+          </>
+        ) : empty('Mazot fiyatı alınamadı. Yenile düğmesine bas.')) : null}
 
-            {fuelSummaries.length > 0 ? (
-              <div className="tp-market-ref-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>İl</th>
-                      <th>En Düşük</th>
-                      <th>Ortalama</th>
-                      <th>En Yüksek</th>
-                      <th>Marka</th>
-                      <th>Son Kayıt</th>
-                      <th>Kaynak</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {fuelSummaries.map((row) => (
-                      <tr key={`${row.city}-${row.date}`}>
-                        <td><strong>{row.city}</strong></td>
-                        <td>{formatPrice(row.minPrice)} {row.unit}</td>
-                        <td className="average">{formatPrice(row.averagePrice)} {row.unit}</td>
-                        <td>{formatPrice(row.maxPrice)} {row.unit}</td>
-                        <td>{row.brandCount}</td>
-                        <td>
-                          {formatDate(row.date)}
-                          <small className={`tp-market-ref-age ${dateBadge(row.date).tone}`}>
-                            {dateBadge(row.date).text}
-                          </small>
-                        </td>
-                        <td>
-                          <span className="tp-market-ref-source">{row.sourceName}</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="tp-market-ref-empty">
-                <MarketImageIcon name="fuel" size={46} />
-                <div>
-                  <h3>Mazot fiyat kaydı bulunamadı</h3>
-                  <p>Gerçek kaynak verisi geldiğinde burada görünecek.</p>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
+        {activeTab === 'fertilizer' ? (fertilizers.length ? (
+          <>
+            <section className="tp-mk-hero"><img src={MARKET_PHOTOS.gubre} alt="" />
+              <div><span>50 kiloluk çuval</span><strong className="is-text">Türkiye ortalaması</strong><p><span>{new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(new Date(fertilizers[0].date))} fiyatları</span></p></div></section>
+            <ul className="tp-mk-list is-bags">{fertilizers.map((f) => <li key={f.id}><b>{f.name}</b><span>Tonu {tl(f.ton, 0)} TL</span><strong>{tl(f.bag, 0)} TL</strong><Change cost value={f.change} label="önceki aya göre" /></li>)}</ul>
+            {nitrogen.length > 1 ? (
+              <section className="tp-mk-nitro"><h2>Azotun kilosu kaça geliyor?</h2>
+                {nitrogen.map((f, i) => <div key={f.id} className={i === 0 ? 'is-best' : ''}><b>{f.name}</b><i><u style={{ width: `${(f.nitrogenKg! / nitrogen[nitrogen.length - 1].nitrogenKg!) * 100}%` }} /></i><strong>{tl(f.nitrogenKg, 0)} TL</strong></div>)}
+                <p>Çuval fiyatı yanıltabilir. En ucuz azot şu an {nitrogen[0].name}. Hangisini atacağına toprak analizi ve dönem karar verir.</p></section>
+            ) : null}
+          </>
+        ) : empty('Gübre fiyatı alınamadı. Yenile düğmesine bas.')) : null}
 
-        {activeTab === 'fertilizer' && (
-          <section className="tp-market-ref-card full-page-card">
-            <header className="tp-market-ref-card-head">
-              <div>
-                <span>GÜBRE PİYASASI</span>
-                <h2>En Son Kayıtlı Gübre Fiyatları</h2>
-              </div>
-            </header>
-
-            {fertilizerRowsLatest.length > 0 ? (
-              <div className="tp-market-ref-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Gübre</th>
-                      <th>Piyasa Ortalaması</th>
-                      <th>50 kg Karşılığı</th>
-                      <th>Birim</th>
-                      <th>Dönem</th>
-                      <th>Kaynak</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {fertilizerRowsLatest.map(
-                      (row: MarketFertilizerPrice) => (
-                        <tr key={row.id}>
-                          <td>
-                            <strong>{row.product}</strong>
-                          </td>
-                          <td className="average">
-                            {formatPrice(row.price)}
-                          </td>
-                          <td>
-                            {row.equivalent50Kg != null
-                              ? `${formatPrice(row.equivalent50Kg)} TL`
-                              : '—'}
-                          </td>
-                          <td>{row.unit}</td>
-                          <td>
-                            {formatDate(row.date)}
-                            <small className={`tp-market-ref-age ${dateBadge(row.date).tone}`}>
-                              {dateBadge(row.date).text}
-                            </small>
-                          </td>
-                          <td>
-                            <span className="tp-market-ref-source">
-                              {row.sourceName}
-                            </span>
-                          </td>
-                        </tr>
-                      ),
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="tp-market-ref-empty">
-                <MarketImageIcon name="fertilizer" size={46} />
-                <div>
-                  <h3>Gübre fiyat kaydı bulunamadı</h3>
-                  <p>Gerçek kaynak verisi geldiğinde burada görünecek.</p>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
-
-
-        {message && (
-          <section className="tp-market-ref-notice">
-            <Icon name="source" size={17} />
-            <span>{message}</span>
-          </section>
-        )}
-
-        <section className="tp-market-ref-disclaimer">
-          <Icon name="info" size={15} />
-          <span>
-            Fiyatlar bilgilendirme amaçlıdır. Ürün fiyatları TOBB borsa kayıtlarından, motorin EPDK kayıtlarından, gübre fiyatları TZOB aylık Türkiye piyasa ortalamasından gelir. 50 kg gübre değeri ton fiyatından matematiksel karşılık olarak hesaplanır; bayi satış fiyatı değildir.
-          </span>
-        </section>
+        <p className="tp-mk-source"><ChevronRight size={14} /> {activeTab === 'crop' ? 'Kaynak: TOBB ticaret borsaları. Son kayıtlı işlemlerdir, anlık fiyat değildir. Kaliteye göre değişir.'
+          : activeTab === 'fuel' ? 'Kaynak: EPDK. Markaların bildirdiği son fiyattır, pompada küçük fark olabilir.'
+            : 'Kaynak: TZOB aylık ortalaması. Çuval fiyatı ton fiyatından hesaplanır, bayide değişebilir.'}</p>
       </main>
 
-      <ClassicBottomNav
-        activeScreen="marketHub"
-        setScreen={setScreen}
-      />
-
-      {alarmOpen && (
-        <div className="tp-market-ref-modal-layer">
-          <button
-            type="button"
-            className="tp-market-ref-modal-backdrop"
-            onClick={() => setAlarmOpen(false)}
-            aria-label="Kapat"
-          />
-
-          <section
-            className="tp-market-ref-modal"
-            role="dialog"
-            aria-modal="true"
-          >
-            <header>
-              <div>
-                <span>FİYAT ALARMI</span>
-                <h2>Hedef fiyat belirle</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAlarmOpen(false)}
-              >
-                ×
-              </button>
-            </header>
-
-            <label>
-              <span>Ürün</span>
-              <select
-                className="tp-market-ref-dark-select"
-                value={alarmProduct}
-                onChange={(event) =>
-                  setAlarmProduct(event.target.value)
-                }
-              >
-                {!cropOptions.length && (
-                  <option value="">Ürün kaydı yok</option>
-                )}
-                {cropOptions.map((crop) => (
-                  <option key={crop} value={crop}>
-                    {crop}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              <span>Hedef fiyat (TL)</span>
-              <input
-                className="tp-market-ref-dark-input"
-                inputMode="decimal"
-                value={alarmTarget}
-                onChange={(event) =>
-                  setAlarmTarget(event.target.value)
-                }
-                placeholder="Örn. 50"
-              />
-            </label>
-
-            {alarmMessage && (
-              <div className="tp-market-ref-alarm-message">
-                {alarmMessage}
-              </div>
-            )}
-
-            <footer>
-              <button
-                type="button"
-                onClick={() => setAlarmOpen(false)}
-              >
-                Vazgeç
-              </button>
-              <button
-                type="button"
-                className="primary tp-market-ref-black-button"
-                onClick={saveAlarm}
-              >
-                <MarketImageIcon name="alarm" size={24} />
-                Alarmı Kaydet
-              </button>
-            </footer>
-          </section>
-        </div>
-      )}
+      <ClassicBottomNav activeScreen="marketHub" setScreen={setScreen} />
+      {open ? <CropSheet key={open.id} card={open} alarms={alarms} onClose={() => setOpenId('')} onRemoveAlarm={(id) => storeAlarms(alarms.filter((a) => a.id !== id))}
+        onAlarm={(product, targetPrice) => storeAlarms([{ id: `market-alarm-${Date.now()}`, product, targetPrice, triggeredAt: null }, ...alarms])} /> : null}
     </div>
   );
 }

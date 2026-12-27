@@ -14,7 +14,7 @@
 html body #root:not(#_) :is(.tp-notifications-page, .tp-calendar-page, .tp-calendar-content, .tp-ai-page, .tp-market-ref-page, .tp-support-page, .tp-agri-news-page, .soil-page, .tp-hub-page, .tp-knowledge-page, .tp-chat-shell, .tp-chat-field, .tp-unified-map-page) { background: var(--u-page) !important; }
 html body #root:not(#_) :is(
   .tp-ai-tool-card-head, .tp-ai-workspace-head, .tp-content-hub, .tp-news-carousel, .tp-news-carousel-wrap,
-  .tp-market-ref-heading, .tp-market-ref-tabs, .tp-market-ref-top-grid, .tp-market-ref-bottom-grid, .tp-market-ref-side-stack, .tp-market-ref-card-head, .tp-market-ref-crop-footer,
+  
   .tp-support-shell, .tp-support-calc-column, .tp-support-card-head, .tp-support-mini-grid,
   .soil-module-stack, .soil-card-head, .tp-field-top, .tp-field-steps, .tp-calendar-group-title,
   .tp-knowledge) { background: transparent !important; }
@@ -24,7 +24,7 @@ html body #root:not(#_) :is(
   .tp-calendar-hero, .tp-week-plan, .tp-push-card, .tp-calendar-empty, .tp-calendar-mode-switch,
   .tp-pusula-hub-intro, .tp-ai-tool-card, .tp-ai-workspace,
   .tp-content-hub__header, .tp-news-slide,
-  .tp-market-ref-card, .tp-market-ref-side-stack > *, .tp-market-ref-notice, .tp-market-ref-disclaimer, .tp-market-ref-location,
+  
   .tp-support-summary-card, .tp-support-side-card, .tp-support-info-card, .tp-support-notice-card,
   .soil-module-intro, .soil-card,
   .tp-hub-hero, .tp-hub-section,
@@ -34,11 +34,10 @@ html body #root:not(#_) :is(
   background: #fff !important;
   box-shadow: none !important;
 }
-html body #root:not(#_) :is(.tp-market-ref-notice, .tp-market-ref-disclaimer, .tp-market-ref-location) { border-radius: 17px !important; }
 
 /* ---------- Başlıklar ---------- */
 html body #root:not(#_) :is(
-  .tp-notifications-header h1, .tp-market-ref-heading h1, .tp-support-calculator-head h1, .tp-support-calculator-head h2,
+  .tp-notifications-header h1, .tp-support-calculator-head h1, .tp-support-calculator-head h2,
   .tp-hub-hero h1, .tp-knowledge-head h1, .soil-module-intro h1, .tp-content-hub__header h2) {
   color: var(--u-ink) !important;
   font-size: 27px !important;
@@ -50,7 +49,7 @@ html body #root:not(#_) .soil-module-intro h1 { font-size: 22px !important; }
 html body #root:not(#_) :is(
   .tp-week-plan-heading h2, .tp-calendar-toolbar strong, .tp-calendar-hero h1, .tp-calendar-empty strong,
   .tp-ai-tool-card-head strong, .tp-ai-workspace-head strong,
-  .tp-market-ref-card-head h2, .tp-support-card-head h2, .tp-support-card-head h3,
+  .tp-support-card-head h2, .tp-support-card-head h3,
   .soil-card-head strong, .soil-profile-field-copy strong,
   .tp-hub-section-head strong, .tp-knowledge-section-title strong) {
   color: var(--u-ink) !important;
@@ -65,7 +64,7 @@ html body #root:not(#_) .tp-calendar-hero h1 { font-size: 17px !important; }
 html body #root:not(#_) :is(
   .tp-calendar-hero > div > span, .tp-week-plan-heading small, .tp-push-copy > span, .tp-calendar-toolbar span, .tp-calendar-group-title span,
   .tp-pusula-hub-field > span, .tp-ai-tool-kicker, .tp-ai-workspace-head span,
-  .tp-content-hub__header span, .tp-market-ref-heading-copy > span, .tp-market-ref-card-head span, .tp-market-ref-nearby > span, .tp-market-ref-location small, .tp-market-ref-side-stack span,
+  .tp-content-hub__header span, 
   .tp-support-calculator-head span, .tp-support-card-head span, .tp-support-summary-top span,
   .soil-module-intro span, .soil-card-head small, .soil-profile-field-copy small, .soil-upload-field > span,
   .tp-hub-eyebrow, .tp-hub-section-head small, .tp-knowledge-eyebrow, .tp-field-brand small) {
@@ -79,7 +78,7 @@ html body #root:not(#_) :is(
 /* Açıklama metinleri */
 html body #root:not(#_) :is(
   .tp-push-copy p, .tp-week-plan-detail p, .tp-calendar-empty p, .tp-ai-tool-card-head small,
-  .tp-content-hub__header p, .tp-market-ref-heading p, .tp-market-ref-empty p, .tp-market-ref-date-banner p, .tp-market-ref-side-stack p,
+  .tp-content-hub__header p, 
   .tp-support-calculator-head p, .soil-module-intro p, .soil-card-head p, .soil-state-row p, .soil-trust-note p,
   .tp-hub-hero p, .tp-hub-section-head p, .tp-knowledge-head p:not(.tp-knowledge-eyebrow), .tp-field-hero-copy p) {
   color: var(--u-soft) !important;
@@ -92,7 +91,7 @@ html body #root:not(#_) :is(
 html body #root:not(#_) :is(
   .tp-week-plan-add, .tp-push-actions .primary, .tp-calendar-toolbar button, .tp-calendar-empty button,
   .tp-ai-main-analyze, .tp-ai-empty-field button,
-  .tp-market-ref-black-button, .soil-primary-button, .tp-hub-dark-button, .tp-field-primary-action, .tp-support-input-actions button:last-child) {
+  .soil-primary-button, .tp-hub-dark-button, .tp-field-primary-action, .tp-support-input-actions button:last-child) {
   min-height: 48px !important;
   border: 1px solid var(--u-black) !important;
   border-radius: 15px !important;
@@ -107,7 +106,7 @@ html body #root:not(#_) :is(
 html body #root:not(#_) :is(.soil-primary-button, .tp-field-primary-action, .tp-support-input-actions button:last-child) :is(svg, span) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 html body #root:not(#_) :is(.tp-ai-main-analyze, .soil-primary-button, .tp-field-primary-action):disabled { opacity: .38 !important; }
 html body #root:not(#_) :is(
-  .tp-market-ref-card-head > button, .tp-support-calculator-head button, .tp-support-summary-top button, .tp-support-input-actions button:not(:last-child), .tp-support-source-button,
+  .tp-support-calculator-head button, .tp-support-summary-top button, .tp-support-input-actions button:not(:last-child), .tp-support-source-button,
   .soil-location-buttons button, .tp-hub-soft-button, .tp-field-actions .back, .tp-news-slide__body button) {
   min-height: 44px !important;
   border: 1px solid #cfd5db !important;
@@ -119,10 +118,10 @@ html body #root:not(#_) :is(
   font-weight: 800 !important;
   box-shadow: none !important;
 }
-html body #root:not(#_) :is(.tp-market-ref-card-head > button, .tp-support-calculator-head button, .tp-support-input-actions button:not(:last-child), .tp-support-source-button) svg { color: var(--u-ink) !important; stroke: currentColor !important; }
+html body #root:not(#_) :is(.tp-support-calculator-head button, .tp-support-input-actions button:not(:last-child), .tp-support-source-button) svg { color: var(--u-ink) !important; stroke: currentColor !important; }
 
 /* ---------- Seçim düğmeleri: seçili siyah, diğerleri beyaz ---------- */
-html body #root:not(#_) :is(.tp-content-tabs button, .tp-market-ref-tabs button, .tp-support-entry-tabs button, .tp-week-plan-days button, .tp-week-plan-fields button, .tp-pdf-period-option) {
+html body #root:not(#_) :is(.tp-content-tabs button, .tp-support-entry-tabs button, .tp-week-plan-days button, .tp-week-plan-fields button, .tp-pdf-period-option) {
   border: 1px solid var(--u-line) !important;
   background: #fff !important;
   color: #3b4550 !important;
@@ -131,9 +130,9 @@ html body #root:not(#_) :is(.tp-content-tabs button, .tp-market-ref-tabs button,
   outline: 0 !important;
   font-weight: 700 !important;
 }
-html body #root:not(#_) :is(.tp-content-tabs button, .tp-market-ref-tabs button, .tp-support-entry-tabs button, .tp-week-plan-fields button, .tp-pdf-period-option) { min-height: 42px !important; border-radius: 13px !important; font-size: 13px !important; }
-html body #root:not(#_) :is(.tp-content-tabs button, .tp-market-ref-tabs button, .tp-support-entry-tabs button, .tp-week-plan-days button, .tp-week-plan-fields button) :is(span, strong, i, small, svg) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
-html body #root:not(#_) :is(.tp-content-tabs button.active, .tp-market-ref-tabs button.active, .tp-support-entry-tabs button.active, .tp-week-plan-days button.is-active, .tp-week-plan-fields button.is-active, .tp-pdf-period-option.is-selected) {
+html body #root:not(#_) :is(.tp-content-tabs button, .tp-support-entry-tabs button, .tp-week-plan-fields button, .tp-pdf-period-option) { min-height: 42px !important; border-radius: 13px !important; font-size: 13px !important; }
+html body #root:not(#_) :is(.tp-content-tabs button, .tp-support-entry-tabs button, .tp-week-plan-days button, .tp-week-plan-fields button) :is(span, strong, i, small, svg) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+html body #root:not(#_) :is(.tp-content-tabs button.active, .tp-support-entry-tabs button.active, .tp-week-plan-days button.is-active, .tp-week-plan-fields button.is-active, .tp-pdf-period-option.is-selected) {
   border-color: var(--u-black) !important;
   background: var(--u-black) !important;
   color: #fff !important;
@@ -145,8 +144,7 @@ html body #root:not(#_) .tp-content-tabs button > svg { display: none !important
 html body #root:not(#_) .tp-content-tabs small { min-width: 0 !important; padding: 0 !important; background: transparent !important; opacity: .7; }
 
 /* ---------- Form alanları ---------- */
-html body #root:not(#_) :is(.tp-ai-page, .soil-page, .tp-chat-shell) .tp-mobile-picker-trigger,
-html body #root:not(#_) .tp-market-ref-dark-select {
+html body #root:not(#_) :is(.tp-ai-page, .soil-page, .tp-chat-shell) .tp-mobile-picker-trigger {
   min-height: 50px !important;
   border: 1px solid #cfd5db !important;
   border-radius: 14px !important;
@@ -195,12 +193,6 @@ html body #root:not(#_) .tp-ai-tool-card .tp-ai-tool-history * { color: var(--u-
 html body #root:not(#_) .tp-ai-tool-card .tp-ai-tool-history > span { background: var(--u-fill) !important; }
 html body #root:not(#_) .tp-ai-main-picker { border: 2px dashed #8db4e2 !important; border-radius: 18px !important; background: #f1f7fe !important; }
 html body #root:not(#_) .tp-ai-main-picker * { color: var(--u-ink) !important; -webkit-text-fill-color: var(--u-ink) !important; }
-
-/* ---------- Piyasa ---------- */
-html body #root:not(#_) .tp-market-ref-page :is(.tp-market-ref-crop-footer strong, .tp-market-ref-big-price strong) { color: var(--u-ink) !important; font-weight: 850 !important; letter-spacing: -.03em; }
-html body #root:not(#_) .tp-market-ref-page :is(.tp-market-ref-empty h3, .tp-market-ref-side-stack strong) { font-size: 15.5px !important; font-weight: 800 !important; }
-html body #root:not(#_) .tp-market-ref-page :is(.tp-market-ref-big-price span, .tp-market-ref-nearby > span) { letter-spacing: 0 !important; }
-html body #root:not(#_) .tp-market-ref-tabs button { padding-inline: 4px !important; font-size: 12.5px !important; }
 
 /* ---------- Destek hesapla ---------- */
 html body #root:not(#_) .tp-support-page .tp-support-check-grid > * { border: 1px solid var(--u-line) !important; border-radius: 17px !important; background: #fff !important; }
@@ -256,5 +248,5 @@ html body #root:not(#_) .tp-calendar-notebook-add * { color: #fff !important; }
 @media (max-width: 420px) {
   html body #root:not(#_) .tp-unified-map-page { grid-template-columns: minmax(0, 1fr) !important; }
   html body #root:not(#_) .tp-unified-map-page section:not(section section) { min-width: 0 !important; margin-inline: 12px !important; }
-  html body #root:not(#_) .tp-market-ref-tabs button img { display: none !important; }
 }
+html body #root:not(#_) .tp-market-ref-page { min-height: 100vh !important; }
