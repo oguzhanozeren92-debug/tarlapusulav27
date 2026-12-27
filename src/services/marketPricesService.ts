@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { pricePerKg } from '../features/market/pricePerKg';
 
 export type MarketLocation = {
   city?: string;
@@ -163,11 +164,11 @@ function normalizeCropRows(
     .map((row, index) => {
       const product = text(pick(row, ['product_name', 'product', 'crop_name', 'urun_adi']));
       const marketName = text(pick(row, ['borsa_name', 'market_name', 'exchange_name', 'market']));
-      const avgPrice = toNumber(pick(row, ['avg_price', 'average_price', 'price', 'ortalama_fiyat']));
+      const avgPrice = pricePerKg(toNumber(pick(row, ['avg_price', 'average_price', 'price', 'ortalama_fiyat'])));
       if (!product || !marketName || avgPrice <= 0) return null;
 
-      const minPrice = toNumber(pick(row, ['min_price', 'minimum_price', 'en_dusuk']), avgPrice);
-      const maxPrice = toNumber(pick(row, ['max_price', 'maximum_price', 'en_yuksek']), avgPrice);
+      const minPrice = pricePerKg(toNumber(pick(row, ['min_price', 'minimum_price', 'en_dusuk']), avgPrice));
+      const maxPrice = pricePerKg(toNumber(pick(row, ['max_price', 'maximum_price', 'en_yuksek']), avgPrice));
       const latitude = toNullableNumber(pick(row, ['latitude', 'lat']));
       const longitude = toNullableNumber(pick(row, ['longitude', 'lng', 'lon']));
       const parsedCity = text(pick(row, ['city', 'province', 'il'])) || provinceFromMarketName(marketName) || 'Türkiye';
@@ -191,7 +192,7 @@ function normalizeCropRows(
         minPrice: minPrice || avgPrice,
         avgPrice,
         maxPrice: maxPrice || avgPrice,
-        unit: text(pick(row, ['unit', 'price_unit', 'birim'])) || 'TL/kg',
+        unit: 'TL/kg',
         date: text(pick(row, ['price_date', 'date', 'data_date', 'tarih'])) || '',
         sourceName: text(pick(row, ['source_name', 'source', 'kaynak'])) || 'TOBB',
         sourceUrl: text(pick(row, ['source_url'])) || undefined,
@@ -397,23 +398,22 @@ export async function fetchMarketData(
   }
 
   try {
-    const [cropResult, fuelResult, fertilizerResult] = await Promise.all([
-      supabase
-        .from('market_crop_prices')
-        .select('*')
-        .order('price_date', { ascending: false })
-        .limit(1500),
-      supabase
-        .from('market_fuel_prices')
-        .select('*')
-        .order('price_date', { ascending: false })
-        .limit(1500),
-      supabase
-        .from('market_fertilizer_prices')
-        .select('*')
-        .order('price_date', { ascending: false })
-        .limit(300),
+    // Sunucu bir istekte en çok 1000 satır verir; ürün geçmişi parça parça alınır.
+    const cropPage = (from: number) => supabase.from('market_crop_prices').select('*')
+      .order('price_date', { ascending: false }).order('id', { ascending: false }).range(from, from + 999);
+    const [cropFirst, cropSecond, cropThird, fuelLatest, fuelLocal, fertilizerResult] = await Promise.all([
+      cropPage(0), cropPage(1000), cropPage(2000),
+      supabase.from('market_fuel_prices').select('*').order('price_date', { ascending: false }).limit(1000),
+      location.city
+        ? supabase.from('market_fuel_prices').select('*').eq('province_name', location.city.toLocaleUpperCase('tr-TR')).order('price_date', { ascending: false }).limit(1000)
+        : Promise.resolve({ data: [], error: null }),
+      supabase.from('market_fertilizer_prices').select('*').order('price_date', { ascending: false }).limit(300),
     ]);
+    const cropResult = { error: cropFirst.error, data: [cropFirst, cropSecond, cropThird].flatMap((page) => page.data ?? []) };
+    const fuelResult = {
+      error: fuelLatest.error,
+      data: [...new Map([...(fuelLatest.data ?? []), ...(fuelLocal.data ?? [])].map((row: Record<string, any>) => [String(row.id), row])).values()],
+    };
 
     if (cropResult.error) console.warn('TOBB fiyatları okunamadı:', cropResult.error);
     if (fuelResult.error) console.warn('EPDK fiyatları okunamadı:', fuelResult.error);

@@ -1,3 +1,4 @@
+import { pricePerKg } from '../../market/pricePerKg';
 import { normalizeCropForContent } from './pusulaContentSignals';
 
 export type MemoryModule = 'weather'|'calendar'|'tasks'|'notebook'|'followup'|'outcome'|'depot'|'market'|'knowledge';
@@ -170,13 +171,13 @@ export function buildPusulaMemoryEvents(input:MemorySnapshot):PusulaMemoryEvent[
   .sort((a,b)=>ms(b.price_date??b.date)-ms(a.price_date??a.date));
  const price=prices[0];
  if(price){
-  const value=Number(price.avg_price??price.average_price??price.price);
+  const value=pricePerKg(Number(price.avg_price??price.average_price??price.price));
   const date=clean(price.price_date??price.date);
   if(Number.isFinite(value)&&value>0){
    put({id:'market:'+crop+':'+date+':'+clean(price.id,90),module:'market',
     title:crop+' için yeni bir fiyat kaydı var',
     detail:dd(date)+' tarihli kayıtta '+value.toLocaleString('tr-TR',{maximumFractionDigits:2})+
-     ' '+(clean(price.unit,30)||'birim fiyat')+' görünüyor.',
+     ' '+'TL/kg'+' görünüyor.',
     action:'Bu eski tarihli bir kayıt olabilir; kaynak, birim ve güncel teklifleri karşılaştır.',
     screen:'marketHub',source:'Piyasa',recordedAt:date,priority:51,
     validUntil:new Date(ms(date)+7*DAY).toISOString()});
