@@ -5,7 +5,7 @@ import FruitLoadRadarPanel from '../../orchard-fruit-load/components/FruitLoadRa
 import HarvestReadinessPanel from '../../orchard-harvest-readiness/components/HarvestReadinessPanel';
 import OrchardQualityPanel from '../../orchard-quality/components/OrchardQualityPanel';
 import OrchardTrackingZonesPanel from '../../orchard-tracking-zones/components/OrchardTrackingZonesPanel';
-import './OrchardChillPanel.css';
+import { Chips, Facts, Gauge, More, Tiles, Visual, VisualHead, dayMonthYear } from '../../../components/visual/VisualKit';
 
 type Props = {
   field: Field | null | undefined;
@@ -35,92 +35,44 @@ export default function OrchardChillPanel({ field, chillOnly = false }: Props) {
   if (snapshot && snapshot.status === 'not_applicable') return null;
 
   const classicHours = snapshot?.localMetrics?.classicHours ?? null;
-  const hasVarietyRequirement = Boolean(
-    snapshot?.variety &&
-    (snapshot as any)?.officialReference?.requiredHours != null,
-  );
+  const required = snapshot?.officialReference?.officialRequirementHours ?? null;
 
   return (
     <div style={{ display: 'contents' }}>
-      <section className="tp-chill-card" aria-label="Meyve soğuklama durumu">
-        <div className="tp-chill-head">
-          <div>
-            <span>KIŞ DİNLENMESİ · MGM BİSİP REFERANSI</span>
-            <strong>Ağaç yeterince soğuk gördü mü?</strong>
-          </div>
-          <button type="button" onClick={() => void chill.refresh()} disabled={chill.loading}>
-            {chill.loading ? 'Hesaplanıyor…' : 'Yenile'}
-          </button>
-        </div>
-
-        {!snapshot && chill.loading ? (
-          <div className="tp-chill-state">Kış sıcaklıkları ve MGM istasyon referansı kontrol ediliyor…</div>
-        ) : chill.error && !snapshot ? (
-          <div className="tp-chill-state tp-chill-error">{chill.error}</div>
-        ) : snapshot ? (
+      <Visual label="Meyve soğuklama durumu">
+        <VisualHead kicker="Kış dinlenmesi" title="Ağaç yeterince soğuk gördü mü?" onRefresh={() => void chill.refresh()} busy={chill.loading} />
+        {!snapshot ? (
+          <p>{chill.error && !chill.loading ? chill.error : 'Kış sıcaklıkları kontrol ediliyor…'}</p>
+        ) : (
           <>
-            <div className="tp-chill-farmer-summary">
-              <span>BU KIŞ BİRİKEN SOĞUK</span>
-              <strong>{metric(classicHours, 'saat')}</strong>
-              <p>
-                Meyve ağaçları ilkbaharda düzenli uyanabilmek için kışın belli süre serin havaya ihtiyaç duyar.
-                Bu değer tarlanın saatlik sıcaklıklarından hesaplanan birikimi gösterir.
-              </p>
-            </div>
-
-            <div className="tp-chill-simple-grid">
-              <article>
-                <span>Ürün / çeşit</span>
-                <strong>{snapshot.crop}{snapshot.variety ? ` · ${snapshot.variety}` : ''}</strong>
-              </article>
-              <article>
-                <span>MGM karşılaştırma istasyonu</span>
-                <strong>{snapshot.officialReference.stationName || 'BİSİP referansı'}</strong>
-                <small>{snapshot.officialReference.city || ''}{snapshot.officialReference.district ? ` · ${snapshot.officialReference.district}` : ''}</small>
-              </article>
-              <article>
-                <span>İncelenen kış dönemi</span>
-                <strong>{snapshot.windowStart} → {snapshot.windowEnd}</strong>
-              </article>
-              <article>
-                <span>Veri tamamlığı</span>
-                <strong>{snapshot.coveragePct === null ? '—' : `%${snapshot.coveragePct}`}</strong>
-              </article>
-            </div>
-
-            <div className="tp-chill-meaning">
-              <span>ÜRETİCİ İÇİN NE DEMEK?</span>
-              <strong>{hasVarietyRequirement ? 'Çeşit ihtiyacıyla karşılaştırma yapılabilir' : 'Birikim var; çeşit eşiği doğrulanmadan “yeterli” demiyorum'}</strong>
-              <p>
-                {snapshot.variety
-                  ? `${snapshot.variety} çeşidinin resmî soğuklama ihtiyacı otomatik doğrulanabildiğinde kalan ihtiyaç ayrıca gösterilir.`
-                  : 'Çeşit bilgisi girilirse resmî kaynakta doğrulanabilen çeşit eşiğiyle karşılaştırma yapılabilir.'}
-              </p>
-            </div>
-
-            <div className="tp-chill-mgm compact">
-              <div>
-                <span>MGM BİSİP</span>
-                <strong>Resmî istasyon ekranıyla kontrol et</strong>
-                <p>TarlaPusula tarla koordinatını hesaplar; MGM ekranı resmî istasyon referansıdır.</p>
-              </div>
-              <a href={snapshot.officialReference.officialUrl} target="_blank" rel="noreferrer">BİSİP’i aç</a>
-            </div>
-
-            <details className="tp-chill-details">
-              <summary>Teknik karşılaştırmayı göster</summary>
-              <div className="tp-chill-technical-grid">
-                <article><span>Klasik 0–7,2 °C</span><strong>{metric(classicHours, 'saat')}</strong></article>
-                <article><span>Utah</span><strong>{metric(snapshot.localMetrics?.utahUnits, 'CU')}</strong></article>
-                <article><span>Dynamic Model</span><strong>{metric(snapshot.localMetrics?.chillPortions, 'CP')}</strong></article>
-              </div>
+            {classicHours !== null && required ? (
+              <Gauge label="Biriken soğuk" value={`${metric(classicHours, '')}/ ${metric(required, 'saat')}`} percent={(classicHours / required) * 100} />
+            ) : (
+              <Tiles items={[
+                { label: 'Bu kış biriken soğuk', value: metric(classicHours, 'saat'), sub: '0–7,2 °C arası saatler', big: true },
+                { label: 'Gereken', value: 'Bilinmiyor', sub: snapshot.variety ? 'bu çeşit için resmî değer yok' : 'çeşidi girersen karşılaştırılır' },
+              ]} />
+            )}
+            <Chips items={[
+              `${snapshot.crop}${snapshot.variety ? ` · ${snapshot.variety}` : ''}`,
+              `${dayMonthYear(snapshot.windowStart)} – ${dayMonthYear(snapshot.windowEnd)}`,
+              snapshot.coveragePct === null ? null : `Veri %${snapshot.coveragePct}`,
+            ]} />
+            <More title="Ayrıntılar ve kaynak">
+              <p>Meyve ağaçları ilkbaharda düzenli uyanmak için kışın belli süre serin havaya ihtiyaç duyar. Değer, tarlanın saatlik sıcaklıklarından hesaplanır; resmî MGM istasyon gözlemi değildir.</p>
+              <Facts items={[
+                { label: 'Klasik 0–7,2 °C', value: metric(classicHours, 'saat') },
+                { label: 'Utah', value: metric(snapshot.localMetrics?.utahUnits, 'CU') },
+                { label: 'Dynamic Model', value: metric(snapshot.localMetrics?.chillPortions, 'CP') },
+                { label: 'Karşılaştırma istasyonu', value: [snapshot.officialReference.stationName || 'MGM BİSİP', snapshot.officialReference.city].filter(Boolean).join(' · ') },
+              ]} />
               {snapshot.evidence.map((item) => <p key={item}>{item}</p>)}
-              {snapshot.warnings.map((item) => <p key={`warning-${item}`} className="warning">{item}</p>)}
-              <p>TarlaPusula’nın klasik saat değeri MGM yöntemindeki 0–7,2 °C aralığını kullanır; tarla koordinatındaki saatlik seri resmî MGM istasyon gözlemi değildir.</p>
-            </details>
+              {snapshot.warnings.map((item) => <p key={`warning-${item}`}>{item}</p>)}
+              <a className="tp-v-btn" href={snapshot.officialReference.officialUrl} target="_blank" rel="noreferrer">MGM BİSİP’i aç</a>
+            </More>
           </>
-        ) : null}
-      </section>
+        )}
+      </Visual>
       {chillOnly ? null : (
         <>
           <PollinationWindowPanel field={field} />

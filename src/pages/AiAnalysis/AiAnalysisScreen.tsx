@@ -1705,7 +1705,7 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
         <div class="kpi"><span>NDRE</span><b>${safeValue(ndreValue)}</b></div>
         <div class="kpi"><span>Uydu veri tarihi</span><b>${escapeHtml(satelliteDate)}</b></div>
         <div class="spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="note">Grafik alanı: gerçek zaman serisi bağlandığında gerçek değerlerden çizilir.</div>
+        <div class="note">Grafik, yeterli ölçüm birikince çizilir.</div>
       </div>
       <div class="metric-card">
         <h3>Hava & Su</h3>

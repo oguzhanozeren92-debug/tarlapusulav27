@@ -6,6 +6,7 @@ import {
 } from '../water-need/services/waterNeed.service';
 import { textureFromPercents } from '../planting-readiness/plantingReadiness';
 import { buildIrrigationDecision, type DayWeather } from './irrigationDecision';
+import { Facts, Gauge, More, Strip, Tiles, Tips, Visual, weekday } from '../../components/visual/VisualKit';
 import '../spray-decision/SprayDecisionCard.css';
 
 type Activity = { type: string; activityDate: string };
@@ -85,6 +86,11 @@ export default function IrrigationDecisionCard({ field, perennial, stageKey, sta
 
   if (!crop || field?.demo) return null;
 
+  const v = decision?.visual;
+  const area = Number(field?.area) > 0 ? Number(field.area) : null;
+  const num = (n: number) => Math.round(n).toLocaleString('tr-TR');
+  const factOf = (label: string) => decision?.facts.find((f) => f.label === label)?.value;
+
   return (
     <div className="tp-field-status-summary-grid tp-spray-decision is-tone-blue">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -92,13 +98,29 @@ export default function IrrigationDecisionCard({ field, perennial, stageKey, sta
         <span><small>Sulama · Pusula kararı</small><strong>{decision?.short ?? 'Toprak suyu hesaplanıyor…'}</strong></span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
-      {open && decision ? (
-        <section className={`tp-spray-detail is-${decision.tone === 'act' ? 'watch' : decision.tone}`} style={{ gridColumn: '1 / -1' }}>
-          <p>{decision.text}</p>
-          <dl>{decision.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
-          <p className="tp-spray-source">Kaynak: Open-Meteo toprak nemi ve buharlaşma (ET₀) tahmini, TAGEM/DSİ bitki su tüketimi rehberi (Kc), ISRIC SoilGrids toprak dokusu. Model değeridir; toprağı sahada elle de kontrol et.</p>
-          <button type="button" onClick={onOpenDetail}>Su ihtiyacı ayrıntıları</button>
-        </section>
+      {open && decision && v ? (
+        <Visual tone={decision.tone === 'act' ? 'watch' : decision.tone} label="Sulama kararı">
+          {v.availPct !== null ? (
+            <Gauge label="Kökteki kullanılabilir su" value={`%${v.availPct}`} percent={v.availPct} mark={v.limitPct}
+              markLabel={`Çizgi: sulama sınırı (%${v.limitPct})`} tone={v.availPct <= v.limitPct ? 'watch' : undefined} />
+          ) : null}
+          <Tiles items={[
+            v.dueInDays !== null && { label: 'Ne zaman', value: v.dueInDays === 0 ? 'Bugün' : `${v.dueInDays} gün sonra`, big: true },
+            v.amountMm !== null && { label: 'Dekara su', value: `~${num(v.amountMm)} m³`, big: true, sub: v.amountIsNet ? 'net; sistem kaybı hariç' : 'sistem kaybı dahil' },
+            v.amountMm !== null && area !== null && { label: 'Tüm tarlaya', value: `~${num(v.amountMm * area)} m³` },
+            { label: 'Son sulama', value: factOf('Son sulama') ?? 'Kayıt yok' },
+          ]} />
+          <Strip title="5 günlük yağış (mm)" items={v.days.map((d) => ({
+            key: d.date, top: weekday(d.date), value: d.rain === null ? '–' : num(d.rain), tone: (d.rain ?? 0) >= 1 ? 'wet' as const : undefined,
+          }))} />
+          <Tips items={[decision.tip]} />
+          <More>
+            <p>{decision.text}</p>
+            <Facts items={decision.facts} />
+            <p className="is-source">Kaynak: Open-Meteo toprak nemi ve buharlaşma (ET₀) tahmini, TAGEM/DSİ bitki su tüketimi rehberi (Kc), ISRIC SoilGrids toprak dokusu. Model değeridir; toprağı sahada elle de kontrol et.</p>
+            <button type="button" className="tp-v-btn" onClick={onOpenDetail}>Su ihtiyacı ayrıntıları</button>
+          </More>
+        </Visual>
       ) : null}
     </div>
   );

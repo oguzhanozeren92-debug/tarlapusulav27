@@ -783,9 +783,7 @@ export default function SoilAnalysisPage({
               <div>
                 <strong>Bu bir laboratuvar sonucu değildir.</strong>
                 <p>
-                  SoilGrids tarlanın çevresindeki model tahminini verir. Gübreleme,
-                  kireçleme veya toprak düzeltme kararında gerçek laboratuvar analizi
-                  her zaman daha güçlü kanıttır.
+                  Bu bir model tahminidir. Gübre ve kireç kararını laboratuvar analiziyle ver.
                 </p>
               </div>
             </div>
@@ -895,7 +893,7 @@ export default function SoilAnalysisPage({
               <div>
                 <small>SAHADA</small>
                 <strong>Toprak Analizi Nasıl Alınır?</strong>
-                <p>Laboratuvara göndermeden önce temsili bir numune hazırlamak için kısa rehber.</p>
+                <p>Doğru numune için kısa rehber.</p>
               </div>
             </div>
 

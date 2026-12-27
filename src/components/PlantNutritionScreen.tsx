@@ -872,9 +872,7 @@ export default function PlantNutritionScreen({
               </span>
               <h1>Bitki Besin Maddeleri Rehberi</h1>
               <p>
-                Bitkilerin sağlıklı gelişimi için gerekli besin
-                elementlerini, eksiklik belirtilerini ve temel gübre
-                kaynaklarını tek ekranda inceleyin.
+                Bir besin seç; eksikliğini ve gübresini gör.
               </p>
             </div>
 
@@ -935,9 +933,7 @@ export default function PlantNutritionScreen({
           <div className="tp-nutrition-data-note">
             <Icon name="info" size={14} />
             <span>
-              Tarla bazlı risk rozetleri V1'de görsel/öğretici ön
-              gösterimdir. Kesin besin durumu için toprak ve gerekirse
-              yaprak analizi sonucu esas alınmalıdır.
+              Risk rozetleri bilgilendirme amaçlıdır; kesin sonuç için toprak ya da yaprak analizi gerekir.
             </span>
           </div>
 
@@ -1388,8 +1384,7 @@ export default function PlantNutritionScreen({
               <small>TOPRAK + BİTKİ BESLEME</small>
               <h2>Analiz Yap, Doğru Gübrele</h2>
               <p>
-                Eksikliği tahmin etmek yerine, analiz sonucunu
-                kullanarak daha güvenli bir besleme planı oluştur.
+                Tahmin etme, analiz sonucuna göre gübrele.
               </p>
               <button
                 type="button"

@@ -7,6 +7,7 @@ import {
   EST_BASE, MILDIYO, dayReachingTarget, effectiveTemperatureSum, isMildiyoDay, isoDay, loadPestWeather, type TempDay,
 } from '../services/pestWeather.service';
 import { dryDays } from '../services/pestReminder';
+import { More, Strip, Tiles, Tips, weekday } from '../../../components/visual/VisualKit';
 import { pestImageFor } from '../data/pestImages';
 import './FieldPestCalendarCard.css';
 
@@ -43,9 +44,9 @@ function EntryRow({ entry, open, onToggle }: { entry: PestEntry; open: boolean; 
             </figure>
           )}
           {entry.latince && <i>{entry.latince}</i>}
-          <p><strong>Ne zaman:</strong> {entry.zaman}</p>
-          {entry.izleme && <p><strong>Nasıl izlenir:</strong> {entry.izleme}</p>}
-          {entry.esik && <p><strong>Ekonomik zarar eşiği:</strong> {entry.esik}</p>}
+          {entry.esik && <p className="tp-pest-box is-key"><strong>Ekonomik zarar eşiği</strong>{entry.esik}</p>}
+          <p className="tp-pest-box"><strong>Ne zaman</strong>{entry.zaman}</p>
+          {entry.izleme && <p className="tp-pest-box"><strong>Nasıl izlenir</strong>{entry.izleme}</p>}
           {entry.not && <p className="tp-pest-note">{entry.not}</p>}
           {src && (
             <a href={src.url} target="_blank" rel="noreferrer">
@@ -121,7 +122,6 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
         <div>
           <small>ZARARLI VE HASTALIK TAKVİMİ</small>
           <strong>{calendar.ad}</strong>
-          <p>Bakanlık talimatlarındaki izleme zamanı, örnekleme ve ekonomik zarar eşikleri.</p>
         </div>
       </div>
 
@@ -158,24 +158,23 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
       </>)}
 
       {weather && (() => {
-        const dry = dryDays(weather.forecast.map((d) => ({ date: d.date, rain: d.rain ?? null })), todayIso);
+        const dry = new Set(dryDays(weather.forecast.map((d) => ({ date: d.date, rain: d.rain ?? null })), todayIso));
+        const risky = new Set(mildiyo?.next ?? []);
         return (
-          <div className="tp-pest-alert">
-            <strong>Yağış beklenmeyen günler</strong>
-            <p>{dry.length ? `Önümüzdeki 7 günde: ${dry.map(dayLabel).join(', ')}.` : 'Önümüzdeki 7 günün her gününde yağış bekleniyor.'}</p>
-            <small>Tarla işi ve uygulama planı için; tahmin modelidir (günlük yağış 0,5 mm altı).</small>
-          </div>
+          <Strip title={`7 günlük yağış (mm)${mildiyo ? ' ve mildiyö' : ''} · koyu: yağışsız`} items={weather.forecast.filter((d) => d.date >= todayIso).slice(0, 7).map((d) => ({
+            key: d.date, top: weekday(d.date), value: d.rain == null ? '–' : fmt(d.rain), sub: risky.has(d.date) ? 'mildiyö' : null,
+            tone: risky.has(d.date) ? 'bad' as const : dry.has(d.date) ? 'ok' as const : 'wet' as const,
+          }))} />
         );
       })()}
 
       {mildiyo && (
-        <div className={`tp-pest-alert${mildiyo.past || mildiyo.next.length ? ' is-risk' : ''}`}>
-          <strong>Mildiyö salgın koşulu</strong>
-          <p>
-            Son {mildiyo.of} günde {mildiyo.past} gün ortalama sıcaklık {MILDIYO.tMin}–{MILDIYO.tMax} °C ve nem %{MILDIYO.rhMin}+ oldu.
-            {mildiyo.next.length ? ` Tahminde uygun günler: ${mildiyo.next.map(dayLabel).join(', ')}.` : ' Önümüzdeki 7 günün tahmininde bu koşul yok.'}
-          </p>
-          <small>Talimat: koşullar oluşur oluşmaz harekete geçilir. Model verisidir, tarlayı yaprak altından kontrol edin.</small>
+        <div className="tp-pest-mildiyo">
+          <Tiles items={[
+            { label: 'Mildiyö koşulu · geçen hafta', value: `${mildiyo.past} / ${mildiyo.of} gün`, tone: mildiyo.past ? 'bad' as const : undefined },
+            { label: 'Mildiyö koşulu · gelecek hafta', value: mildiyo.next.length ? `${mildiyo.next.length} gün` : 'Yok', tone: mildiyo.next.length ? 'bad' as const : undefined },
+          ]} />
+          {mildiyo.past || mildiyo.next.length ? <Tips items={['Koşul oluşunca bekleme, hemen harekete geç', 'Yaprak altını sahada kontrol et']} /> : null}
         </div>
       )}
 
@@ -224,10 +223,12 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
         </>
       )}
 
-      <p className="tp-pest-foot">
-        {calendar.kapsam === 'kismi' && 'Bu ürün için resmî talimatın yalnızca erişilebilen bölümleri eklendi. '}
-        İlaç adı ve doz burada yer almaz; reçeteyi yetkili ziraat mühendisi yazar. Bölgenizdeki tahmin-uyarı duyuruları için il/ilçe tarım müdürlüğünü takip edin.
-      </p>
+      <p className="tp-pest-foot">İlaç adı ve doz burada yer almaz; reçeteyi yetkili ziraat mühendisi yazar.</p>
+      <More title="Kaynak ve sınırlar">
+        <p>İzleme zamanı, örnekleme ve ekonomik zarar eşikleri Bakanlık talimatlarından alınır.{calendar.kapsam === 'kismi' ? ' Bu ürün için resmî talimatın yalnızca erişilebilen bölümleri eklendi.' : ''}</p>
+        {mildiyo ? <p>Mildiyö koşulu: günlük ortalama sıcaklık {MILDIYO.tMin}–{MILDIYO.tMax} °C ve nem %{MILDIYO.rhMin} üstü. Model verisidir.</p> : null}
+        <p>Yağışsız gün: günlük yağış 0,5 mm altı; tahmin modelidir. Bölgendeki tahmin-uyarı duyuruları için il/ilçe tarım müdürlüğünü takip et.</p>
+      </More>
     </section>
   );
 }

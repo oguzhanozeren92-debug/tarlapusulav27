@@ -5,6 +5,7 @@ import {
   DEFAULT_BURN_SETTINGS, burnEffectiveness, directionName, estimateBales, findBurnWindow, outerRing, planBurnPoints,
   type BurnWindow, type HourPoint,
 } from './frostBurnPlan';
+import { More, Strip, Tiles, Tips, Visual } from '../../components/visual/VisualKit';
 import FrostInsightPanel from './FrostInsightPanel';
 import { applyColdPool, bloomRange, possiblePhases } from './frostInsight';
 import { loadFrostInsight, readCachedInsight, type FrostInsight } from './frostInsight.service';
@@ -132,11 +133,22 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
     }
   };
 
+  // Önümüzdeki gecenin saatleri (en çok 7 hücre), planla aynı arazi düzeltmesiyle.
+  const night = (() => {
+    const list = applyColdPool(hours ?? [], insight?.terrain?.frost_adjust_c);
+    const start = list.findIndex((h) => h.isDay === false);
+    if (start < 0) return [];
+    const rest = list.slice(start);
+    const end = rest.findIndex((h) => h.isDay !== false);
+    const dark = end < 0 ? rest : rest.slice(0, end);
+    const step = Math.max(1, Math.ceil(dark.length / 7));
+    return dark.filter((h, i) => i % step === 0 && h.tempC !== null);
+  })();
   const pointsPreview = burnWin ? planBurnPoints({ ring, windFromDeg: burnWin.windFromDeg, windKmh: burnWin.windKmh }).length : null;
   const short = !sensitive
     ? range && !range.observed
       ? `Tahmini çiçek ${shortDay(range.earliest)} – ${shortDay(range.latest)}`
-      : 'Kış dinlenmesi · şu an gerek yok'
+      : month >= 6 && month <= 10 ? 'Don dönemi geçti · şu an gerek yok' : 'Kış dinlenmesi · şu an gerek yok'
     : !hours ? (error ? 'Tahmin alınamadı' : 'Gece tahmini okunuyor…')
       : burnWin ? `${hhmm(burnWin.startTime)}–${hhmm(burnWin.endTime)} yak · ${pointsPreview} nokta`
         : 'Önümüzdeki 36 saatte don yok';
@@ -149,47 +161,50 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
       {open ? (
-        <section className={`tp-burn-detail${burnWin ? ` is-${eff?.level}` : ''}`} style={{ gridColumn: '1 / -1' }}>
+        <Visual tone={burnWin ? (eff?.level === 'poor' ? 'bad' : 'watch') : undefined} label="Don gecesi planı">
           {burnWin ? (
             <>
-              <p className="tp-burn-head">
-                {dayLabel(burnWin.minTime)} gecesi en düşük <b>{burnWin.minTempC.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} °C</b> ({hhmm(burnWin.minTime)}).
-              </p>
-              <dl>
-                <div><dt>Yakmaya başla</dt><dd>{hhmm(burnWin.startTime)} (hava +1 °C'ye inince)</dd></div>
-                <div><dt>Sürdür</dt><dd>{hhmm(burnWin.endTime)}'e kadar, güneş doğup ısınana dek</dd></div>
-                <div><dt>Rüzgâr</dt><dd>{directionName(burnWin.windFromDeg) ?? 'sakin'}{burnWin.windKmh !== null ? ` · ${burnWin.windKmh} km/sa` : ''}</dd></div>
-                <div><dt>Nokta / balya</dt><dd>{pointsPreview} nokta · ~{estimateBales(pointsPreview ?? 0, burnWin.hours)} balya</dd></div>
-              </dl>
-              {eff?.notes.map((n) => <p key={n} className="tp-burn-note">{n}</p>)}
-              <button type="button" className="tp-burn-map" disabled={busy} onClick={() => void showOnMap(burnWin, false)}>
+              <Tiles items={[
+                { label: `En düşük · ${dayLabel(burnWin.minTime)}`, value: `${burnWin.minTempC.toLocaleString('tr-TR', { maximumFractionDigits: 1 }).replace('-', '−')} °C`, sub: `saat ${hhmm(burnWin.minTime)}`, big: true },
+                { label: 'Yakma saati', value: `${hhmm(burnWin.startTime)}–${hhmm(burnWin.endTime)}`, sub: 'güneş ısıtana dek sürdür', big: true },
+                { label: 'Ateş noktası', value: `${pointsPreview}` },
+                { label: 'Balya', value: `~${estimateBales(pointsPreview ?? 0, burnWin.hours)}` },
+                { label: 'Rüzgâr', value: `${directionName(burnWin.windFromDeg) ?? 'sakin'}${burnWin.windKmh !== null ? ` · ${burnWin.windKmh} km/sa` : ''}` },
+              ]} />
+              <Tips items={eff?.notes ?? []} />
+              <button type="button" className="tp-v-btn is-primary is-wide" disabled={busy} onClick={() => void showOnMap(burnWin, false)}>
                 {busy ? 'Hazırlanıyor…' : 'Yakma noktalarını haritada göster'}
               </button>
             </>
           ) : (
-            <>
-              <p className="tp-burn-head">
-                {sensitive
-                  ? 'Önümüzdeki 36 saatte çiçeğe zarar verecek bir don beklenmiyor. Don gecesi yaklaşınca saat, nokta ve balya sayısı burada çıkar.'
-                  : `Ağaçlar şu an kış dinlenmesinde; çiçek dönemi (${crop}) başlayınca don gecelerinde yakma planı burada hazırlanır.`}
-              </p>
-              <button type="button" className="tp-burn-map is-ghost" disabled={busy || !hours} onClick={() => void showOnMap(null, true)}>
-                {busy ? 'Hazırlanıyor…' : !hours ? 'Tahmin okunuyor…' : 'Örnek planı haritada gör (bugünkü rüzgârla)'}
-              </button>
-            </>
+            <p>{sensitive ? '36 saat içinde çiçeğe zarar verecek don beklenmiyor.' : month >= 6 && month <= 10 ? 'Bu yılın don dönemi geçti. Plan, gelecek çiçek döneminde yeniden çıkar.' : 'Ağaçlar kış dinlenmesinde. Plan, çiçek dönemindeki don gecelerinde çıkar.'}</p>
           )}
+          <Strip title="Gece sıcaklığı (°C)" items={night.map((h) => ({
+            key: h.time, top: hhmm(h.time), value: `${Math.round(h.tempC as number)}`.replace('-', '−'), tone: (h.tempC as number) <= critical ? 'bad' as const : (h.tempC as number) <= 1 ? 'watch' as const : undefined,
+          }))} />
           {insight ? (
             <FrostInsightPanel fieldId={fieldId} insight={insight} today={todayIso} onSaved={refreshInsight} />
           ) : (
-            <p className="tp-burn-head" role="status">{insightError || 'Arazi, çiçek tahmini ve kritik sıcaklıklar okunuyor…'}</p>
+            <p role="status">{insightError || 'Arazi, çiçek tahmini ve kritik sıcaklıklar okunuyor…'}</p>
           )}
-          {insight && insightError ? <p className="tp-burn-note">{insightError}</p> : null}
-          <p className="tp-burn-safety">
-            Kenar noktaları rüzgârın geldiği tarafa {DEFAULT_BURN_SETTINGS.edgeSpacingM} m arayla, iç noktalar {DEFAULT_BURN_SETTINGS.interiorSpacingM} m arayla, soğuk hava biriken çukurlara ek nokta konur. Çok sayıda küçük ateş, az sayıda büyük ateşten iyidir.
-            Güvenlik: lastik/plastik yakma (zehirli ve yasak); ateşi ağaç gövdesinden ve kuru otlardan uzak tut, yanında su bulundur, gözetimsiz bırakma; yerel yasak ve izinlere uy.
-            Yöntem rüzgârsız, açık gecelerde 1–1,5 °C kazandırabilir; şiddetli ya da rüzgârlı donda yetersiz kalabilir.
-          </p>
-        </section>
+          {insight && insightError ? <p>{insightError}</p> : null}
+          {burnWin ? null : (
+            <button type="button" className="tp-v-btn is-wide" disabled={busy || !hours} onClick={() => void showOnMap(null, true)}>
+              {busy ? 'Hazırlanıyor…' : !hours ? 'Tahmin okunuyor…' : 'Örnek planı haritada gör'}
+            </button>
+          )}
+          <h4>Güvenlik</h4>
+          <Tips items={[
+            'Lastik ve plastik yakma: zehirli ve yasak',
+            'Ateşi gövdeden ve kuru ottan uzak tut',
+            'Yanında su bulundur, başından ayrılma',
+            'Yerel yasak ve izinlere uy',
+          ]} />
+          <More title="Yöntem ve sınırları">
+            <p>Rüzgârsız, açık gecelerde 1–1,5 °C kazandırabilir; şiddetli ya da rüzgârlı donda yetersiz kalabilir.</p>
+            <p>Kenar noktaları rüzgârın geldiği tarafa {DEFAULT_BURN_SETTINGS.edgeSpacingM} m, iç noktalar {DEFAULT_BURN_SETTINGS.interiorSpacingM} m arayla; soğuk hava biriken çukurlara ek nokta konur. Çok sayıda küçük ateş, az sayıda büyük ateşten iyidir. Yakmaya hava +1 °C'ye inince başlanır.</p>
+          </More>
+        </Visual>
       ) : null}
     </div>
   );

@@ -5,6 +5,7 @@ import {
   PLANTING_CROPS, evaluatePlanting, fetchSoilReadiness, savePlantingCrop, savedPlantingCrop,
   type CheckState, type SoilReadinessData,
 } from './plantingReadiness';
+import { More } from '../../components/visual/VisualKit';
 import './PlantingReadinessCard.css';
 
 function textureClass(profile: SoilGridsProfile | null): string | null {
@@ -101,7 +102,7 @@ export default function PlantingReadinessCard({ field, compact = false }: { fiel
         <>
           {pickOpen || compact ? (
             <>
-              <p className="tp-plant-ready-lead">Ekeceğin ürünü seç; toprak sıcaklığı, nemi, toprak tipi ve önümüzdeki hafta birlikte değerlendirilsin.</p>
+              <p className="tp-plant-ready-lead">Ne ekeceksin?</p>
               <div className="tp-plant-ready-crops">
                 {PLANTING_CROPS.map((c) => (
                   <button type="button" key={c.key} onClick={() => { setPickOpen(false); choose(c.key); }}>{c.label}</button>
@@ -134,9 +135,9 @@ export default function PlantingReadinessCard({ field, compact = false }: { fiel
               {verdict.notes.map((n) => <p key={n} className="tp-plant-ready-note">{n}</p>)}
             </div>
           ) : loading ? <p className="tp-plant-ready-lead">NASA ve hava verisi okunuyor…</p> : null}
-          <p className="tp-plant-ready-source">
-            Kaynak: NASA POWER (MERRA-2) bölgesel toprak nemi, Open-Meteo toprak sıcaklığı ve tahmin, ISRIC SoilGrids tahmini toprak dokusu. Karar desteğidir; tavı sahada elle de kontrol et.
-          </p>
+          <More title="Kaynak">
+            <p className="is-source">NASA POWER (MERRA-2) bölgesel toprak nemi, Open-Meteo toprak sıcaklığı ve tahmin, ISRIC SoilGrids tahmini toprak dokusu. Karar desteğidir; tavı sahada elle de kontrol et.</p>
+          </More>
         </>
       )}
     </section>

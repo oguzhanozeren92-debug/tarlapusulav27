@@ -5,6 +5,7 @@ import {
   fetchAlphaEarth, fetchLandsatLayers, fetchNearbyFires, fetchSatellitePasses,
   type AlphaEarthResult, type LandsatLayers, type NearbyFire, type PassPoint,
 } from '../services/spaceLayers.service';
+import { Gauge, More, Tiles } from '../../../components/visual/VisualKit';
 import './FieldSpaceCard.css';
 
 const dayLabel = (iso: string) =>
@@ -17,7 +18,7 @@ const dec = (v: number | null | undefined, d = 1) =>
 const CHANGE_TEXT = {
   same: 'kullanım benzer',
   partial: 'kısmen değişmiş',
-  changed: 'belirgin değişmiş (ürün ya da ekim düzeni değişmiş olabilir)',
+  changed: 'belirgin değişmiş',
 } as const;
 
 function PassChart({ passes }: { passes: PassPoint[] }) {
@@ -137,7 +138,6 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
         <div>
           <small>UZAYDAN TARLAN</small>
           <strong>NASA ve Landsat uydu gözlemleri</strong>
-          <p>Yakındaki yangınlar, yüzey sıcaklığı, uydu geçişleri ve yıllık uydu parmak izi.</p>
         </div>
       </div>}
 
@@ -146,15 +146,14 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
         {fireError && <p>{fireError}</p>}
         {!fireError && fires === null && lat !== null && <p>Kontrol ediliyor…</p>}
         {!fireError && fires && !nearest && (
-          <p>Son 3 günde tarlanın 10 km çevresinde uydu yangın tespiti yok.</p>
+          <Tiles items={[{ label: '10 km çevre · son 3 gün', value: 'Yangın yok' }]} />
         )}
         {!fireError && nearest && (
           <>
-            <p>
-              <b>{nearest.distanceKm < 1 ? 'Tarlanın hemen yakınında' : `${dec(nearest.distanceKm)} km ${nearest.direction}`}</b>
-              {' '}aktif yangın veya yüksek ısı noktası · {timeLabel(nearest.acquiredAt)}
-            </p>
-            {fires!.length > 1 && <small>10 km içinde toplam {fires!.length} tespit.</small>}
+            <Tiles items={[
+              { label: 'En yakın ısı noktası', value: nearest.distanceKm < 1 ? 'Hemen yakında' : `${dec(nearest.distanceKm)} km ${nearest.direction}`, sub: timeLabel(nearest.acquiredAt), big: true },
+              fires!.length > 1 && { label: '10 km içinde', value: `${fires!.length} tespit` },
+            ]} />
             <small>Anız, arazi ya da sanayi kaynaklı olabilir. Yangın görürsen 112'yi ara.</small>
           </>
         )}
@@ -172,23 +171,23 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
           <div className={`tp-space-block tp-space-thermal is-${landsat.thermal.status}`}>
             <h4><Thermometer size={15} aria-hidden="true" /> Yüzey sıcaklığı (Landsat)</h4>
             <strong>{landsat.thermal.headline}</strong>
-            <p>{landsat.thermal.summary}</p>
             {landsat.latest && (
-              <small>
-                {dayLabel(landsat.latest.date)}: tarla {dec(landsat.latest.fieldTempC)} °C · çevre {dec(landsat.latest.surroundTempC)} °C
-                {landsat.latest.ndvi !== null ? ` · NDVI ${dec(landsat.latest.ndvi, 2)}` : ''}
-              </small>
+              <Tiles items={[
+                { label: 'Tarlan', value: `${dec(landsat.latest.fieldTempC)} °C`, sub: dayLabel(landsat.latest.date), big: true },
+                { label: 'Çevresi', value: `${dec(landsat.latest.surroundTempC)} °C` },
+              ]} />
             )}
+            <More title="Ne anlama geliyor?"><p>{landsat.thermal.summary}</p></More>
           </div>
 
           <div className="tp-space-block">
             <h4><Satellite size={15} aria-hidden="true" /> Uydu geçişleri (son 90 gün)</h4>
             {passes.length ? (
               <>
-                <p>
-                  {passSummary.s2} Sentinel-2 + {passSummary.ls} Landsat bulutsuz gözlem.
-                  {passSummary.last && ` Son: ${dayLabel(passSummary.last.date)} (${passSummary.last.sensor}), NDVI ${dec(passSummary.last.ndvi, 2)}.`}
-                </p>
+                <Tiles items={[
+                  { label: 'Bulutsuz gözlem', value: `${passSummary.s2 + passSummary.ls}` },
+                  passSummary.last !== null && { label: `Son · ${passSummary.last.sensor}`, value: `NDVI ${dec(passSummary.last.ndvi, 2)}`, sub: dayLabel(passSummary.last.date) },
+                ]} />
                 <PassChart passes={passes} />
                 <div className="tp-space-legend"><i className="is-s2" /> Sentinel-2 <i className="is-landsat" /> Landsat</div>
               </>
@@ -201,9 +200,8 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
             {!aefError && !aef && <p>Yıllık parmak izi hesaplanıyor…</p>}
             {aef && !aef.changes.length && <p>Bu tarla için yıllık karşılaştırma yapılamadı.</p>}
             {aef && aef.changes.map((c) => (
-              <p key={c.to}>
-                <b>{c.from} → {c.to}:</b> tarla {CHANGE_TEXT[c.level]} · benzerlik %{Math.round(c.similarity * 100)}
-              </p>
+              <Gauge key={c.to} label={`${c.from} → ${c.to} · ${CHANGE_TEXT[c.level]}`} value={`%${Math.round(c.similarity * 100)}`} percent={c.similarity * 100}
+                tone={c.level === 'changed' ? 'watch' : undefined} />
             ))}
             {aef?.cropGuess && (
               <p>Uydudan sana en çok benzeyen tarlalarda ekili ürün: <b>{aef.cropGuess.crop}</b></p>
@@ -211,13 +209,14 @@ export default function FieldSpaceCard({ field, compact = false, autoLoad = fals
             {aef && !aef.cropGuess && aef.changes.length > 0 && (
               <small>Benzer tarla karşılaştırması, daha çok tarla eklendikçe açılacak.</small>
             )}
-            <small>Her yıl tüm uydu gözlemlerinden çıkarılan özet; tarlanın yıldan yıla aynı mı kullanıldığını gösterir.</small>
+            <small>Yüzde, tarlanın önceki yıla ne kadar benzediğini gösterir.</small>
           </div>
 
-          <ul className="tp-space-cautions">
-            {landsat.cautions.map((c) => <li key={c}>{c}</li>)}
-            <li>Landsat NDVI'si atmosfer düzeltmesiz (üst atmosfer) yansımadan hesaplanır; Sentinel-2 değerlerinden biraz düşük çıkabilir.</li>
-          </ul>
+          <More title="Bu verilerin sınırları">
+            {landsat.cautions.map((c) => <p key={c}>{c}</p>)}
+            <p>Yıllık benzerlik düştüyse ürün ya da ekim düzeni değişmiş olabilir.</p>
+            <p>Landsat NDVI'si atmosfer düzeltmesiz yansımadan hesaplanır; Sentinel-2 değerlerinden biraz düşük çıkabilir.</p>
+          </More>
         </>
       )}
 

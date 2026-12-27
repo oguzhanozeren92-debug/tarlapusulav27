@@ -10,6 +10,7 @@ import {
   buildRainLedger, irrigationFromActivities, isoDate, loadSeasonWeather, seasonWindow, type DailyWeather,
 } from '../services/rainLedger.service';
 import { evaluateIrrigationAlert } from '../services/irrigationAlert';
+import { More, Tiles, Tips } from '../../../components/visual/VisualKit';
 import './FieldWaterNeedCard.css';
 
 const fmt = (value: number, digits = 0) =>
@@ -158,15 +159,12 @@ export default function FieldWaterNeedCard({ field, activities = [], plantingDat
                 {alert && alert.status !== 'gerek-yok' && <div
                   className={`tp-water-need-alert ${alert.status === 'sulama-zamani' ? 'urgent' : 'wait'}`} role="status">
                   <strong>{alert.status === 'sulama-zamani' ? 'Sulama zamanı' : 'Yağış bekleniyor, sulamayı ertele'}</strong>
-                  <span>
-                    {alert.dryDays} gündür kayda değer yağış yok ve bitkinin su açığı yaklaşık {fmt(ledger.deficitNow)} mm
-                    (dekara {fmt(ledger.deficitNow)} ton).
-                    {alert.status === 'sulama-zamani'
-                      ? (alert.forecastRain > 0
-                        ? ` Önümüzdeki 3 günde yalnızca ${fmt(alert.forecastRain, 1)} mm yağış bekleniyor; sulama yapman önerilir.`
-                        : ' Önümüzdeki 3 günde yağış beklenmiyor; sulama yapman önerilir.')
-                      : ` Önümüzdeki 3 günde ${fmt(alert.forecastRain, 1)} mm yağış bekleniyor${alert.nextRainDate ? ` (${dayLabel(alert.nextRainDate)})` : ''}; yağıştan sonra sayaca tekrar bak.`}
-                  </span>
+                  <Tiles items={[
+                    { label: 'Yağışsız', value: `${alert.dryDays} gün` },
+                    { label: 'Su açığı', value: `~${fmt(ledger.deficitNow)} ton/da` },
+                    { label: '3 günde beklenen', value: `${fmt(alert.forecastRain, 1)} mm`, sub: alert.nextRainDate ? dayLabel(alert.nextRainDate) : null },
+                  ]} />
+                  <span>{alert.status === 'sulama-zamani' ? 'Yağış yetmiyor; sulama yapman önerilir.' : 'Yağıştan sonra sayaca tekrar bak.'}</span>
                 </div>}
                 <div className="tp-water-need-remaining">
                   <span>Bu sezon daha gereken su</span>
@@ -180,6 +178,15 @@ export default function FieldWaterNeedCard({ field, activities = [], plantingDat
                     <i /> Yağış <b /> Sulama · sezon ihtiyacı {fmt(ledger.seasonNeed)} mm
                   </small>
                 </div>
+                {weekRain.length > 0 && <div className="tp-water-need-forecast">
+                  <span>Önümüzdeki 7 gün beklenen yağış · toplam {fmt(weekRain.reduce((t, d) => t + (d.rain ?? 0), 0), 1)} mm</span>
+                  <ol>{weekRain.map((d) => <li key={d.date} className={(d.rain ?? 0) >= 1 ? 'wet' : undefined}>
+                    <small>{new Intl.DateTimeFormat('tr-TR', { weekday: 'short' }).format(new Date(`${d.date}T00:00:00`))}</small>
+                    <b>{d.rain === null ? '–' : fmt(d.rain, 1)}</b>
+                  </li>)}</ol>
+                </div>}
+                <Tips items={['Sulamayı su miktarıyla (m³) İşlemler’e kaydet; sayaçtan düşülür']} />
+                <More title="Hesabın dökümü">
                 <dl className="tp-water-need-results">
                   <div><dt>Sezon başlangıcı</dt><dd>{dayLabel(ledger.seasonStart)}{ledger.fromPlanting ? ' (ekim)' : ''}</dd></div>
                   <div><dt>O günden beri düşen yağış</dt><dd>{fmt(ledger.rainTotal, 1)} mm</dd></div>
@@ -189,21 +196,12 @@ export default function FieldWaterNeedCard({ field, activities = [], plantingDat
                   <div className="total"><dt>Şu anki su açığı</dt>
                     <dd>{ledger.deficitNow > 0 ? `${fmt(ledger.deficitNow)} mm` : 'Açık yok'}</dd></div>
                 </dl>
-                {weekRain.length > 0 && <div className="tp-water-need-forecast">
-                  <span>Önümüzdeki 7 gün beklenen yağış · toplam {fmt(weekRain.reduce((t, d) => t + (d.rain ?? 0), 0), 1)} mm</span>
-                  <ol>{weekRain.map((d) => <li key={d.date} className={(d.rain ?? 0) >= 1 ? 'wet' : undefined}>
-                    <small>{new Intl.DateTimeFormat('tr-TR', { weekday: 'short' }).format(new Date(`${d.date}T00:00:00`))}</small>
-                    <b>{d.rain === null ? '–' : fmt(d.rain, 1)}</b>
-                  </li>)}</ol>
-                </div>}
                 {ledger.rainEvents.length > 0 && <div className="tp-water-need-rains">
                   <span>Son yağışlar</span>
                   <ul>{ledger.rainEvents.map((e) => <li key={e.date}><b>{fmt(e.mm, 1)} mm</b> {dayLabel(e.date)}</li>)}</ul>
                 </div>}
-                <p className="tp-water-need-note tp-water-need-note-info">
-                  Yağışlar her gün otomatik eklenir; uzun süre yağış olmaz ve su açığı birikirse bildirim gönderilir. Sulama yaptığında İşlemler’e “Sulama” kaydını su miktarıyla (m³) girersen sayaçtan düşülür.
-                  {ledger.missingDays > 0 && ` ${ledger.missingDays} günün verisi henüz yayımlanmadı.`}
-                </p>
+                  <p>Yağışlar her gün otomatik eklenir; uzun süre yağış olmaz ve su açığı birikirse bildirim gelir.{ledger.missingDays > 0 && ` ${ledger.missingDays} günün verisi henüz yayımlanmadı.`}</p>
+                </More>
               </>}
           </div>}
           <div className="tp-water-need-calc">
@@ -226,8 +224,8 @@ export default function FieldWaterNeedCard({ field, activities = [], plantingDat
             <dl className="tp-water-need-results">
               <div><dt>Sezonda düşen etkili yağış</dt><dd>{fmt(result.seasonEffectiveRain)} mm</dd></div>
               <div><dt>Net sulama suyu ihtiyacı</dt><dd>{fmt(result.seasonNet)} ton/da</dd></div>
-              <div className="total"><dt>Vermen gereken toplam su</dt>
-                <dd>{result.seasonGross === null ? '—' : `${fmt(result.seasonGross)} ton/da`}</dd></div>
+              {result.seasonGross !== null && <div className="total"><dt>Vermen gereken toplam su</dt>
+                <dd>{fmt(result.seasonGross)} ton/da</dd></div>}
               {area && <div className="total"><dt>Tarlanın tamamı ({fmt(area, 1)} da)</dt>
                 <dd>{fmt((result.seasonGross ?? result.seasonNet) * area)} ton
                   {result.seasonGross === null ? ' (net)' : ''}</dd></div>}
@@ -235,16 +233,13 @@ export default function FieldWaterNeedCard({ field, activities = [], plantingDat
                 <dd>{result.current.net === 0 ? 'Yağış yeterli'
                   : `${fmt(result.current.gross ?? result.current.net, 1)} ton/da${result.current.gross === null ? ' (net)' : ''}`}</dd></div>}
             </dl>
-            {sys.ea === null && <p className="tp-water-need-note">
-              Salma, karık ve tava sulamada su kaybı tarladan tarlaya çok değiştiği için rehber bir randıman vermez;
-              burada yağışı düşülmüş <b>net</b> ihtiyaç gösteriliyor. Gerçekte verilen su bundan fazla olur.
-            </p>}
-            {field.irrigationStatus === 'rainfed' && <p className="tp-water-need-note">
-              Tarlan kuru tarım olarak kayıtlı. Net ihtiyaç, bitkinin yağışla karşılanamayan su açığını gösterir.
-            </p>}
+            <Tips items={[
+              sys.ea === null && 'Bu, net ihtiyaçtır; salma ve karıkta bundan fazla su gider',
+              field.irrigationStatus === 'rainfed' && 'Tarlan kuru kayıtlı; net ihtiyaç, yağışın karşılamadığı açıktır',
+            ]} />
           </div>
 
-          <p className="tp-water-need-source">
+          <More title="Kaynak ve sınırlar"><p className="is-source">
             Kaynak: TAGEM–DSİ, <i>Türkiye’de Sulanan Bitkilerin Bitki Su Tüketimleri</i> (2017), uzun yıllar ortalaması.
             {' '}{pick.station.ad} istasyonu ({pick.basis === 'konum' && pick.distanceKm !== null
               ? `${fmt(pick.distanceKm)} km uzakta, `
@@ -252,7 +247,8 @@ export default function FieldWaterNeedCard({ field, activities = [], plantingDat
             {result.source === 'hesap' && ' Bu istasyonun tablosu rehberde okunamadığı için değerler rehberin kendi katsayılarıyla hesaplandı.'}
             {' '}Yılın gerçek hava durumu bu değerlerden farklı olabilir.
             {seasonWin && ' Yağış sayacı: Open-Meteo (ERA5 arşivi ve tahmin modeli) günlük yağış ve ET₀ verisi; ölçüm değil model verisidir.'}
-          </p>
+            {sys.ea === null && ' Salma, karık ve tava sulamada kayıp tarladan tarlaya çok değiştiği için rehber randıman vermez.'}
+          </p></More>
         </>}
     </section>
   );

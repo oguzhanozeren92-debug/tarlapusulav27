@@ -1,14 +1,9 @@
 import type { Field } from '../../../types';
 import { useHarvestReadiness } from '../hooks/useHarvestReadiness';
 import QuickCalendarButton from '../../calendar/components/QuickCalendarButton';
-import './HarvestReadinessPanel.css';
+import { More, Strip, Tiles, Visual, VisualHead, weekday } from '../../../components/visual/VisualKit';
 
 type Props = { field: Field | null | undefined };
-
-function dayLabel(value: string) {
-  const date = new Date(`${value}T12:00:00`);
-  return new Intl.DateTimeFormat('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
-}
 
 /** Gün ay yıl: 8 Aralık 2027 */
 function fullDate(value: string | null) {
@@ -30,12 +25,6 @@ function stageTr(value: string | null) {
   return STAGE_TR[key] ?? value;
 }
 
-function workLabel(value: 'uygun' | 'temkinli' | 'uygun_degil') {
-  if (value === 'uygun') return 'Saha uygun';
-  if (value === 'temkinli') return 'Kontrol et';
-  return 'Uygun değil';
-}
-
 export default function HarvestReadinessPanel({ field }: Props) {
   const state = useHarvestReadiness(field);
   const data = state.snapshot;
@@ -43,45 +32,28 @@ export default function HarvestReadinessPanel({ field }: Props) {
   if (!field || field.demo || (field.cropCycle ?? 'annual') !== 'perennial') return null;
 
   return (
-    <section className="tp-harvest-ready" aria-label="Hasat olgunluk penceresi">
-      <header>
-        <div>
-          <span>HASAT ZAMANI</span>
-          <strong>Hasada ne kadar yakınız?</strong>
-        </div>
-        <button type="button" onClick={() => void state.refresh()} disabled={state.loading}>
-          {state.loading ? 'Bakılıyor…' : 'Yenile'}
-        </button>
-      </header>
-
-      {!data && state.loading ? (
-        <div className="tp-harvest-ready-state">Fenoloji, hasat geçmişi ve saha havası birlikte kontrol ediliyor…</div>
-      ) : state.error && !data ? (
-        <div className="tp-harvest-ready-state">{state.error}</div>
-      ) : data ? (
+    <Visual label="Hasat olgunluk penceresi">
+      <VisualHead kicker="Hasat zamanı" title={data?.headline ?? 'Hasada ne kadar yakınız?'} onRefresh={() => void state.refresh()} busy={state.loading} />
+      {!data ? (
+        <p>{state.error && !state.loading ? state.error : 'Dönem, hasat geçmişi ve hava kontrol ediliyor…'}</p>
+      ) : (
         <>
-          <div className={`tp-harvest-ready-summary is-${data.status}`}>
-            <span>BUGÜNÜN YORUMU</span>
-            <strong>{data.headline}</strong>
-            <p>{data.meaning}</p>
-          </div>
-
-          <div className="tp-harvest-ready-facts">
-            <article>
-              <span>Beklenen dönem</span>
-              <strong>{data.expectedWindowLabel ?? fullDate(data.expectedHarvestDate) ?? 'Henüz net değil'}</strong>
-              <small>{data.daysToExpectedHarvest === null ? 'Takvim oluşmadı' : data.daysToExpectedHarvest > 60 ? `Yaklaşık ${Math.round(data.daysToExpectedHarvest / 30)} ay sonra` : data.daysToExpectedHarvest >= 0 ? `Yaklaşık ${data.daysToExpectedHarvest} gün` : 'Beklenen tarih geçti'}</small>
-            </article>
-            <article>
-              <span>Saha gözlemi</span>
-              <strong>{stageTr(data.orchardStage ?? data.phenologyStage) ?? 'Kayıt yok'}</strong>
-              <small>Fenoloji/ağaç kaydı</small>
-            </article>
-          </div>
-
+          <Tiles items={[
+            {
+              label: 'Hasada kalan', big: true,
+              value: data.daysToExpectedHarvest === null ? 'Net değil' : data.daysToExpectedHarvest > 60 ? `~${Math.round(data.daysToExpectedHarvest / 30)} ay` : data.daysToExpectedHarvest >= 0 ? `~${data.daysToExpectedHarvest} gün` : 'Tarih geçti',
+              sub: data.expectedWindowLabel ?? fullDate(data.expectedHarvestDate),
+            },
+            { label: 'Saha gözlemi', value: stageTr(data.orchardStage ?? data.phenologyStage) ?? 'Kayıt yok' },
+          ]} />
+          <Strip title="Hasat için hava · koyu: uygun" items={data.workWeather.days.map((day) => ({
+            key: day.date, top: weekday(day.date), value: day.label === 'uygun' ? 'Uygun' : day.label === 'temkinli' ? 'Dikkat' : 'Değil',
+            sub: day.precipitationMm === null ? null : `${day.precipitationMm} mm`,
+            tone: day.label === 'uygun' ? 'ok' as const : day.label === 'temkinli' ? 'watch' as const : 'bad' as const,
+          }))} />
           {data.expectedHarvestDate && (data.daysToExpectedHarvest == null || data.daysToExpectedHarvest >= 0) ? (
             <QuickCalendarButton
-              className="tp-harvest-ready-calendar"
+              className="tp-v-btn is-primary is-wide"
               fieldId={String(field.id)}
               reminderType="Hasat"
               title="Hasat planı"
@@ -90,36 +62,14 @@ export default function HarvestReadinessPanel({ field }: Props) {
               label="Hasadı takvime ekle"
             />
           ) : null}
-
-          <div className="tp-harvest-ready-weather">
-            <div className="tp-harvest-ready-weather-head">
-              <div>
-                <span>SAHA ÇALIŞMA HAVASI</span>
-                <strong>{data.workWeather.bestDay ? `${dayLabel(data.workWeather.bestDay.date)} öne çıkıyor` : 'Hava verisi yok'}</strong>
-              </div>
-              <small>Olgunluk değil, çalışma koşulu</small>
-            </div>
-            {data.workWeather.days.length ? (
-              <div className="tp-harvest-ready-days">
-                {data.workWeather.days.map((day) => (
-                  <article key={day.date} className={`is-${day.label}`}>
-                    <span>{dayLabel(day.date)}</span>
-                    <strong>{workLabel(day.label)}</strong>
-                    <small>{day.precipitationMm === null ? 'Yağış —' : `Yağış ${day.precipitationMm} mm`}</small>
-                  </article>
-                ))}
-              </div>
-            ) : null}
+          <More title="Neye göre?">
+            <p>{data.meaning}</p>
             <p>{data.workWeather.note}</p>
-          </div>
-
-          <details>
-            <summary>Neye göre?</summary>
             {data.evidence.map((item) => <p key={item}>{item}</p>)}
-            {data.warnings.map((item) => <p key={`w-${item}`} className="warning">{item}</p>)}
-          </details>
+            {data.warnings.map((item) => <p key={`w-${item}`}>{item}</p>)}
+          </More>
         </>
-      ) : null}
-    </section>
+      )}
+    </Visual>
   );
 }

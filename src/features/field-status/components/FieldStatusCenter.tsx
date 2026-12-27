@@ -2252,7 +2252,6 @@ export default function FieldStatusCenter({
                 <div>
                   <span>BİTKİ ÖZELLİKLERİ</span>
                   <strong>Uydu bitki ölçümü</strong>
-                  <p>Tarlanın bitki yoğunluğu, yaprak gelişimi, klorofil ve su durumunu uydu görüntüsünden ölçer.</p>
                 </div>
                 <button type="button" disabled={refreshing || field?.demo} onClick={() => void refreshScientific(false)}>
                   <RefreshCw size={16} className={refreshing ? 'is-spinning' : ''} />
@@ -2488,7 +2487,6 @@ export default function FieldStatusCenter({
                 <div>
                   <span>ÜRÜN UYGUNLUĞU</span>
                   <strong>{cropName || 'Kayıtlı ürün'}</strong>
-                  <p>Toprak ve iklim koşullarına göre tarla–ürün uyumunun ön taraması.</p>
                 </div>
                 <button type="button" disabled={cropLoading || field?.demo} onClick={() => void loadSuitability()}>
                   <RefreshCw size={16} className={cropLoading ? 'is-spinning' : ''} />
@@ -2574,7 +2572,7 @@ export default function FieldStatusCenter({
                 <div>
                   <span>TOPRAK</span>
                   <strong>Tahmini toprak profili</strong>
-                  <p>SoilGrids 250 m model tahmini. Laboratuvar analizi varsa gerçek ölçüm her zaman önceliklidir.</p>
+                  <p>Model tahmini; laboratuvar analizi varsa o geçerlidir.</p>
                 </div>
                 <button type="button" disabled={soilLoading || field?.demo} onClick={() => void loadSoil(true)}>
                   <RefreshCw size={16} className={soilLoading ? 'is-spinning' : ''} />
@@ -2633,7 +2631,7 @@ export default function FieldStatusCenter({
                   <div>
                     <span>GERÇEK ÖLÇÜM</span>
                     <strong>Laboratuvar toprak analizi</strong>
-                    <p>Raporu burada yükle. Sonuç kaydedilir, AI yorumu hazırlanır ve bu tarlanın kararlarında gerçek ölçüm olarak kullanılır.</p>
+                    <p>Raporu yükle; kararlar gerçek ölçümünle verilsin.</p>
                   </div>
                   <FlaskConical size={22} />
                 </div>
@@ -2733,7 +2731,6 @@ export default function FieldStatusCenter({
                     <div><span>SU KITLIĞI PLANI</span><strong>Sulama kararıyla birlikte hazırlanacak</strong></div>
                     <span className="tp-field-status-intelligence-badge">BEKLİYOR</span>
                   </div>
-                  <p>Kullanılabilir su bütçesi, fenoloji ve 5 günlük su ihtiyacı birlikte değerlendirilir.</p>
                 </section>
               )}
 
@@ -2778,7 +2775,7 @@ export default function FieldStatusCenter({
                   ))}
                 </div>
               ) : (
-                <div className="tp-field-status-empty good">Şu anda aktif bir risk uyarısı yok. Bilgi ve kayıt kartları bu listeye dahil edilmez.</div>
+                <div className="tp-field-status-empty good">Şu an aktif risk uyarısı yok.</div>
               )}
 
               <RiskAgronomyCards field={field} />

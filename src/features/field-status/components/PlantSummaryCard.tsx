@@ -3,6 +3,7 @@
 // tek cümlelik bir karara bağlar. Kapalıyken tek satır; dokununca kısa gerekçe açılır.
 import { useMemo, useState } from 'react';
 import { ChevronRight, Leaf } from 'lucide-react';
+import { Chips, Facts, Gauge, More, Tiles, Tips, Visual } from '../../../components/visual/VisualKit';
 import { useOrchardChill } from '../../orchard-chill/hooks/useOrchardChill';
 import type { FieldBiophysicsInsight } from '../../../services/fieldBiophysicsInsight.service';
 
@@ -50,9 +51,11 @@ export default function PlantSummaryCard({ field, perennial, stageKey, stageLabe
     let tone: 'ok' | 'watch' | 'info' = 'ok';
     let short: string;
     let text: string;
+    let tip: string | null = null;
     if (dormant && perennial) {
       short = 'Kış dinlenmesi · yapılacak acil iş yok';
       text = `Ağaçlar kış dinlenmesinde${chillHours !== null ? `, bu kış ${Math.round(chillHours)} saat soğuk birikti` : ''}. Uydudaki düşük değerler bu dönem için normal. Budama ve kış bakımı dönemi; çiçeklenme yaklaşınca soğuk birikimi ve don riski burada izlenecek.`;
+      tip = 'Budama ve kış bakımı zamanı';
     } else if (dormant) {
       short = 'Dinlenme dönemi';
       text = 'Tarla hasat sonrası / dinlenme döneminde. Uydu değerlerinin düşük olması beklenen bir durum.';
@@ -61,6 +64,7 @@ export default function PlantSummaryCard({ field, perennial, stageKey, stageLabe
       tone = 'watch';
       short = 'Bitki gelişimi geriliyor · sahaya bak';
       text = `${insight.headline}. Mevsime göre beklenmeyen bir düşüş var; su, besin ya da hastalık açısından sahada kontrol et.`;
+      tip = 'Su, besin ve hastalık için sahada kontrol et';
     } else if (latestDate) {
       short = insight.headline || 'Gelişim normal';
       text = insight.summary || 'Uydu ölçümlerinde dikkat isteyen bir değişim yok.';
@@ -69,7 +73,7 @@ export default function PlantSummaryCard({ field, perennial, stageKey, stageLabe
       short = 'Uydu ölçümü bekleniyor';
       text = 'İlk bulutsuz uydu geçişinden sonra bitki durumu burada özetlenecek.';
     }
-    return { tone, short, text, facts };
+    return { tone, short, text, facts, tip };
   }, [stageKey, stageLabel, insight, perennial, chillHours, required, latestDate]);
 
   return (
@@ -83,17 +87,24 @@ export default function PlantSummaryCard({ field, perennial, stageKey, stageLabe
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
       {open ? (
-        <section className={`tp-plant-summary-detail is-${decision.tone}`} style={{ gridColumn: '1 / -1' }}>
-          <p>{decision.text}</p>
-          {decision.facts.length ? (
-            <dl>
-              {decision.facts.map((f) => (
-                <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
-              ))}
-            </dl>
+        <Visual tone={decision.tone} label="Bitki kararı">
+          <Chips items={[stageLabel, insight.confidenceLabel]} />
+          {perennial && chillHours !== null && required ? (
+            <Gauge label="Kış soğuğu" value={`${Math.round(chillHours)} / ${Math.round(required)} saat`} percent={(chillHours / required) * 100} />
           ) : null}
-          <button type="button" onClick={onOpenDetail}>Bitki ayrıntıları</button>
-        </section>
+          <Tiles items={[
+            perennial && chillHours !== null && !required && { label: 'Bu kış biriken soğuk', value: `${Math.round(chillHours)} saat`, big: true },
+            insight.monitoringScore !== null && { label: 'Bitki gidişatı', value: `${insight.monitoringScore}/100`, sub: insight.monitoringLabel, big: true },
+            !!latestDate && { label: 'Son uydu ölçümü', value: shortDate(latestDate) ?? '—' },
+            !!insight.topChanges?.[0] && { label: 'Öne çıkan değişim', value: insight.topChanges[0], tone: decision.tone === 'watch' ? 'watch' as const : undefined },
+          ]} />
+          <Tips items={[decision.tip]} />
+          <More title="Ayrıntılar">
+            <p>{decision.text}</p>
+            <Facts items={decision.facts} />
+            <button type="button" className="tp-v-btn" onClick={onOpenDetail}>Bitki ayrıntıları</button>
+          </More>
+        </Visual>
       ) : null}
     </div>
   );

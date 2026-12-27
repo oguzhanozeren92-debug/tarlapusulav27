@@ -16,6 +16,17 @@ export type IrrigationDecision = {
   short: string;
   text: string;
   facts: Array<{ label: string; value: string }>;
+  /** Ekrandaki çubuk, kutular ve gün şeridi için sayılar. */
+  visual: {
+    availPct: number | null;
+    limitPct: number;
+    /** Dekara verilecek su (mm = m³/da); sulama gerekmiyorsa null. */
+    amountMm: number | null;
+    amountIsNet: boolean;
+    dueInDays: number | null;
+    days: Array<{ date: string; rain: number | null; use: number | null }>;
+  };
+  tip: string | null;
 };
 
 const dec = (v: number, d = 0) => v.toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -51,6 +62,11 @@ export function buildIrrigationDecision(input: {
   }
   facts.push({ label: 'Son sulama', value: input.lastIrrigationDaysAgo === null ? 'Kayıt yok' : `${input.lastIrrigationDaysAgo} gün önce` });
 
+  const visual: IrrigationDecision['visual'] = {
+    availPct, limitPct: Math.round((1 - p) * 100), amountMm: null, amountIsNet: true, dueInDays: null,
+    days: input.next.slice(0, 5).map((d) => ({ date: d.date, rain: d.rain, use: input.kc !== null && d.et0 !== null ? d.et0 * input.kc : null })),
+  };
+
   if (input.dormant || !input.inSeason || input.kc === null || input.kc <= 0.05) {
     return {
       tone: 'ok',
@@ -58,11 +74,12 @@ export function buildIrrigationDecision(input: {
       text: input.dormant
         ? 'Ağaçlar kış dinlenmesinde, su tüketimi çok düşük. Kış yağışları kök bölgesini dolduruyor; sulama gerekmiyor. Kurak geçen kışlarda göz uyanmasından önce bir can suyu düşünülebilir.'
         : 'Bu dönem için rehberde ürünün su tüketimi yok (sezon dışı). Ekim/dikim yapıldıysa ürünü ve tarihi kayıtlara ekle.',
-      facts,
+      facts, visual,
+      tip: input.dormant ? 'Kurak geçen kışta göz uyanmadan önce bir can suyu düşün' : 'Ekim yaptıysan ürünü ve tarihi kaydet',
     };
   }
   if (depNow === null) {
-    return { tone: 'info', short: 'Toprak nemi okunamadı', text: 'Kök bölgesi nem verisi alınamadı; sulama kararı için biraz sonra tekrar dene.', facts };
+    return { tone: 'info', short: 'Toprak nemi okunamadı', text: 'Kök bölgesi nem verisi alınamadı; sulama kararı için biraz sonra tekrar dene.', facts, visual, tip: 'Biraz sonra tekrar dene' };
   }
 
   // 5 günlük su dengesi
@@ -75,19 +92,20 @@ export function buildIrrigationDecision(input: {
   }
   const netMm = Math.round(Math.max(depNow, p * taw)); // tarla kapasitesine getirmek için
   const gross = input.efficiency ? Math.round(netMm / input.efficiency) : null;
+  const need = { ...visual, amountMm: gross ?? netMm, amountIsNet: gross === null };
   const amount = `~${netMm} mm net${gross ? ` (sistem kaybıyla ~${gross} mm)` : ''}; dekara ~${gross ?? netMm} m³`;
 
   if (input.lastIrrigationDaysAgo !== null && input.lastIrrigationDaysAgo <= 2 && dayHit === 0) {
-    return { tone: 'watch', short: 'Yeni sulandı · 2 gün sonra tekrar bak', text: `Son sulama ${input.lastIrrigationDaysAgo} gün önce kaydedilmiş; model nemi suyu henüz yansıtmamış olabilir. Sahada toprağı elle kontrol et.`, facts };
+    return { tone: 'watch', short: 'Yeni sulandı · 2 gün sonra tekrar bak', text: `Son sulama ${input.lastIrrigationDaysAgo} gün önce kaydedilmiş; model nemi suyu henüz yansıtmamış olabilir. Sahada toprağı elle kontrol et.`, facts, visual, tip: 'Model suyu henüz görmemiş olabilir; toprağı elle kontrol et' };
   }
   if (dayHit === 0) {
     if (rain3 >= 15) {
-      return { tone: 'watch', short: `Su azaldı · ${dec(rain3)} mm yağış bekleniyor, bekle`, text: `Kök bölgesindeki yarayışlı su %${availPct}'e indi ama 3 gün içinde ~${dec(rain3)} mm yağış bekleniyor. Yağış gelmezse ${amount} sula.`, facts };
+      return { tone: 'watch', short: `Su azaldı · ${dec(rain3)} mm yağış bekleniyor, bekle`, text: `Kök bölgesindeki yarayışlı su %${availPct}'e indi ama 3 gün içinde ~${dec(rain3)} mm yağış bekleniyor. Yağış gelmezse ${amount} sula.`, facts, visual: need, tip: 'Önce yağışı bekle; gelmezse bu miktarı ver' };
     }
-    return { tone: 'act', short: `Sula · ${amount.split(';')[0]}`, text: `Kök bölgesindeki yarayışlı su %${availPct}'e indi; bitki strese girmeden sula: ${amount}. Damla sulamada bu miktarı 2–3 güne bölebilirsin.`, facts };
+    return { tone: 'act', short: `Sula · ${amount.split(';')[0]}`, text: `Kök bölgesindeki yarayışlı su %${availPct}'e indi; bitki strese girmeden sula: ${amount}. Damla sulamada bu miktarı 2–3 güne bölebilirsin.`, facts, visual: { ...need, dueInDays: 0 }, tip: 'Damlada bu miktarı 2–3 güne bölebilirsin' };
   }
   if (dayHit !== null) {
-    return { tone: 'watch', short: `${dayHit} gün sonra sulama zamanı`, text: `Bugün su yeterli (%${availPct}). Mevcut buharlaşma ve yağış tahminiyle ~${dayHit} gün sonra sulama gerekecek: ${amount}.`, facts };
+    return { tone: 'watch', short: `${dayHit} gün sonra sulama zamanı`, text: `Bugün su yeterli (%${availPct}). Mevcut buharlaşma ve yağış tahminiyle ~${dayHit} gün sonra sulama gerekecek: ${amount}.`, facts, visual: { ...need, dueInDays: dayHit }, tip: null };
   }
-  return { tone: 'ok', short: 'Su yeterli · 5 gün sulama gerekmiyor', text: `Kök bölgesinde yarayışlı su %${availPct}. Önümüzdeki 5 günde buharlaşma ve yağışla birlikte eşik aşılmıyor.`, facts };
+  return { tone: 'ok', short: 'Su yeterli · 5 gün sulama gerekmiyor', text: `Kök bölgesinde yarayışlı su %${availPct}. Önümüzdeki 5 günde buharlaşma ve yağışla birlikte eşik aşılmıyor.`, facts, visual, tip: null };
 }

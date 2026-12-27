@@ -22,3 +22,12 @@ test('kış dinlenmesi', () => {
   const d = buildIrrigationDecision({ ...base, thetaRoot: 0.3, next: days(0.8), dormant: true });
   assert.match(d.short, /Kış dinlenmesi/);
 });
+test('ekran sayıları: sulama gerekince miktar ve gün, gerekmeyince yok', () => {
+  const act = buildIrrigationDecision({ ...base, thetaRoot: 0.18, next: days(6) }).visual;
+  assert.equal(act.dueInDays, 0); assert.equal(act.limitPct, 50); assert.equal(act.days.length, 5);
+  assert.equal(act.amountIsNet, false); assert.equal(act.amountMm, Math.round(100 / 0.88));
+  const ok = buildIrrigationDecision({ ...base, thetaRoot: 0.27, next: days(2) }).visual;
+  assert.equal(ok.amountMm, null); assert.equal(ok.dueInDays, null);
+  const net = buildIrrigationDecision({ ...base, efficiency: null, thetaRoot: 0.18, next: days(6) }).visual;
+  assert.equal(net.amountIsNet, true); assert.equal(net.amountMm, 100);
+});

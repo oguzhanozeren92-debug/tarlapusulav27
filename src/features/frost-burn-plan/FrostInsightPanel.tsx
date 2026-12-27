@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Gauge, More, Tiles } from '../../components/visual/VisualKit';
 import { assessNight, bloomRange, coldestNight } from './frostInsight';
 import { saveFullBloom, type FrostInsight } from './frostInsight.service';
 import { STAGE_GUIDE } from './stageGuide';
@@ -38,43 +39,29 @@ export default function FrostInsightPanel({ fieldId, insight, today, onSaved }: 
 
   return (
     <div className="tp-frost-insight">
-      {cold ? (
-        <div className={`tp-frost-block${verdict && ['loss', 'heavy'].includes(verdict.level) ? ' is-risk' : verdict?.level === 'near' ? ' is-near' : ''}`}>
-          <h4>5 günün en soğuk gecesi</h4>
-          <p>
-            <b>{day(cold.date)} · {deg(cold.fieldC)}</b>
-            {cold.fieldC < cold.regionC ? ` (bölge tahmini ${deg(cold.regionC)}; tarla çukurda kaldığı için daha soğuk)` : ''}
-          </p>
-          {verdict?.level === 'dormant' ? <p>Ağaç kış dinlenmesinde; çiçek dönemi sınırları henüz geçerli değil.</p> : null}
-          {verdict && verdict.criticalC !== null ? (
-            <p>
-              {verdict.level === 'heavy' ? 'Ağır kayıp olabilir. '
-                : verdict.level === 'loss' ? 'Kayıp başlayabilir. '
-                  : verdict.level === 'near' ? 'Sınıra çok yakın, hazırlıklı ol. ' : 'Sınırın üstünde. '}
-              Bu tarihte olası en hassas evre: {verdict.stageLabel?.toLocaleLowerCase('tr-TR')}, kayıp {deg(verdict.criticalC)}’de başlar.
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {range ? (
-        <div className="tp-frost-block">
-          <h4>{range.observed ? 'Tam çiçek (senin girdiğin)' : 'Çiçeklenme tahmini'}</h4>
-          <p><b>{range.observed ? day(range.earliest) : `${day(range.earliest)} – ${day(range.latest)}`}</b></p>
-          {!range.observed ? <p>Yaklaşık aralıktır; bu kışın sıcaklığına, son 5 yıla ve tarlanın bakısına göre hesaplanır, her gün yenilenir.</p> : null}
-        </div>
-      ) : bloom?.status === 'chill_only' && progress ? (
-        <div className="tp-frost-block">
-          <h4>Kış soğuklaması</h4>
-          <p><b>{Math.min(100, Math.round((progress.chill_cu / progress.chill_required) * 100))}% tamam</b></p>
-          <p>Bu ürün için güvenilir çiçek tarihi hesaplanamıyor; yalnız soğuklama izlenir.</p>
-        </div>
+      <Tiles items={[
+        cold && {
+          label: `5 günün en soğuğu · ${day(cold.date)}`, value: deg(cold.fieldC),
+          sub: cold.fieldC < cold.regionC ? `bölge ${deg(cold.regionC)}; tarla çukurda` : verdict?.level === 'dormant' ? 'ağaç kış dinlenmesinde' : null,
+          tone: verdict && ['loss', 'heavy'].includes(verdict.level) ? 'bad' as const : verdict?.level === 'near' ? 'watch' as const : undefined,
+        },
+        verdict && verdict.criticalC !== null && {
+          label: verdict.level === 'heavy' ? 'Ağır kayıp olabilir' : verdict.level === 'loss' ? 'Kayıp başlayabilir' : verdict.level === 'near' ? 'Sınıra çok yakın' : 'Sınırın üstünde',
+          value: deg(verdict.criticalC), sub: `${verdict.stageLabel?.toLocaleLowerCase('tr-TR')} evresinde kayıp sınırı`,
+        },
+        range && {
+          label: range.observed ? 'Tam çiçek (senin girdiğin)' : 'Çiçek tahmini',
+          value: range.observed ? day(range.earliest) : `${day(range.earliest)} – ${day(range.latest)}`, sub: range.observed ? null : 'yaklaşık, her gün yenilenir',
+        },
+      ]} />
+      {!range && bloom?.status === 'chill_only' && progress ? (
+        <Gauge label="Kış soğuklaması" value={`%${Math.min(100, Math.round((progress.chill_cu / progress.chill_required) * 100))}`} percent={(progress.chill_cu / progress.chill_required) * 100} />
       ) : null}
 
       {thresholds.length ? (
         <div className="tp-frost-block">
           <h4>Kritik sıcaklıklar (kayıp başlar)</h4>
-          <p className="tp-frost-hint">Ağacındaki tomurcuğu fotoğrafla karşılaştır; büyütmek için evreye dokun.</p>
+          <p className="tp-frost-hint">Ağacınla karşılaştır; büyütmek için dokun.</p>
           <ul className="tp-frost-stages">
             {thresholds.filter((t) => t.kill10_c !== null).map((t) => {
               const guide = STAGE_GUIDE[`${t.crop_key}:${t.stage_key}`];
@@ -111,22 +98,25 @@ export default function FrostInsightPanel({ fieldId, insight, today, onSaved }: 
       ) : null}
 
       {terrain ? (
-        <div className="tp-frost-block">
-          <h4>Tarlanın konumu</h4>
-          <dl>
-            <div><dt>Rakım</dt><dd>{Number(terrain.elevation_m).toLocaleString('tr-TR')} m</dd></div>
-            <div><dt>Eğim · bakı</dt><dd>%{Number(terrain.slope_percent).toLocaleString('tr-TR')} · {terrain.aspect_label}</dd></div>
-            <div><dt>Arazi</dt><dd>{terrain.position_label}</dd></div>
-          </dl>
-          {adjust < 0 ? <p>Açık ve rüzgârsız gecelerde soğuk hava burada birikir; bölge tahmininden yaklaşık {Math.abs(adjust)} °C daha soğuk olabilir.</p> : null}
-          {terrain.aspect_note ? <p>{terrain.aspect_note}</p> : null}
-        </div>
+        <>
+          <Tiles items={[
+            { label: 'Rakım', value: `${Number(terrain.elevation_m).toLocaleString('tr-TR')} m` },
+            { label: 'Eğim · bakı', value: `%${Number(terrain.slope_percent).toLocaleString('tr-TR')} · ${terrain.aspect_label}` },
+            { label: 'Arazi', value: String(terrain.position_label), sub: adjust < 0 ? `açık gecede ~${Math.abs(adjust).toLocaleString('tr-TR')} °C daha soğuk` : null, tone: adjust < 0 ? 'watch' as const : undefined },
+          ]} />
+          <More title="Bu tahminler nasıl yapılıyor?">
+            {range && !range.observed ? <p>Çiçek aralığı; bu kışın sıcaklığına, son 5 yıla ve tarlanın bakısına göre hesaplanır.</p> : null}
+            {!range && bloom?.status === 'chill_only' ? <p>Bu ürün için güvenilir çiçek tarihi hesaplanamıyor; yalnız soğuklama izlenir.</p> : null}
+            {adjust < 0 ? <p>Açık ve rüzgârsız gecelerde soğuk hava burada birikir; bölge tahmininden yaklaşık {Math.abs(adjust).toLocaleString('tr-TR')} °C daha soğuk olabilir.</p> : null}
+            {terrain.aspect_note ? <p>{terrain.aspect_note}</p> : null}
+          </More>
+        </>
       ) : null}
 
       {thresholds.length && bloom && month >= 2 && month <= 5 ? (
         <div className="tp-frost-block">
           <h4>Tam çiçek tarihini gir</h4>
-          <p>Çiçeklerin çoğu açtığında tarihi gir; bu kart tahmin yerine senin tarihini kullanır.</p>
+          <p>Çiçeklerin çoğu açınca gir; tahmin yerine bu tarih kullanılır.</p>
           <div className="tp-frost-observe">
             <input type="date" aria-label="Tam çiçek tarihi" value={date} min={`${today.slice(0, 4)}-01-15`} max={today} onChange={(e) => setDate(e.target.value)} />
             <button type="button" disabled={!date || date > today || busy} onClick={() => void save()}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button>

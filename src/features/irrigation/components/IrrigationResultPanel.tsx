@@ -1,3 +1,4 @@
+import { Strip, weekday } from '../../../components/visual/VisualKit';
 import IrrigationEconomicsPanel from '../../irrigation-economics/components/IrrigationEconomicsPanel';
 import QuickCalendarButton from '../../calendar/components/QuickCalendarButton';
 import { calendarDateAfterDays } from '../../calendar/services/quickCalendar.service';
@@ -166,22 +167,14 @@ export default function IrrigationResultPanel({
               <span className="tp-irrigation-result__forecast-label">Günlük hava tahmini</span>
             </div>
             {outlook.length ? (
-              <div className="tp-irrigation-result__timeline">
-                {outlook.map((day) => (
-                  <div className="tp-irrigation-result__day" key={day.date}>
-                    <div className="tp-irrigation-result__day-marker" aria-hidden="true" />
-                    <div className="tp-irrigation-result__day-content">
-                      <span>{dateTr(day.date)}</span>
-                      <strong>{day.thresholdReached ? 'Sulama eşiğini kontrol et' : 'Su dengesini izle'}</strong>
-                      <small>Beklenen yağış: {millimeters(day.precipitationMm)}</small>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Strip title="Beklenen yağış (mm) · turuncu: sulama sınırı" items={outlook.map((day) => ({
+                key: day.date, top: weekday(day.date), value: day.precipitationMm == null ? '–' : num(day.precipitationMm),
+                sub: day.thresholdReached ? 'kontrol et' : null, tone: day.thresholdReached ? 'watch' as const : (day.precipitationMm ?? 0) >= 1 ? 'wet' as const : undefined,
+              }))} />
             ) : (
-              <p className="tp-irrigation-result__schedule-empty">Günlük hava tahmini mevcut değil. İleri tarihli yağış miktarı uydurulmaz.</p>
+              <p className="tp-irrigation-result__schedule-empty">Günlük hava tahmini şu an yok.</p>
             )}
-            <p className="tp-irrigation-result__disclaimer">Bu bir saha kontrol planıdır. Beş günün ötesi için günlük yağış veya kesin sulama tarihi tahmin edilmez.</p>
+            
           </section>
 
           <details className="tp-irrigation-result__advanced">
@@ -219,7 +212,7 @@ export default function IrrigationResultPanel({
                 <p>AquaCrop sezon modeli: {seasonModel?.status === 'ready' ? 'Kanıt mevcut' : 'Veri/kanıt bekleniyor'}</p>
                 {validation && <p>Saha doğrulaması: {validation.consecutiveSupportiveRuns}/{validation.requiredSupportiveRuns} gün · {validation.hasVerifiedSoilWaterEvidence ? 'Nem kanıtı var' : 'Nem ölçümü gerekli'}</p>}
               </div>
-              <p className="tp-irrigation-result__disclaimer">Gösterilen mm, kök bölgesi için tahmini net su ihtiyacıdır; sulama sistemi kayıpları bu değere dahil değildir. Ölçüm ve sulama kayıtlarıyla doğrulanmalıdır.</p>
+              <p className="tp-irrigation-result__disclaimer">Bu bir saha kontrol planıdır; beş günden sonrası için tahmin verilmez. Gösterilen mm, kök bölgesi için tahmini net su ihtiyacıdır; sulama sistemi kayıpları bu değere dahil değildir. Ölçüm ve sulama kayıtlarıyla doğrulanmalıdır.</p>
             </div>
           </details>
         </>

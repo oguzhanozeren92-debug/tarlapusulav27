@@ -155,7 +155,7 @@ export default function OrchardTrackingZonesPanel({ field }: Props) {
         <div>
           <span>BAHÇE TAKİP ALANLARI</span>
           <strong>Bahçede önce nereye bakmalısın?</strong>
-          <small>Haritadaki + / − düğmelerinin altındaki çokgen ikonundan istediğin bölgeyi serbestçe çiz.</small>
+          <small>Haritadaki çokgen simgesiyle bölge çiz.</small>
         </div>
         <button type="button" onClick={() => void zonesState.refresh()} disabled={zonesState.loading} aria-label="Takip alanlarını yenile">
           <RefreshCw size={16} />
@@ -171,7 +171,7 @@ export default function OrchardTrackingZonesPanel({ field }: Props) {
           <MapPinned size={23} />
           <div>
             <strong>Henüz takip alanı çizmedin</strong>
-            <p>Haritadan çokgen şeklinde bir bölge seç, “Dere Kenarı” veya “Güneybatı” gibi isim ver. Pusula yorumu yalnız o poligonun gerçek uydu piksellerinden üretilecek.</p>
+            <p>Haritada bir bölge çiz, adını ver; Pusula orayı tarlanın geneliyle karşılaştırsın.</p>
           </div>
         </div>
       ) : (

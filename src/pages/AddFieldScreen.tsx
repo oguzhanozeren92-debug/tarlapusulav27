@@ -911,8 +911,7 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
               )}
 
               <div className="full tp-note">
-                Toprak analizin varsa daha sonra tarla profilinden yükleyebilirsin.
-                Yoksa Pusula tahmini SoilGrids profilini ayrı olarak kullanır.
+                Toprak analizini sonra da yükleyebilirsin; yoksa tahmini toprak bilgisi kullanılır.
               </div>
 
               {fieldFormMessage && (

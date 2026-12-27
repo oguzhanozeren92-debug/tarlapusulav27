@@ -1,7 +1,7 @@
 import type { Field } from '../../../types';
 import { useFruitLoadRadar } from '../hooks/useFruitLoadRadar';
 import type { FruitLoadRadarLevel } from '../types/fruitLoadRadar';
-import './FruitLoadRadarPanel.css';
+import { Gauge, More, Strip, Tiles, Tips, Visual, VisualHead } from '../../../components/visual/VisualKit';
 
 type Props = { field: Field };
 
@@ -25,91 +25,34 @@ export default function FruitLoadRadarPanel({ field }: Props) {
   if (data.status === 'not_applicable') return null;
 
   return (
-    <section className="tp-fruit-load" aria-label="Meyve sayımı ve hasat yükü radarı">
-      <header className="tp-fruit-load-head">
-        <div>
-          <span>MEYVE YÜKÜ · MADDE 13</span>
-          <strong>{LABEL[data.level]}</strong>
-        </div>
-        <button type="button" onClick={() => void radar.refresh()} disabled={radar.loading}>
-          {radar.loading ? 'Yenileniyor…' : 'Yenile'}
-        </button>
-      </header>
-
+    <Visual label="Meyve sayımı ve hasat yükü">
+      <VisualHead kicker="Meyve yükü" title={LABEL[data.level]} onRefresh={() => void radar.refresh()} busy={radar.loading} />
       {data.status === 'empty' ? (
-        <div className="tp-fruit-load-empty">
-          <strong>Önce ağaç kaydı gerekli</strong>
-          <p>Ağaç bazlı Pusula'ya ağaç eklenmeden bahçe yükü üretmiyorum.</p>
-        </div>
+        <Tips items={['Önce bahçene ağaç ekle; yük ağaç kayıtlarından hesaplanır']} />
       ) : data.status === 'insufficient' ? (
-        <div className="tp-fruit-load-empty">
-          <strong>Meyve yükü için saha kaydı bekleniyor</strong>
-          <p>Ağaç gözleminde meyve yükünü seç veya gerçek sayılmış meyve adedini gir. Tek uydu görüntüsünden ağaç başına meyve sayısı üretmiyorum.</p>
-        </div>
+        <Tips items={['Ağaç gözleminde meyve yükünü seç ya da saydığın adedi gir', 'Uydudan meyve sayısı tahmin edilmez']} />
       ) : (
         <>
-          <div className="tp-fruit-load-metrics">
-            <article>
-              <span>MEYVE BAĞLAMI</span>
-              <strong>{data.fruitContextTreeCount}/{data.treeCount}</strong>
-              <small>gözlemli / toplam ağaç</small>
-            </article>
-            <article>
-              <span>GERÇEK SAYIM</span>
-              <strong>{data.measuredFruitCountTreeCount}</strong>
-              <small>ağaçta adet sayılmış</small>
-            </article>
-            <article>
-              <span>ÖRNEKLEM KAPSAMI</span>
-              <strong>%{data.sampleCoveragePct}</strong>
-              <small>toplam ağaçların</small>
-            </article>
-          </div>
-
-          <div className="tp-fruit-load-distribution">
-            <div><span>Yok</span><strong>{data.distribution.none}</strong></div>
-            <div><span>Düşük</span><strong>{data.distribution.low}</strong></div>
-            <div><span>Orta</span><strong>{data.distribution.medium}</strong></div>
-            <div><span>Yüksek</span><strong>{data.distribution.high}</strong></div>
-            <div><span>Çok yüksek</span><strong>{data.distribution.very_high}</strong></div>
-          </div>
-
-          <div className="tp-fruit-load-counts">
-            <div>
-              <span>Sayılmış toplam</span>
-              <strong>{whole(data.measuredFruitCountSum)}</strong>
-            </div>
-            <div>
-              <span>Sayılmış ağaç ortalaması</span>
-              <strong>{whole(data.measuredFruitCountMean)}</strong>
-            </div>
-            <div>
-              <span>Kaba bahçe projeksiyonu</span>
-              <strong>{data.projectionEligible ? `≈ ${whole(data.projectedFruitCount)}` : '—'}</strong>
-              <small>{data.projectionReason}</small>
-            </div>
-          </div>
-
-          {(data.stressTreeCount || data.waterStressTreeCount || data.alternancePossible) ? (
-            <div className="tp-fruit-load-risk">
-              <strong>Hasada kadar korunacak yükü ayrıca izle</strong>
-              <span>
-                {data.stressTreeCount ? `${data.stressTreeCount} stresli ağaç. ` : ''}
-                {data.waterStressTreeCount ? `${data.waterStressTreeCount} su stresi kaydı. ` : ''}
-                {data.alternancePossible ? 'Olası alternans örüntüsü var.' : ''}
-              </span>
-            </div>
-          ) : null}
-
-          <details className="tp-fruit-load-details">
-            <summary>Kanıt ve sınırlar</summary>
+          <Gauge label="Gözlenen ağaç" value={`${data.fruitContextTreeCount} / ${data.treeCount}`} percent={data.treeCount ? (data.fruitContextTreeCount / data.treeCount) * 100 : 0} />
+          <Strip title="Ağaçların meyve yükü (adet)" items={([['Yok', 'none'], ['Düşük', 'low'], ['Orta', 'medium'], ['Yüksek', 'high'], ['Çok', 'very_high']] as const).map(([top, key]) => ({
+            key, top, value: String(data.distribution[key]), tone: data.distribution[key] ? 'ok' as const : undefined,
+          }))} />
+          <Tiles items={[
+            { label: 'Ağaç başına ortalama', value: whole(data.measuredFruitCountMean), sub: `${data.measuredFruitCountTreeCount} ağaçta sayıldı` },
+            { label: 'Kaba bahçe toplamı', value: data.projectionEligible ? `≈ ${whole(data.projectedFruitCount)}` : '—', sub: data.projectionReason },
+          ]} />
+          <Tips items={[
+            data.stressTreeCount ? `${data.stressTreeCount} ağaçta stres kaydı var` : null,
+            data.waterStressTreeCount ? `${data.waterStressTreeCount} ağaçta su stresi kaydı var` : null,
+            data.alternancePossible ? 'Var–yok yılı (alternans) görülebilir' : null,
+          ]} />
+          <More title="Neye göre?">
             {data.evidence.map((item) => <p key={item}>{item}</p>)}
-            {data.warnings.map((item) => <p className="warning" key={item}>{item}</p>)}
-          </details>
+            {data.warnings.map((item) => <p key={item}>{item}</p>)}
+          </More>
         </>
       )}
-
-      {radar.error ? <p className="tp-fruit-load-error">{radar.error}</p> : null}
-    </section>
+      {radar.error ? <p>{radar.error}</p> : null}
+    </Visual>
   );
 }
