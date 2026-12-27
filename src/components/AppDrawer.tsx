@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { Screen } from '../types';
 import { supabase } from '../supabaseClient';
 import { useGamificationStore } from '../gamification/useGamificationStore';
+import { Capacitor } from '@capacitor/core';
 import { LogOut } from 'lucide-react';
 import DrawerHero from './DrawerHero';
 import './DrawerBody.css';
@@ -17,6 +18,9 @@ type AppDrawerProps = {
   profileName?: string | null;
   points?: number | null;
 };
+
+// Telefonda menünün üst boşluğu: tarayıcıda az; uygulamada çentik/Dynamic Island'ın hemen altı.
+const DRAWER_TOP = Capacitor.isNativePlatform() ? 'max(66px, calc(env(safe-area-inset-top) + 6px))' : '36px';
 
 const DRAWER_BG_SRC =
   'https://fkrqvwarxzmdrexsxtzw.supabase.co/storage/v1/object/public/ui-icons/backgrounds/d70787c4-3c37-4582-a2c2-f7d7e06b1cad%20(1).png';
@@ -270,12 +274,12 @@ export default function AppDrawer({
         // iPhone status bar / Dynamic Island, not only the close button. Use !important at runtime so
         // legacy theme rules cannot pull it back to top:0.
         drawer.style.setProperty('inset', 'auto auto 0 0', 'important');
-        drawer.style.setProperty('top', '80px', 'important');
+        drawer.style.setProperty('top', DRAWER_TOP, 'important');
         drawer.style.setProperty('bottom', '0', 'important');
         drawer.style.setProperty('left', '0', 'important');
         drawer.style.setProperty('right', 'auto', 'important');
         drawer.style.setProperty('height', 'auto', 'important');
-        drawer.style.setProperty('max-height', 'calc(100dvh - 80px)', 'important');
+        drawer.style.setProperty('max-height', `calc(100dvh - ${DRAWER_TOP})`, 'important');
       } else {
         for (const property of [
           'inset',
@@ -1212,12 +1216,12 @@ export default function AppDrawer({
                as 0 in some Capacitor/WebView configurations, so keep a
                physical fallback as well. */
             inset:auto auto 0 0!important;
-            top:80px!important;
+            top:${DRAWER_TOP}!important;
             bottom:0!important;
             left:0!important;
             right:auto!important;
             height:auto!important;
-            max-height:calc(100dvh - 80px)!important;
+            max-height:calc(100dvh - ${DRAWER_TOP})!important;
             width:min(92vw,360px);
             padding:13px 14px max(12px, env(safe-area-inset-bottom));
             border-radius:0 26px 26px 0;
