@@ -47,12 +47,13 @@ export async function analyzeFieldSatellite(geometry: any): Promise<SatelliteHea
   let primary: (SatelliteHealthResult & { stale?: boolean }) | null = null;
   let failure: unknown = null;
   try { primary = await analyzeWithServer(geometry); } catch (error) { failure = error; }
-  if (primary?.ndviImage && !primary.stale) return primary;
+  // Görüntü var ama ölçüm yoksa parsel o gün kar ya da bulut altındadır; boş harita yerine açık gün aranır.
+  if (primary?.ndviImage && !primary.stale && primary.ndviAverage != null) return primary;
   if (geometry?.geometry) {
     try {
       const { openSatelliteAnalysis } = await import('./openSentinel');
       const open = await openSatelliteAnalysis(geometry);
-      if (open && String(open.latestImageDate) >= String(primary?.ndviImage ? primary.latestImageDate ?? '' : '')) return open;
+      if (open && String(open.latestImageDate) >= String(primary?.ndviImage && primary.ndviAverage != null ? primary.latestImageDate ?? '' : '')) return open;
     } catch (error) { console.warn('Açık uydu arşivi okunamadı:', error); }
   }
   if (primary) return primary;

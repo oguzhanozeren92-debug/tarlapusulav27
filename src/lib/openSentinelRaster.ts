@@ -143,15 +143,59 @@ export async function readOpenScene(scene: EarthSearchScene, rings: Position[][]
   return out;
 }
 
-/** En yeni kullanılabilir kare; bulutlu çıkan kareyi atlayıp bir öncekine bakar. */
-export async function latestOpenNdvi(geometry: unknown, options: { date?: string; daysBack?: number; maxCloud?: number } = {}): Promise<OpenNdvi | null> {
+/** Bir karede bütün bölgenin en çok bu kadarı bulutlu olabilir; parselin kendisi ayrıca sınıf haritasından bakılır. */
+export const MAX_SCENE_CLOUD = 60;
+const CLEAR = 0.6;
+const probes = new Map<string, Promise<number>>();
+
+/** Parselin bulutsuz ve karsız payı (0–1). Yalnız küçük sınıf haritasını okur; ağ hatasında -1. */
+export function clearShare(scene: EarthSearchScene, rings: Position[][]): Promise<number> {
+  const key = `${scene.id}|${ringBounds(rings).join(',')}`; const known = probes.get(key); if (known) return known;
+  const job = (async () => {
+    if (!scene.sclUrl) return 0;
+    const zone = Number(/_(\d{1,2})[A-Z]{3}_/.exec(scene.id)?.[1] ?? NaN) || Math.floor((rings[0][0][0] + 180) / 6) + 1;
+    const utm = rings.map((r) => r.map(([x, y]) => toUtm(x, y, zone))); const box = ringBounds(utm);
+    const scl = (await readBand(scene.sclUrl, box)).bands[0];
+    const step = Math.max(2.5, Math.min(20, (box[2] - box[0]) / 12, (box[3] - box[1]) / 12)); let n = 0; let ok = 0;
+    for (let y = box[1] + step / 2; y < box[3]; y += step) for (let x = box[0] + step / 2; x < box[2]; x += step) {
+      if (!inside(x, y, utm)) continue;
+      n += 1; if (scl.at(x, y) >= 0 && !BAD_SCL.has(scl.at(x, y))) ok += 1;
+    }
+    return n ? ok / n : 0;
+  })().catch(() => { probes.delete(key); return -1; });
+  probes.set(key, job); return job;
+}
+
+/** En yeniden eskiye, parseli açık gösteren kareler. Yeterince bulununca durur. */
+export async function clearScenes(scenes: EarthSearchScene[], rings: Position[][], want = Infinity): Promise<Array<{ scene: EarthSearchScene; share: number }>> {
+  const seen: Array<{ scene: EarthSearchScene; share: number }> = [];
+  for (let i = 0; i < scenes.length; i += 6) {
+    const part = scenes.slice(i, i + 6); const shares = await Promise.all(part.map((s) => clearShare(s, rings)));
+    part.forEach((scene, k) => seen.push({ scene, share: shares[k] }));
+    if (seen.filter((x) => x.share >= CLEAR).length >= want) break;
+  }
+  if (seen.length && seen.every((x) => x.share < 0)) throw new Error('Uydu arşivine ulaşılamadı.');
+  return seen;
+}
+
+/** Parseli açık gösteren en yeni kare. Kışın kar ve bulut uzun sürebildiği için 45 günde yoksa 150 güne bakar. */
+export async function latestOpenNdvi(geometry: unknown, options: { date?: string } = {}): Promise<OpenNdvi | null> {
   const rings = outerRings(geometry);
   if (!rings.length) throw new Error('Tarla sınırı okunamadı.');
-  const scenes = await findSentinel2Scenes({ ring: rings[0], date: options.date, daysBack: options.daysBack ?? 45, maxCloudCover: options.maxCloud ?? 30, limit: 6 });
-  let last: unknown = null;
-  for (const scene of scenes) {
-    try { const r = await readOpenScene(scene, rings); if (r) return r; } catch (error) { last = error; }
+  let failed: unknown = null; let partial: Array<{ scene: EarthSearchScene; share: number }> = [];
+  for (const daysBack of options.date ? [0] : [45, 150]) {
+    const scenes = await findSentinel2Scenes({ ring: rings[0], date: options.date, daysBack, maxCloudCover: options.date ? 100 : MAX_SCENE_CLOUD, limit: 60 });
+    const seen = await clearScenes(scenes, rings, options.date ? Infinity : 2);
+    partial = seen.filter((x) => x.share >= 0.1 && x.share < CLEAR);
+    const open = seen.filter((x) => x.share >= CLEAR); if (options.date) open.sort((a, b) => b.share - a.share);
+    for (const { scene } of open) {
+      try { const r = await readOpenScene(scene, rings); if (r) return r; } catch (error) { failed = error; }
+    }
   }
-  if (last) throw last;
+  // Hiç açık gün yoksa parselin bir bölümünü gösteren en iyi kare.
+  for (const { scene } of partial.sort((a, b) => b.share - a.share).slice(0, 2)) {
+    try { const r = await readOpenScene(scene, rings); if (r) return r; } catch (error) { failed = error; }
+  }
+  if (failed) throw failed;
   return null;
 }

@@ -2,7 +2,7 @@
 import type { SatelliteHealthResult } from './satelliteService';
 import type { NdviTimeSeriesPoint, NdviTimeSeriesTrend } from '../features/satellite/types/ndviTimeSeries';
 import { findSentinel2Scenes } from '../services/earthSearchService';
-import { latestOpenNdvi, outerRings, readOpenScene, type OpenNdvi } from './openSentinelRaster';
+import { clearScenes, latestOpenNdvi, MAX_SCENE_CLOUD, outerRings, readOpenScene, type OpenNdvi } from './openSentinelRaster';
 import { trendOf } from './ndviTrend';
 
 export const OPEN_SOURCE = 'Sentinel-2 L2A · AWS açık arşivi';
@@ -39,22 +39,25 @@ function toResult(n: OpenNdvi): SatelliteHealthResult {
 }
 
 export async function openSatelliteAnalysis(geometry: unknown, date?: string): Promise<SatelliteHealthResult | null> {
-  const found = await latestOpenNdvi(geometry, date ? { date, maxCloud: 35 } : {});
+  const found = await latestOpenNdvi(geometry, date ? { date } : {});
   const result = found ? toResult(found) : null;
   return result?.ndviImage ? result : null;
 }
 
-export async function openSatelliteDates(geometry: unknown, daysBack = 180, maxCloud = 35): Promise<string[]> {
-  const ring = outerRings(geometry)[0]; if (!ring) return [];
-  const scenes = await findSentinel2Scenes({ ring, daysBack, maxCloudCover: maxCloud, limit: 100 });
-  return [...new Set(scenes.map((s) => s.datetime.slice(0, 10)))].sort().reverse();
+/** Seçilebilir günler: yalnız parselin gerçekten göründüğü tarihler (karlı ve bulutlu günler listelenmez). */
+export async function openSatelliteDates(geometry: unknown, daysBack = 180): Promise<string[]> {
+  const rings = outerRings(geometry); if (!rings.length) return [];
+  const scenes = await findSentinel2Scenes({ ring: rings[0], daysBack, maxCloudCover: MAX_SCENE_CLOUD, limit: 100 });
+  const open = (await clearScenes(scenes, rings)).filter((x) => x.share >= 0.6);
+  return [...new Set(open.map((x) => x.scene.datetime.slice(0, 10)))].sort().reverse();
 }
 
 /** Telefonu yormamak için dönem boyunca en çok 9 kare okunur; en yenisi hep dahildir. */
 export async function openNdviSeries(geometry: unknown, daysBack: number, maxCloud: number): Promise<{ points: NdviTimeSeriesPoint[]; trend: NdviTimeSeriesTrend } | null> {
   const rings = outerRings(geometry); if (!rings.length) return null;
-  const all = await findSentinel2Scenes({ ring: rings[0], daysBack, maxCloudCover: maxCloud, limit: 100 });
-  const byDate = [...new Map(all.map((s) => [s.datetime.slice(0, 10), s])).values()];
+  const all = await findSentinel2Scenes({ ring: rings[0], daysBack, maxCloudCover: Math.max(maxCloud, MAX_SCENE_CLOUD), limit: 100 });
+  const open = (await clearScenes(all, rings)).filter((x) => x.share >= 0.6).map((x) => x.scene);
+  const byDate = [...new Map(open.map((s) => [s.datetime.slice(0, 10), s])).values()];
   const step = Math.max(1, (byDate.length - 1) / 8);
   const picked = [...new Set(Array.from({ length: Math.min(9, byDate.length) }, (_, i) => byDate[Math.round(i * step)]))].filter(Boolean);
   const points: NdviTimeSeriesPoint[] = [];
