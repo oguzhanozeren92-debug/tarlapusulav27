@@ -1,5 +1,4 @@
 // Hava ekranı: şu an → bugün tarlada ne yapılır → saat saat → 5 gün → toprak ve su.
-import { useState } from 'react';
 import {
   ArrowUp, ChevronDown, ChevronRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, Moon,
   RefreshCw, Snowflake, SprayCan, Sun, Thermometer, Umbrella, Wind, type LucideIcon,
@@ -37,7 +36,6 @@ function SkyIcon({ kind, size = 20 }: { kind: Kind; size?: number }) {
 }
 
 const deg = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${Math.round(v) === 0 ? 0 : Math.round(v)}°`);
-const mm = (v: number) => `${v.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} mm`;
 
 const SOIL_ICONS: Record<string, LucideIcon> = { rain: CloudRain, et0: Sun, temp: Thermometer, moist: Droplets };
 function SoilIcon({ id }: { id: string }) {
@@ -80,7 +78,6 @@ function Task({ icon: I, label, topic, task, onOpen }: { icon: LucideIcon; label
 const STEP = 58;
 const tempColor = (t: number) => (t >= 32 ? '#d93a2b' : t >= 24 ? '#f0731a' : t >= 16 ? '#f2a516' : t >= 8 ? '#2fa36b' : t > 0 ? '#2b8bd6' : '#4a5fd0');
 export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days, sources, hourly, now, loading, error, onRefresh, onSpray, soil }: Props) {
-  const [openDay, setOpenDay] = useState<string | null>(null);
   const zone = hourly?.timezone ?? 'Europe/Istanbul';
   const today = localForecastDay(now, zone);
   const current = hourAt(hourly, now);
@@ -104,9 +101,6 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
   const y = (t: number) => 34 - ((t - low) / Math.max(1, high - low)) * 26;
   const line = hours.map((h, i) => (h.temperatureC === null ? null : `${i * STEP + STEP / 2},${y(h.temperatureC).toFixed(1)}`)).filter(Boolean).join(' ');
 
-  const weekLow = Math.min(...days.map((d) => d.tempMin ?? Infinity));
-  const weekHigh = Math.max(...days.map((d) => d.tempMax ?? -Infinity));
-  const place = (t: number) => ((t - weekLow) / Math.max(1, weekHigh - weekLow)) * 100;
   const empty = !hours.length && !days.length;
 
   return (
@@ -188,52 +182,35 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
           ) : null}
 
           {days.length ? (
-            <section className="tp-wb-card">
-              <header><h2>{days.length} günlük tahmin</h2><span>{sources.length > 1 ? `${sources.length} hava modeli` : ''}</span></header>
-              <ul className="tp-wb-days">
-                {days.map((d) => {
-                  const open = openDay === d.date;
-                  const name = dayName(d.date, today);
-                  const rows = sources.map((s) => ({ name: s.name, day: s.forecast.find((x) => x.date.slice(0, 10) === d.date.slice(0, 10)) })).filter((r) => r.day);
-                  const wet = (d.precipitation ?? 0) >= 0.2;
-                  return (
-                    <li key={d.date}>
-                      <button type="button" aria-expanded={open} onClick={() => setOpenDay(open ? null : d.date)}>
-                        <b>{name}</b>
-                        <SkyIcon kind={kindOf(d.condition)} />
-                        <em className={wet || (d.precipitationProbability ?? 0) >= 25 ? 'is-wet' : undefined}>{wet ? mm(d.precipitation as number) : d.precipitationProbability === null ? '—' : `%${Math.round(d.precipitationProbability)}`}</em>
-                        <span className="tp-wb-range">
-                          <small>{deg(d.tempMin)}</small>
-                          <span>{d.tempMin !== null && d.tempMax !== null ? <i style={{ left: `${place(d.tempMin)}%`, right: `${100 - place(d.tempMax)}%` }} /> : null}</span>
-                          <strong>{deg(d.tempMax)}</strong>
-                        </span>
-                        <ChevronDown size={16} className={open ? 'is-open' : ''} aria-hidden="true" />
-                      </button>
-                      {open ? (
-                        <div className="tp-wb-models">
-                          <p>{d.condition}{d.windSpeed !== null ? ` · rüzgâr en çok ${Math.round(d.windSpeed)} km/sa` : ''}</p>
-                          {rows.length ? (
-                            <table>
-                              <thead><tr><th>Model</th><th>Sıcaklık</th><th>Yağış</th><th>Rüzgâr</th></tr></thead>
-                              <tbody>
-                                {rows.map((r) => (
-                                  <tr key={r.name}>
-                                    <td>{r.name}</td>
-                                    <td>{deg(r.day!.tempMax)} / {deg(r.day!.tempMin)}</td>
-                                    <td>{r.day!.precipitation === null ? '—' : mm(r.day!.precipitation)}</td>
-                                    <td>{r.day!.windSpeed === null ? '—' : Math.round(r.day!.windSpeed)}</td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="tp-wb-legend"><span>Güne dokun, modelleri karşılaştır</span></p>
+            <section className="tp-wb-five" aria-label="5 günlük tahmin">
+              <h2>{days.length} Günlük Tahmin</h2>
+              <div className="tp-wb-five-box">
+                <table>
+                  <thead><tr><th><span>Kaynak</span></th>{days.map((d) => <th key={d.date}>{dayName(d.date, today)}</th>)}</tr></thead>
+                  <tbody>
+                    {(sources.length ? sources : [{ name: 'Tahmin', forecast: days }]).map((source, row) => (
+                      <tr key={source.name}>
+                        <th scope="row"><i className={`source-${row}`} /><span>{source.name}</span></th>
+                        {days.map((d) => {
+                          const day = source.forecast.find((x) => x.date.slice(0, 10) === d.date.slice(0, 10));
+                          return (
+                            <td key={d.date}>
+                              {day ? (
+                                <>
+                                  <b>{deg(day.tempMax)} / {deg(day.tempMin)}</b>
+                                  <img src={artFor(kindOf(day.condition))} alt={day.condition} draggable={false} />
+                                  <small>💧 {day.precipitationProbability === null ? '—' : `${Math.round(day.precipitationProbability)}%`}</small>
+                                </>
+                              ) : '—'}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <footer><button type="button" onClick={onRefresh} disabled={loading}>Güncelle <RefreshCw size={15} aria-hidden="true" /></button></footer>
+              </div>
             </section>
           ) : null}
         </>
