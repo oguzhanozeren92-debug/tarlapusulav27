@@ -3,9 +3,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { Screen } from '../types';
 import { supabase } from '../supabaseClient';
 import { useGamificationStore } from '../gamification/useGamificationStore';
+import DrawerHero from './DrawerHero';
 import DrawerSupportFooter from './DrawerSupportFooter';
 import PusulaPointsModal from './PusulaPointsModal';
-import approvedOrbitHeader from '../assets/drawer-orbit-approved.jpg';
 
 type AppDrawerProps = {
   open: boolean;
@@ -15,9 +15,6 @@ type AppDrawerProps = {
   profileName?: string | null;
   points?: number | null;
 };
-
-const PUSULA_BODY_SRC =
-  'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/compass-body.webp';
 
 const DRAWER_BG_SRC =
   'https://fkrqvwarxzmdrexsxtzw.supabase.co/storage/v1/object/public/ui-icons/backgrounds/d70787c4-3c37-4582-a2c2-f7d7e06b1cad%20(1).png';
@@ -1134,7 +1131,6 @@ export default function AppDrawer({
         html body .tp-premium-drawer{
           background:
             linear-gradient(180deg,rgba(2,6,10,.06) 0%,rgba(2,6,10,.15) 16%,rgba(2,6,10,.65) 42%,rgba(2,5,7,.82) 100%),
-            url("${approvedOrbitHeader}") center top / 100% auto no-repeat,
             url("${DRAWER_BG_SRC}") center center / cover no-repeat,
             #05090b!important;
         }
@@ -1304,63 +1300,18 @@ export default function AppDrawer({
         <div className="tp-premium-drawer-atmosphere" aria-hidden="true" />
         <div className="tp-neural-scan-wrap" aria-hidden="true" />
 
-        <div className="tp-premium-drawer-top">
-          <img
-            className="tp-premium-drawer-brand-mark"
-            src={PUSULA_BODY_SRC}
-            alt="Pusula"
-            crossOrigin="anonymous"
-            draggable={false}
-          />
-
-          <div className="tp-premium-drawer-welcome">
-            <span className="tp-premium-drawer-brand-name">
-              Tarla<em>Pusula</em>
-            </span>
-            <small>Hoş geldin,</small>
-            <strong>{resolvedName}</strong>
-            <p>Daha verimli yarınlar için birlikte...</p>
-          </div>
-
-          <button
-            type="button"
-            className="tp-premium-drawer-x"
-            onClick={onClose}
-            aria-label="Menüyü kapat"
-          >
-            ×
-          </button>
-        </div>
-
-        <button
-          type="button"
-          className="tp-premium-points tp-premium-points-opd"
-          onClick={() => {
+        <DrawerHero
+          name={resolvedName}
+          points={shownPoints}
+          progress={gamification}
+          onClose={onClose}
+          onOpenPoints={() => {
             // Drawer kapanmadan önce bağımsız modal root'unu body'ye monte et.
             // Böylece drawer'ın unmount olması puan ekranını etkileyemez.
             openDirectPusulaPointsModal(shownPoints);
             onClose();
           }}
-          aria-label="Pusula puanı, seviyeler ve puan geçmişini aç"
-        >
-          <span className="tp-premium-points-opd-emblem tp-premium-points-badge" aria-hidden="true">
-            <svg viewBox="0 0 40 40" role="presentation" focusable="false">
-              <circle cx="20" cy="20" r="18" fill="#0a1219" stroke="#bb9858" strokeWidth="2.5"/>
-              <circle cx="20" cy="20" r="14.4" fill="#15212b" stroke="#293846" strokeWidth="1.2"/>
-              <path d="m20 8.7 3.45 7.05 7.8 1.15-5.6 5.45 1.35 7.75L20 26.4l-7 3.7 1.35-7.75-5.6-5.45 7.8-1.15Z" fill="#e4c88c" stroke="#f9e9be" strokeWidth=".9" strokeLinejoin="round"/>
-            </svg>
-          </span>
-
-          <span>Pusula Puanı</span>
-
-          <strong>
-            {shownPoints == null
-              ? '—'
-              : `${shownPoints.toLocaleString('tr-TR')} P`}
-          </strong>
-
-          <i>›</i>
-        </button>
+        />
 
         <nav className="tp-premium-drawer-nav">
           {ITEMS.map((item) => {
