@@ -6,6 +6,17 @@ import {
 import type { Field, Screen } from '../types';
 import { supabase } from '../supabaseClient';
 import ClassicBottomNav from './ClassicBottomNav';
+import {
+  cropSupportRates,
+  GOOD_FARMING_COEFFICIENTS,
+  ORGANIC_COEFFICIENTS,
+  SUPPORT_YEARS,
+  SUPPORT_YEAR_INFO,
+  supportAmount,
+  supportCropId,
+  YOUNG_WOMAN_GREENHOUSE_COEFFICIENT,
+  type SupportYear,
+} from '../features/support/supportRates';
 import './AgriculturalSupportScreen.css';
 
 type MenuItem = {
@@ -23,18 +34,6 @@ export interface AgriculturalSupportScreenProps {
   sideMenuOpen?: boolean;
   setScreen?: (screen: Screen) => void;
   setSideMenuOpen?: (open: boolean) => void;
-}
-
-interface CropSupportRate {
-  id: string;
-  name: string;
-  category: string;
-  baseRatePerDekar: number;
-  plannedRatePerDekar: number;
-  waterScarcityRatePerDekar: number;
-  certifiedSeedRatePerDekar: number;
-  certifiedFidanRatePerDekar: number;
-  waterScarcityExclusion?: boolean;
 }
 
 interface SupportCalculationItem {
@@ -88,217 +87,6 @@ type IconName =
   | 'bell'
   | 'close'
   | 'chevron';
-
-const SUPPORT_COEFFICIENT_VALUE = 310;
-
-const CROP_SUPPORT_RATES: CropSupportRate[] = [
-  {
-    id: 'wheat',
-    name: 'Buğday',
-    category: '2. Kategori · Tahıllar',
-    baseRatePerDekar: 403,
-    plannedRatePerDekar: 403,
-    waterScarcityRatePerDekar: 434,
-    certifiedSeedRatePerDekar: 173.6,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'barley',
-    name: 'Arpa',
-    category: '2. Kategori · Tahıllar',
-    baseRatePerDekar: 403,
-    plannedRatePerDekar: 403,
-    waterScarcityRatePerDekar: 434,
-    certifiedSeedRatePerDekar: 173.6,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'corn',
-    name: 'Mısır (dane)',
-    category: '2. Kategori · Dane Mısır',
-    baseRatePerDekar: 403,
-    plannedRatePerDekar: 403,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 186,
-    certifiedFidanRatePerDekar: 0,
-    waterScarcityExclusion: true,
-  },
-  {
-    id: 'rice',
-    name: 'Çeltik',
-    category: '4. Kategori',
-    baseRatePerDekar: 697.5,
-    plannedRatePerDekar: 0,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 173.6,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'cotton',
-    name: 'Pamuk (kütlü)',
-    category: '4. Kategori',
-    baseRatePerDekar: 697.5,
-    plannedRatePerDekar: 697.5,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 0,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'sunflower',
-    name: 'Ayçiçeği (yağlık)',
-    category: '3. Kategori',
-    baseRatePerDekar: 465,
-    plannedRatePerDekar: 465,
-    waterScarcityRatePerDekar: 372,
-    certifiedSeedRatePerDekar: 186,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'soy',
-    name: 'Soya',
-    category: '3. Kategori',
-    baseRatePerDekar: 465,
-    plannedRatePerDekar: 465,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 186,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'canola',
-    name: 'Kolza (kanola)',
-    category: '3. Kategori',
-    baseRatePerDekar: 465,
-    plannedRatePerDekar: 465,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 62,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'dry-bean',
-    name: 'Fasulye (kuru)',
-    category: '3. Kategori',
-    baseRatePerDekar: 465,
-    plannedRatePerDekar: 465,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 173.6,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'safflower',
-    name: 'Aspir',
-    category: '1. Kategori',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 310,
-    waterScarcityRatePerDekar: 248,
-    certifiedSeedRatePerDekar: 62,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'chickpea',
-    name: 'Nohut',
-    category: '1. Kategori',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 310,
-    waterScarcityRatePerDekar: 248,
-    certifiedSeedRatePerDekar: 124,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'lentil',
-    name: 'Mercimek',
-    category: '1. Kategori',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 310,
-    waterScarcityRatePerDekar: 248,
-    certifiedSeedRatePerDekar: 124,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'potato',
-    name: 'Patates',
-    category: '1. Kategori',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 310,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 682,
-    certifiedFidanRatePerDekar: 0,
-    waterScarcityExclusion: true,
-  },
-  {
-    id: 'dry-onion',
-    name: 'Soğan (kuru)',
-    category: '1. Kategori',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 310,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 0,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'almond',
-    name: 'Badem Bahçesi',
-    category: 'Diğer Ürünler · Temel destek',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 0,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 0,
-    certifiedFidanRatePerDekar: 1550,
-  },
-  {
-    id: 'other',
-    name: 'Diğer Ürünler',
-    category: '1. Kategori / Diğer Ürünler',
-    baseRatePerDekar: 310,
-    plannedRatePerDekar: 0,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 0,
-    certifiedFidanRatePerDekar: 0,
-  },
-  {
-    id: 'fallow',
-    name: 'Nadas',
-    category: 'Nadas',
-    baseRatePerDekar: 93,
-    plannedRatePerDekar: 0,
-    waterScarcityRatePerDekar: 0,
-    certifiedSeedRatePerDekar: 0,
-    certifiedFidanRatePerDekar: 0,
-  },
-];
-
-const ORGANIC_RATES: Record<
-  SupportProductGroup,
-  Record<CertificateMode, number>
-> = {
-  group1: { individual: 372, group: 186 },
-  group2: { individual: 186, group: 93 },
-  group3: { individual: 124, group: 62 },
-};
-
-const GOOD_FARMING_RATES: Record<
-  SupportProductGroup,
-  {
-    individual: number;
-    group: number;
-    coveredIndividual?: number;
-    coveredGroup?: number;
-  }
-> = {
-  group1: {
-    individual: 217,
-    group: 108.5,
-    coveredIndividual: 527,
-    coveredGroup: 263.5,
-  },
-  group2: {
-    individual: 186,
-    group: 93,
-  },
-  group3: {
-    individual: 124,
-    group: 62,
-  },
-};
 
 interface AgriNewsRow {
   id: string;
@@ -564,67 +352,35 @@ function numberTr(value: number, max = 2) {
   }).format(value);
 }
 
+function supportAmountLabel(value: number) {
+  return `${numberTr(value, value % 1 ? 2 : 0)} TL/da`;
+}
+
 function money(value: number) {
   return `${new Intl.NumberFormat('tr-TR', {
     maximumFractionDigits: 0,
   }).format(Math.round(value))} TL`;
 }
 
-function matchCropRate(cropName: string): CropSupportRate {
-  const normalized = normalizeText(cropName);
-
-  const direct =
-    CROP_SUPPORT_RATES.find(
-      (crop) => normalizeText(crop.name) === normalized,
-    ) ??
-    CROP_SUPPORT_RATES.find((crop) => {
-      const candidate = normalizeText(crop.name);
-      return (
-        normalized.includes(candidate) ||
-        candidate.includes(normalized)
-      );
-    });
-
-  if (direct) return direct;
-
-  if (normalized.includes('badem')) {
-    return CROP_SUPPORT_RATES.find((crop) => crop.id === 'almond')!;
-  }
-
-  if (normalized.includes('bugday')) {
-    return CROP_SUPPORT_RATES.find((crop) => crop.id === 'wheat')!;
-  }
-
-  if (normalized.includes('arpa')) {
-    return CROP_SUPPORT_RATES.find((crop) => crop.id === 'barley')!;
-  }
-
-  return CROP_SUPPORT_RATES.find((crop) => crop.id === 'other')!;
-}
-
 function organicRate(
+  year: SupportYear,
   group: SupportProductGroup,
   certificate: CertificateMode,
 ) {
-  return ORGANIC_RATES[group][certificate];
+  return supportAmount(year, ORGANIC_COEFFICIENTS[group][certificate]);
 }
 
 function goodFarmingRate(
+  year: SupportYear,
   group: SupportProductGroup,
   certificate: CertificateMode,
   mode: GoodFarmingMode,
 ) {
-  const row = GOOD_FARMING_RATES[group];
-
-  if (group === 'group1' && mode === 'covered') {
-    return certificate === 'individual'
-      ? row.coveredIndividual ?? row.individual
-      : row.coveredGroup ?? row.group;
-  }
-
-  return certificate === 'individual'
-    ? row.individual
-    : row.group;
+  const covered = group === 'group1' && mode === 'covered';
+  const coefficient = covered
+    ? GOOD_FARMING_COEFFICIENTS.group1[certificate === 'individual' ? 'coveredIndividual' : 'coveredGroup']
+    : GOOD_FARMING_COEFFICIENTS[group][certificate];
+  return supportAmount(year, coefficient);
 }
 
 export default function AgriculturalSupportScreen({
@@ -668,6 +424,10 @@ export default function AgriculturalSupportScreen({
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
     }
   }, [screen]);
+  const [supportYear, setSupportYear] = useState<SupportYear>(2027);
+  const cropRates = useMemo(() => cropSupportRates(supportYear), [supportYear]);
+  const rateOf = (id: string) =>
+    supportAmountLabel(cropRates.find((crop) => crop.id === id)?.baseRatePerDekar ?? 0);
   const [items, setItems] = useState<SupportCalculationItem[]>([
     {
       id: 'support-row-1',
@@ -717,9 +477,9 @@ export default function AgriculturalSupportScreen({
   const calculatedRows = useMemo(() => {
     return items.map((item) => {
       const crop =
-        CROP_SUPPORT_RATES.find(
+        cropRates.find(
           (rate) => rate.id === item.cropId,
-        ) ?? CROP_SUPPORT_RATES[0];
+        ) ?? cropRates[0];
 
       const dekar =
         Number.isFinite(Number(item.dekar)) && Number(item.dekar) > 0
@@ -763,7 +523,7 @@ export default function AgriculturalSupportScreen({
               name:
                 crop.certifiedFidanRatePerDekar > 0
                   ? 'Sertifikalı Fidan'
-                  : 'Sertifikalı Tohum',
+                  : crop.domesticSeedOnly ? 'Yerli çeşit tohumu' : 'Sertifikalı Tohum',
               rate: seedOrFidanRate,
             });
           }
@@ -780,20 +540,22 @@ export default function AgriculturalSupportScreen({
         }
       }
 
-      if (conditional.organicFarming && dekar > 0) {
+      if (conditional.organicFarming && dekar > 0 && !blockedByWaterScarcity) {
         supportParts.push({
           name: 'Organik Tarım*',
           rate: organicRate(
+            supportYear,
             organicGroup,
             organicCertificate,
           ),
         });
       }
 
-      if (conditional.goodFarming && dekar > 0) {
+      if (conditional.goodFarming && dekar > 0 && !blockedByWaterScarcity) {
         supportParts.push({
           name: 'İyi Tarım*',
           rate: goodFarmingRate(
+            supportYear,
             goodFarmingGroup,
             goodFarmingCertificate,
             goodFarmingMode,
@@ -803,12 +565,13 @@ export default function AgriculturalSupportScreen({
 
       if (
         conditional.youngOrWomanFarmer &&
-        dekar > 0 &&
-        !blockedByWaterScarcity
+        supportYear >= 2026 &&
+        crop.greenhouse &&
+        dekar > 0
       ) {
         supportParts.push({
-          name: 'KOBÜKS Genç/Kadın İlavesi*',
-          rate: SUPPORT_COEFFICIENT_VALUE * 3,
+          name: 'Genç/Kadın sera ilavesi',
+          rate: supportAmount(supportYear, YOUNG_WOMAN_GREENHOUSE_COEFFICIENT),
         });
       }
 
@@ -829,6 +592,8 @@ export default function AgriculturalSupportScreen({
     });
   }, [
     items,
+    cropRates,
+    supportYear,
     conditional,
     organicGroup,
     organicCertificate,
@@ -947,11 +712,11 @@ export default function AgriculturalSupportScreen({
     setEntryMode('fields');
     setItems(
       realFields.map((field, index) => {
-        const crop = matchCropRate(field.crop ?? '');
+        const cropId = supportCropId(normalizeText(field.crop ?? ''));
 
         return {
           id: `field-${String(field.id)}-${index}`,
-          cropId: crop.id,
+          cropId,
           dekar: Number(field.area ?? 0) || 0,
           source: 'field',
           fieldName: field.name,
@@ -1244,10 +1009,26 @@ export default function AgriculturalSupportScreen({
                   </div>
                 </div>
 
+                <div className="tp-support-year-tabs" role="tablist" aria-label="Üretim yılı">
+                  {SUPPORT_YEARS.map((year) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      key={year}
+                      aria-selected={supportYear === year}
+                      className={supportYear === year ? 'active' : ''}
+                      onClick={() => setSupportYear(year)}
+                    >
+                      <strong>{year}</strong>
+                      <small>{SUPPORT_YEAR_INFO[year].value} TL katsayı</small>
+                    </button>
+                  ))}
+                </div>
+
                 <article className="tp-support-summary-card">
                   <div className="tp-support-summary-top">
                     <div>
-                      <small>DESTEK HESAPLA</small>
+                      <small>{supportYear} ÜRETİM YILI</small>
                       <strong>{money(totalSupport)}</strong>
                       <span>Tahmini toplam destek</span>
                     </div>
@@ -1310,9 +1091,9 @@ export default function AgriculturalSupportScreen({
                   <div className="tp-support-product-list compact">
                     {items.map((item, index) => {
                       const crop =
-                        CROP_SUPPORT_RATES.find(
+                        cropRates.find(
                           (rate) => rate.id === item.cropId,
-                        ) ?? CROP_SUPPORT_RATES[0];
+                        ) ?? cropRates[0];
 
                       return (
                         <article className="tp-support-product-row" key={item.id}>
@@ -1331,7 +1112,7 @@ export default function AgriculturalSupportScreen({
                                   })
                                 }
                               >
-                                {CROP_SUPPORT_RATES.map((rate) => (
+                                {cropRates.map((rate) => (
                                   <option value={rate.id} key={rate.id}>
                                     {rate.name}
                                   </option>
@@ -1468,7 +1249,7 @@ export default function AgriculturalSupportScreen({
                       </span>
                       <span>
                         <strong>Planlı Üretim</strong>
-                        <small>Kategori tutarı kadar ilave destek.</small>
+                        <small>Tarlan ürünün planlama havzasındaysa işaretle.</small>
                       </span>
                     </label>
 
@@ -1512,8 +1293,8 @@ export default function AgriculturalSupportScreen({
                         <Icon name="person" size={16} />
                       </span>
                       <span>
-                        <strong>Genç / Kadın Üretici</strong>
-                        <small>KOBÜKS ilavesi uygular.</small>
+                        <strong>Genç / Kadın Üretici (sera)</strong>
+                        <small>{supportYear >= 2026 ? 'Yalnız “Örtüaltı (sera)” alanına eklenir.' : '2025’te yoktu, 2026’da başladı.'}</small>
                       </span>
                     </label>
 
@@ -1619,7 +1400,7 @@ export default function AgriculturalSupportScreen({
                       <div className="tp-support-rule-warning">
                         <Icon name="info" size={16} />
                         <p>
-                          Su kısıtı ilan edilen havzalarda dane mısır ve patates ekilişlerine temel ve planlı üretim desteği ödenmez. Bu satırlar tahmini toplamda otomatik olarak dışarıda bırakıldı.
+                          Su kısıtı ilan edilen havzalarda dane mısır ve patatese 2026’dan itibaren destek ödenmez. Bu satırlar tahmini toplamda otomatik olarak dışarıda bırakıldı.
                         </p>
                       </div>
                     )}
@@ -1628,31 +1409,35 @@ export default function AgriculturalSupportScreen({
                 <article className="tp-support-side-card">
                   <div className="tp-support-card-head compact">
                     <div>
-                      <span>2026 REFERANS</span>
+                      <span>{supportYear} TEMEL DESTEK</span>
                       <h2>Birim fiyat özeti</h2>
                     </div>
                   </div>
 
                   <div className="tp-support-rate-list compact">
                     <div>
-                      <span>Arpa, Buğday, Dane Mısır</span>
-                      <strong>403 TL/da</strong>
+                      <span>Buğday, arpa</span>
+                      <strong>{rateOf('wheat')}</strong>
                     </div>
                     <div>
-                      <span>Çeltik, Pamuk (kütlü)</span>
-                      <strong>697,50 TL/da</strong>
+                      <span>Mısır (dane)</span>
+                      <strong>{rateOf('corn')}</strong>
                     </div>
                     <div>
-                      <span>1. Kategori / Diğer Ürünler</span>
-                      <strong>310 TL/da</strong>
+                      <span>Çeltik, pamuk</span>
+                      <strong>{rateOf('rice')}</strong>
                     </div>
                     <div>
-                      <span>Ayçiçeği, Kanola, Fasulye, Soya</span>
-                      <strong>465 TL/da</strong>
+                      <span>Ayçiçeği, kanola, fasulye, soya, fındık, çay</span>
+                      <strong>{rateOf('sunflower')}</strong>
+                    </div>
+                    <div>
+                      <span>Nohut, mercimek, meyve ve diğer ürünler</span>
+                      <strong>{rateOf('other')}</strong>
                     </div>
                     <div>
                       <span>Nadas</span>
-                      <strong>93 TL/da</strong>
+                      <strong>{rateOf('fallow')}</strong>
                     </div>
                   </div>
 
@@ -1661,13 +1446,13 @@ export default function AgriculturalSupportScreen({
                     className="tp-support-source-button"
                     onClick={() =>
                       window.open(
-                        'https://www.tarimorman.gov.tr/BUGEM/Belgeler/Tar%C4%B1m%20Havzalar%C4%B1/2026%20Y%C4%B1l%C4%B1%20Destekleme%20Birim%20Fiyatlar%C4%B1.pdf',
+                        SUPPORT_YEAR_INFO[supportYear].source,
                         '_blank',
                         'noopener,noreferrer',
                       )
                     }
                   >
-                    Resmî 2026 Birim Fiyatlarını Aç
+                    {SUPPORT_YEAR_INFO[supportYear].decree} metnini aç
                   </button>
                 </article>
 
