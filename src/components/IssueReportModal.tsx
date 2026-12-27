@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { MAX_MESSAGE, MIN_MESSAGE, buildReportMessage, fitWithin } from './issueReportRules';
 import './IssueReportModal.css';
 
 type Props = {
@@ -19,12 +20,39 @@ function extensionFor(file: File) {
   return 'jpg';
 }
 
+/** Telefon fotoğrafını küçültüp JPG yapar (6 MB sınırı ve HEIC için); açılamıyorsa null. */
+async function toUploadable(file: File): Promise<File | null> {
+  if (ALLOWED_TYPES.has(file.type) && file.size <= 1024 * 1024) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const size = fitWithin(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, size.width, size.height);
+    context.drawImage(image, 0, 0, size.width, size.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return blob ? new File([blob], `${file.name.replace(/\.[^.]+$/, '') || 'ekran'}.jpg`, { type: 'image/jpeg' }) : null;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export default function IssueReportModal({ open, onClose, screen }: Props) {
   const [category, setCategory] = useState<Category>('bug');
   const [message, setMessage] = useState('');
   const [attachment, setAttachment] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -45,33 +73,30 @@ export default function IssueReportModal({ open, onClose, screen }: Props) {
   }, [open]);
 
   const canSubmit = useMemo(
-    () => message.trim().length >= 10 && message.trim().length <= 3000 && !busy,
-    [message, busy],
+    () => buildReportMessage(message, Boolean(attachment)) !== null && !busy && !preparing,
+    [message, attachment, busy, preparing],
   );
 
   if (!open) return null;
 
-  const pickAttachment = (file: File | null) => {
+  const pickAttachment = async (file: File | null) => {
+    if (!file) return;
     setNotice('');
-    if (!file) {
-      setAttachment(null);
-      return;
+    setPreparing(true);
+    try {
+      const ready = await toUploadable(file) ?? (ALLOWED_TYPES.has(file.type) ? file : null);
+      if (!ready) { setNotice('Bu görsel açılamadı. Başka bir görsel seç.'); return; }
+      if (ready.size > MAX_FILE_SIZE) { setNotice('Görsel çok büyük (en fazla 6 MB). Başka bir görsel seç.'); return; }
+      setAttachment(ready);
+    } finally {
+      setPreparing(false);
     }
-    if (!ALLOWED_TYPES.has(file.type)) {
-      setNotice('Ekran görüntüsü PNG, JPG veya WEBP olmalı.');
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setNotice('Ekran görüntüsü en fazla 6 MB olabilir.');
-      return;
-    }
-    setAttachment(file);
   };
 
   const submit = async () => {
-    const cleanMessage = message.trim();
-    if (cleanMessage.length < 10) {
-      setNotice('Sorunu en az 10 karakterle anlat.');
+    const cleanMessage = buildReportMessage(message, Boolean(attachment));
+    if (cleanMessage === null) {
+      setNotice(`En az ${MIN_MESSAGE} karakter yaz ya da ekran görüntüsü ekle.`);
       return;
     }
 
@@ -182,25 +207,30 @@ export default function IssueReportModal({ open, onClose, screen }: Props) {
           <span>Mesajın</span>
           <textarea
             value={message}
-            onChange={(event) => setMessage(event.target.value.slice(0, 3000))}
+            onChange={(event) => setMessage(event.target.value.slice(0, MAX_MESSAGE))}
             rows={6}
             placeholder="Örn. Tarlalarım ekranında Yeni Tarla Ekle düğmesine basınca ekran boş kalıyor..."
           />
-          <small>{message.trim().length}/3000</small>
+          <small>{!attachment && message.trim().length < MIN_MESSAGE ? `En az ${MIN_MESSAGE} karakter yaz ya da görsel ekle · ` : ''}{message.trim().length}/{MAX_MESSAGE}</small>
         </label>
 
         <div className="tp-issue-attachment">
           <div>
             <strong>Ekran görüntüsü</strong>
-            <span>PNG, JPG veya WEBP · en fazla 6 MB</span>
+            <span>Fotoğraf ya da ekran görüntüsü; büyükse otomatik küçültülür</span>
           </div>
           <label className="tp-issue-file-button">
             <input
               type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(event) => pickAttachment(event.target.files?.[0] ?? null)}
+              accept="image/*"
+              disabled={busy || preparing}
+              onChange={(event) => {
+                const file = event.target.files?.[0] ?? null;
+                event.target.value = '';
+                void pickAttachment(file);
+              }}
             />
-            {attachment ? 'Görseli değiştir' : 'Ekran resmi ekle'}
+            <span>{preparing ? 'Hazırlanıyor…' : attachment ? 'Görseli değiştir' : 'Ekran resmi ekle'}</span>
           </label>
         </div>
 
@@ -211,7 +241,7 @@ export default function IssueReportModal({ open, onClose, screen }: Props) {
           </div>
         )}
 
-        {notice && <div className="tp-issue-notice" role="status">{notice}</div>}
+        {notice && <div className="tp-issue-notice" role="status" aria-live="polite">{notice}</div>}
 
         <footer>
           <button type="button" className="ghost" onClick={onClose}>Vazgeç</button>
