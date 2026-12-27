@@ -1,5 +1,5 @@
 .tp-issue-modal-backdrop{
-  position:fixed; inset:0; z-index:12050; display:grid; place-items:center; padding:18px;
+  position:fixed; inset:0; z-index:2147483600; display:grid; place-items:center; padding:18px;
   background:rgba(0,0,0,.56); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
 }
 .tp-issue-modal{

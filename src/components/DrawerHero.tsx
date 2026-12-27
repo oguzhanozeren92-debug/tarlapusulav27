@@ -2,7 +2,7 @@
 import { ChevronRight, Star, X } from 'lucide-react';
 import type { GamificationState } from '../gamification/useGamificationStore';
 import emblem from '../assets/pusula/emblem-silver.webp';
-// NASA illüstrasyonu PIA24105 (Sentinel-6 uydusu), siyah tona çevrildi.
+// NASA fotoğrafı S109E5707 (Hubble uzay teleskobu), siyah tona çevrildi; uydu ufka yaklaştırıldı.
 import satellite from '../assets/pusula/drawer-satellite.webp';
 import './DrawerHero.css';
 

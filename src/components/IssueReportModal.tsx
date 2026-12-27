@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { MAX_MESSAGE, MIN_MESSAGE, buildReportMessage, fitWithin } from './issueReportRules';
@@ -175,7 +176,8 @@ export default function IssueReportModal({ open, onClose, screen }: Props) {
     }
   };
 
-  return (
+  // Yan menünün animasyonu "fixed" pencereyi menünün içine hapseder; bu yüzden gövdeye taşınır.
+  return createPortal(
     <div className="tp-issue-modal-backdrop" role="presentation" onMouseDown={onClose}>
       <section
         className="tp-issue-modal"
@@ -250,6 +252,7 @@ export default function IssueReportModal({ open, onClose, screen }: Props) {
           </button>
         </footer>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

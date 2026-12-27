@@ -94,7 +94,7 @@ export default function DrawerSupportFooter({ screen }: Props) {
         <div className="tp-drawer-social-stack">
           <div className="tp-drawer-socials" aria-label="TarlaPusula iletişim">
             <SocialButton label="Facebook" href={facebookUrl}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.4c-.5-.1-2.2-.2-4.2-.2-4.1 0-6.8 2.5-6.8 7.1V15H2v4h4v9h5v-9h4.1l.7-4H11v-3.3C11 9.5 11.6 8 14 8Z"/></svg>
+              <svg viewBox="-2.4 2.1 24 24" aria-hidden="true"><path d="M14 8h3V4.4c-.5-.1-2.2-.2-4.2-.2-4.1 0-6.8 2.5-6.8 7.1V15H2v4h4v9h5v-9h4.1l.7-4H11v-3.3C11 9.5 11.6 8 14 8Z"/></svg>
             </SocialButton>
             <SocialButton label="Instagram" href={instagramUrl}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>

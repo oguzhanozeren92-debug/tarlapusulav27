@@ -3,7 +3,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { Screen } from '../types';
 import { supabase } from '../supabaseClient';
 import { useGamificationStore } from '../gamification/useGamificationStore';
+import { LogOut } from 'lucide-react';
 import DrawerHero from './DrawerHero';
+import './DrawerBody.css';
 import DrawerSupportFooter from './DrawerSupportFooter';
 import PusulaPointsModal from './PusulaPointsModal';
 
@@ -21,14 +23,6 @@ const DRAWER_BG_SRC =
 
 const DRAWER_BG_FALLBACK_SRC =
   'https://fkrqvwarxzmdrexsxtzw.supabase.co/storage/v1/object/public/ui-icons/backgrounds/pusuladan-sana-bg-4.webp';
-
-const PREMIUM_ICON_BASE =
-  'https://fkrqvwarxzmdrexsxtzw.supabase.co/storage/v1/object/public/ui-icons/premium';
-
-const PREMIUM_ICON_CACHE_TAG = '20260907-1515';
-
-const premiumIconUrl = (fileName: string) =>
-  `${PREMIUM_ICON_BASE}/${fileName}?v=${PREMIUM_ICON_CACHE_TAG}`;
 
 const DRAWER_MENU_FALLBACK_BASE =
   'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/menu-icons';
@@ -1340,14 +1334,7 @@ export default function AppDrawer({
           className="tp-premium-drawer-logout"
           onClick={() => void handleLogout()}
         >
-          <img
-            className="tp-premium-drawer-logout-icon"
-            src={premiumIconUrl('21-cikis-yap.webp')}
-            alt=""
-            aria-hidden="true"
-            crossOrigin="anonymous"
-            draggable={false}
-          />
+          <LogOut size={18} aria-hidden="true" />
           Çıkış Yap
         </button>
 
