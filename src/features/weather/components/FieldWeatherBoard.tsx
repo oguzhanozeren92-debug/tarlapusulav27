@@ -97,7 +97,9 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
   const flags = sprayFlags(hourly, hours);
   const temps = hours.map((h) => h.temperatureC).filter((t): t is number => t !== null);
   const low = Math.min(...temps); const high = Math.max(...temps);
-  const y = (t: number) => 34 - ((t - low) / Math.max(1, high - low)) * 26;
+  // Sıcaklık neredeyse sabitse çizgi abartılmaz: en az 6 derecelik ölçek kullanılır.
+  const y = (t: number) => 56 - ((t - low) / Math.max(6, high - low)) * 30;
+  const cols = { gridTemplateColumns: `repeat(${hours.length}, ${STEP}px)` };
   const line = hours.map((h, i) => (h.temperatureC === null ? null : `${i * STEP + STEP / 2},${y(h.temperatureC).toFixed(1)}`)).filter(Boolean).join(' ');
 
   const empty = !hours.length && !days.length;
@@ -155,29 +157,51 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
 
           {hours.length ? (
             <section className="tp-wb-card">
-              <header><h2>Saat saat</h2><span><i className="tp-wb-key" /> İlaçlamaya uygun</span></header>
-              <div className="tp-wb-hours" tabIndex={0} aria-label="Önümüzdeki 24 saat">
+              <header><h2>Saat saat</h2></header>
+              <div className="tp-wb-hours" tabIndex={0} role="group" aria-label="Önümüzdeki 24 saat">
                 <div style={{ width: hours.length * STEP }}>
-                  <ol style={{ gridTemplateColumns: `repeat(${hours.length}, ${STEP}px)` }}>
+                  <ol className="tp-wb-row" style={cols}>
                     {hours.map((h, i) => {
                       const time = formatForecastHour(h.time, zone);
+                      const sky = kindOf(weatherCodeText(h.weatherCode), h.isDay === false);
                       return (
-                        <li key={h.time} className={flags[i] ? 'is-spray' : undefined}>
+                        <li key={h.time}>
                           <small>{i === 0 ? 'Şimdi' : time === '00:00' ? 'Yarın' : time}</small>
-                          <span className={`tp-wb-sky is-${kindOf(weatherCodeText(h.weatherCode), h.isDay === false)}`}><SkyIcon kind={kindOf(weatherCodeText(h.weatherCode), h.isDay === false)} size={22} /></span>
-                          <b>{deg(h.temperatureC)}</b>
-                          <span className="tp-wb-gap" />
-                          <em className={(h.rainChance ?? 0) >= 25 ? 'is-wet' : undefined}>{h.rainChance === null ? '—' : `%${Math.round(h.rainChance)}`}</em>
-                          <em>{h.windKmh === null ? '—' : Math.round(h.windKmh)}</em>
-                          <u />
+                          <span className={`tp-wb-sky is-${sky}`}><SkyIcon kind={sky} size={24} /></span>
                         </li>
                       );
                     })}
                   </ol>
-                  {temps.length > 1 ? <svg width={hours.length * STEP} height={42} aria-hidden="true"><defs><linearGradient id="tpWbTemp" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="36"><stop offset="0" stopColor={tempColor(high)} /><stop offset="1" stopColor={tempColor(low)} /></linearGradient></defs><polygon points={`${STEP / 2},42 ${line} ${hours.length * STEP - STEP / 2},42`} /><polyline points={line} /></svg> : null}
+
+                  <h3><Thermometer size={16} aria-hidden="true" />Sıcaklık</h3>
+                  <div className="tp-wb-temp">
+                    {temps.length > 1 ? <svg width={hours.length * STEP} height={64} aria-hidden="true"><defs><linearGradient id="tpWbTemp" gradientUnits="userSpaceOnUse" x1="0" y1="26" x2="0" y2="56"><stop offset="0" stopColor={tempColor(high)} /><stop offset="1" stopColor={tempColor(low)} /></linearGradient></defs><polyline points={line} />{hours.map((h, i) => (h.temperatureC === null ? null : <circle key={h.time} cx={i * STEP + STEP / 2} cy={y(h.temperatureC)} r={4} fill={tempColor(h.temperatureC)} />))}</svg> : null}
+                    <ol className="tp-wb-row" style={cols}>
+                      {hours.map((h) => <li key={h.time}><b style={{ marginTop: h.temperatureC === null ? 20 : y(h.temperatureC) - 26 }}>{deg(h.temperatureC)}</b></li>)}
+                    </ol>
+                  </div>
+
+                  <h3><Umbrella size={16} aria-hidden="true" />Yağmur ihtimali</h3>
+                  <ol className="tp-wb-row tp-wb-rain" style={cols}>
+                    {hours.map((h) => (
+                      <li key={h.time} className={(h.rainChance ?? 0) >= 25 ? 'is-wet' : undefined}>
+                        <b>{h.rainChance === null ? '—' : `%${Math.round(h.rainChance)}`}</b>
+                        <i><u style={{ height: `${Math.max(0, Math.min(100, h.rainChance ?? 0))}%` }} /></i>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <h3><Wind size={16} aria-hidden="true" />Rüzgâr <span>km/sa</span></h3>
+                  <ol className="tp-wb-row tp-wb-wind" style={cols}>
+                    {hours.map((h) => <li key={h.time}><b className={(h.windKmh ?? 0) >= 30 ? 'is-hard' : (h.windKmh ?? 0) > 15 ? 'is-mid' : undefined}>{h.windKmh === null ? '—' : Math.round(h.windKmh)}</b></li>)}
+                  </ol>
+
+                  <h3><SprayCan size={16} aria-hidden="true" />İlaçlama</h3>
+                  <ol className="tp-wb-row tp-wb-spray" style={cols}>
+                    {hours.map((h, i) => <li key={h.time} className={flags[i] ? 'is-spray' : undefined}>{flags[i] ? 'Uygun' : h.windKmh === null || h.rainChance === null ? '—' : 'Olmaz'}</li>)}
+                  </ol>
                 </div>
               </div>
-              <p className="tp-wb-legend"><span>% yağış ihtimali</span><span>Altındaki sayı rüzgâr, km/sa</span></p>
             </section>
           ) : null}
 
