@@ -1037,7 +1037,7 @@ export default function HomeScreen(props: HomeScreenProps) {
     if (target === 'spray_weather') {
       if (fieldKey && typeof setWeatherHubFieldId === 'function') setWeatherHubFieldId(fieldKey);
       setScreen?.('weatherHub');
-      window.setTimeout(() => document.getElementById('tp-spray-guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+      window.setTimeout(() => window.dispatchEvent(new Event('tp-open-spray-guide')), 180);
       return;
     }
 

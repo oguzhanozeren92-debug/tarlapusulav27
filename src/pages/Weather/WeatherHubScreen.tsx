@@ -261,6 +261,13 @@ export default function WeatherHubScreen(props: WeatherHubScreenProps) {
     message: '',
   });
 
+  // Ana sayfadaki ilaçlama düğmesi pencereyi doğrudan açar.
+  useEffect(() => {
+    const open = () => setSprayGuideOpen(true);
+    window.addEventListener('tp-open-spray-guide', open);
+    return () => window.removeEventListener('tp-open-spray-guide', open);
+  }, []);
+
   useEffect(() => {
     if ((!sprayGuideOpen && !detailOpen) || typeof document === 'undefined') return;
 

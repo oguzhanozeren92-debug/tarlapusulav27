@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coldestModel, dayName, fromToday, frostTask, hourAt, nightLow, rainTask, sprayFlags, sprayTask, weatherCodeText, windFrom, windTask } from './fieldWeatherView.ts';
+import { coldestModel, dayName, fromToday, frostTask, hourAt, nightLow, rainTask, sprayDay, sprayFlags, sprayTask, weatherCodeText, windFrom, windTask } from './fieldWeatherView.ts';
 
 const base = Date.UTC(2026, 11, 26, 21); // 27 Aralık 00:00 (İstanbul)
 const at = (hour) => base + hour * 3600000;
@@ -84,4 +84,27 @@ test('bir model don gösteriyorsa don satırı bunu söyler', () => {
   assert.equal(f.value, '1°C · don riski');
   assert.match(f.sub, /-2°C/);
   assert.equal(coldestModel([], '2026-12-28'), null);
+});
+
+test('ilaçlama günü: her saatin nedeni vardır, uygun saatler plandaki aralıkla aynıdır', () => {
+  const d = data((i) => ({ temperatureC: i < 24 ? 14 : i === 31 ? 4 : 14, windKmh: i === 33 ? 25 : 10, rainChance: i === 38 ? 60 : 5 }));
+  const today = sprayDay(d, at(12), 0);
+  assert.equal(today.hours.length, 5);
+  assert.ok(today.hours.every((h) => h.block === null));
+  const tomorrow = sprayDay(d, at(12), 1);
+  assert.equal(tomorrow.key, '2026-12-28');
+  const by = Object.fromEntries(tomorrow.hours.map((h) => [(h.time - base) / 3600000 - 24, h.block]));
+  assert.equal(by[7], 'cold');
+  assert.equal(by[8], 'short');
+  assert.equal(by[9], 'wind');
+  assert.equal(by[10], null);
+  assert.equal(by[14], 'rain');
+  assert.equal(by[13], 'rainSoon');
+  assert.equal(tomorrow.reason, null);
+});
+
+test('ilaçlama günü: akşam bugünden saat kalmaz, eski veride hiçbir saat gösterilmez', () => {
+  assert.equal(sprayDay(data(() => ({}), at(19)), at(19), 0).hours.length, 0);
+  assert.equal(sprayDay(data(() => ({}), at(1)), at(12), 0), null);
+  assert.equal(sprayDay(data(() => ({ temperatureC: 3 })), at(12), 1).reason, 'Hava soğuk, 10°C altı');
 });

@@ -150,9 +150,6 @@ html body .tp-wb-sheet:not(#_) > header button { display: grid; flex: none; plac
 .tp-wb-rows > div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid #e8ebee; font-size: 14px; }
 .tp-wb-rows dt { color: #5d6771; }
 .tp-wb-rows dd { margin: 0; font-weight: 750; text-align: right; }
-.tp-wb-sheet .tp-spray-guide { margin: 0; padding: 0; border: 0; background: none; }
-.tp-wb-sheet .tp-spray-guide-heading { display: none; }
-.tp-wb-sheet .tp-spray-guide > p:first-of-type { margin-top: 0; }
 
 @media (max-width: 350px) {
   .tp-wb-five tr > th:first-child { width: 24px; }

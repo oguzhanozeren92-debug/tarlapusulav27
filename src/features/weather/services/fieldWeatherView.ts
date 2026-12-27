@@ -2,7 +2,7 @@
 import type { WeatherForecastDay } from '../../../types';
 import {
   buildHourlySprayPlan, formatForecastHour, isHourlySprayForecastFresh, localForecastDay, screenedHour,
-  type HourlySprayForecast, type SprayHour,
+  type HourlySprayForecast, type SprayHour, type SprayWindow,
 } from './hourlySprayForecast.ts';
 
 const HOUR = 3600000;
@@ -62,21 +62,49 @@ export function dayName(date: string, today: string): string {
   return new Intl.DateTimeFormat('tr-TR', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 }
 
-function blocker(h: SprayHour): string {
-  if (h.windKmh === null || h.gustKmh === null || h.rainChance === null || h.rainMm === null || h.temperatureC === null || h.humidity === null) return 'Saatlik veri eksik';
-  if (h.rainMm >= 0.2 || h.rainChance >= 25) return 'Yağış ihtimali var';
-  if (h.windKmh > 15 || h.gustKmh > 20) return 'Rüzgâr sert';
-  if (h.temperatureC < 10) return 'Hava soğuk, 10°C altı';
-  if (h.temperatureC > 28) return 'Hava sıcak, 28°C üstü';
-  if (h.humidity < 40) return 'Nem düşük';
-  if (h.windKmh < 5) return 'Rüzgâr çok hafif, ilaç asılı kalır';
-  return 'Uygun saatler çok kısa';
+export type SprayBlock = 'missing' | 'rain' | 'wind' | 'cold' | 'hot' | 'dry' | 'calm' | 'rainSoon' | 'short';
+const BLOCK_TEXT: Record<SprayBlock, string> = {
+  missing: 'Saatlik veri eksik', rain: 'Yağış ihtimali var', wind: 'Rüzgâr sert', cold: 'Hava soğuk, 10°C altı', hot: 'Hava sıcak, 28°C üstü',
+  dry: 'Nem düşük', calm: 'Rüzgâr çok hafif, ilaç asılı kalır', rainSoon: 'Ardından yağış geliyor', short: 'Uygun saatler çok kısa',
+};
+
+function ownBlock(h: SprayHour): SprayBlock | null {
+  if (h.windKmh === null || h.gustKmh === null || h.rainChance === null || h.rainMm === null || h.temperatureC === null || h.humidity === null) return 'missing';
+  if (h.rainMm >= 0.2 || h.rainChance >= 25) return 'rain';
+  if (h.windKmh > 15 || h.gustKmh > 20) return 'wind';
+  if (h.temperatureC < 10) return 'cold';
+  if (h.temperatureC > 28) return 'hot';
+  if (h.humidity < 40) return 'dry';
+  if (h.windKmh < 5) return 'calm';
+  return null;
 }
 
 function mainBlocker(hours: SprayHour[]): string {
-  const count = new Map<string, number>();
-  hours.forEach((h) => { const b = blocker(h); count.set(b, (count.get(b) ?? 0) + 1); });
-  return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Uygun saatler çok kısa';
+  const count = new Map<SprayBlock, number>();
+  hours.forEach((h) => { const b = ownBlock(h) ?? 'short'; count.set(b, (count.get(b) ?? 0) + 1); });
+  const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'short';
+  return BLOCK_TEXT[top];
+}
+
+export type SprayDayHour = SprayHour & { block: SprayBlock | null };
+export type SprayDayView = { key: string; hours: SprayDayHour[]; windows: SprayWindow[]; reason: string | null };
+
+/** Bir günün kalan gündüz saatleri: hangisi uygun, uygun değilse neden. Pencereler asıl ilaçlama planından gelir. */
+export function sprayDay(data: HourlySprayForecast | null | undefined, now: number, offset: 0 | 1): SprayDayView | null {
+  if (!data?.hours.length || !isHourlySprayForecastFresh(data, now)) return null;
+  const todayKey = localForecastDay(now, data.timezone);
+  const start = offset === 0 ? now : data.hours.find((h) => h.time > now && localForecastDay(h.time, data.timezone) !== todayKey)?.time;
+  if (start === undefined) return null;
+  const key = localForecastDay(start, data.timezone);
+  const windows = buildHourlySprayPlan(offset === 0 ? data : { ...data, updatedAt: start }, start).windows;
+  const hours = data.hours
+    .filter((h) => h.time >= start && h.isDay === true && localForecastDay(h.time, data.timezone) === key)
+    .map((h): SprayDayHour => {
+      if (windows.some((w) => h.time >= w.from && h.time < w.to)) return { ...h, block: null };
+      const at = data.hours.findIndex((x) => x.time === h.time);
+      return { ...h, block: ownBlock(h) ?? (screenedHour(h, data.hours.slice(at + 1, at + 3)) ? 'short' : 'rainSoon') };
+    });
+  return { key, hours, windows, reason: windows.length || !hours.length ? null : mainBlocker(hours) };
 }
 
 export function sprayTask(data: HourlySprayForecast | null | undefined, now: number): WeatherTask {
