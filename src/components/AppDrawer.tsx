@@ -43,7 +43,7 @@ const ITEMS: DrawerItem[] = [
   {
     label: 'Hava Durumu',
     target: 'weatherHub' as Screen,
-    image: 'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/ui-icons/08-hava-durumu-1.webp',
+    image: `${DRAWER_MENU_FALLBACK_BASE}/weather.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/weather.webp`,
   },
   {
@@ -129,22 +129,22 @@ function DrawerIcon({ item }: { item: DrawerItem }) {
           <defs>
             <linearGradient id="tpCalendarPage" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#e6eaee" />
+              <stop offset="100%" stopColor="#f3ecd9" />
             </linearGradient>
             <linearGradient id="tpCalendarTop" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#727b84" />
-              <stop offset="100%" stopColor="#343a40" />
+              <stop offset="0%" stopColor="#3f9a55" />
+              <stop offset="100%" stopColor="#14532d" />
             </linearGradient>
           </defs>
-          <rect x="7" y="8.5" width="34" height="32" rx="7" fill="url(#tpCalendarPage)" stroke="#aeb5bc" strokeWidth="1.6" />
+          <rect x="7" y="8.5" width="34" height="32" rx="7" fill="url(#tpCalendarPage)" stroke="#d2a13c" strokeWidth="1.6" />
           <path d="M7.8 18.2h32.4v-3.1c0-3.4-2.7-6.1-6.1-6.1H13.9c-3.4 0-6.1 2.7-6.1 6.1v3.1Z" fill="url(#tpCalendarTop)" />
-          <path d="M16 6.5v6.2M32 6.5v6.2" fill="none" stroke="#2d3338" strokeWidth="3.2" strokeLinecap="round" />
-          <rect x="12.5" y="22.5" width="6" height="5.5" rx="1.3" fill="#707982" />
-          <rect x="21" y="22.5" width="6" height="5.5" rx="1.3" fill="#b0b7bd" />
-          <rect x="29.5" y="22.5" width="6" height="5.5" rx="1.3" fill="#707982" />
-          <rect x="12.5" y="31" width="6" height="5.5" rx="1.3" fill="#b0b7bd" />
-          <rect x="21" y="31" width="6" height="5.5" rx="1.3" fill="#5b646c" />
-          <rect x="29.5" y="31" width="6" height="5.5" rx="1.3" fill="#b0b7bd" />
+          <path d="M16 6.5v6.2M32 6.5v6.2" fill="none" stroke="#d99a1e" strokeWidth="3.2" strokeLinecap="round" />
+          <rect x="12.5" y="22.5" width="6" height="5.5" rx="1.3" fill="#3f9a55" />
+          <rect x="21" y="22.5" width="6" height="5.5" rx="1.3" fill="#cfe5d2" />
+          <rect x="29.5" y="22.5" width="6" height="5.5" rx="1.3" fill="#3f9a55" />
+          <rect x="12.5" y="31" width="6" height="5.5" rx="1.3" fill="#cfe5d2" />
+          <rect x="21" y="31" width="6" height="5.5" rx="1.3" fill="#e5a320" />
+          <rect x="29.5" y="31" width="6" height="5.5" rx="1.3" fill="#cfe5d2" />
         </svg>
       </span>
     );

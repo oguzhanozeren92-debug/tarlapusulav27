@@ -30,3 +30,11 @@ html body .tp-premium-drawer:not(#_) .tp-drawer-membership .tp-drawer-membership
 html body .tp-premium-drawer:not(#_) .tp-drawer-membership .tp-drawer-membership-confirmed svg { flex: none; width: 16px !important; height: 16px !important; stroke: #1f7a48 !important; }
 html body .tp-premium-drawer:not(#_) .tp-drawer-socials a { border: 1px solid #d6dade !important; background: #fff !important; opacity: 1 !important; box-shadow: none !important; }
 html body .tp-premium-drawer:not(#_) .tp-drawer-socials a svg { color: #171a1f !important; }
+
+/* Menü simgeleri kendi renkleriyle görünür (genel tema griye çeviriyordu); çizimler aynı. */
+html body .tp-premium-drawer:not(#_) .tp-premium-drawer-icon { width: 46px !important; height: 46px !important; border: 0 !important; border-radius: 14px !important; background: #edf6ef !important; }
+html body .tp-premium-drawer:not(#_) .tp-premium-drawer-icon img { width: 40px !important; height: 40px !important; border-radius: 0 !important; object-fit: contain !important; filter: none !important; }
+html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(1) .tp-premium-drawer-icon { background: #e4f3fc !important; }
+html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(3) .tp-premium-drawer-icon { background: #fdf3dc !important; }
+html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(5) .tp-premium-drawer-icon { background: #fdf3dc !important; }
+html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(7) .tp-premium-drawer-icon { background: #f0ede6 !important; }
