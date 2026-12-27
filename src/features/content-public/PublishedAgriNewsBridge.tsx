@@ -19,13 +19,16 @@ import {
   ExternalLink,
   Globe2,
   MapPinned,
-  Newspaper,
   RefreshCw,
   Star,
   X,
 } from 'lucide-react';
 import { supabase } from '../../supabaseClient';
 import { maybeShowFreeInterstitial } from '../../monetization/adRuntime';
+import ContentBriefView from './ContentBriefView';
+import { briefOf, placeLabel, topicLabel } from './contentBrief';
+import { CONTENT_COVERS, type ContentCover } from './contentCovers';
+import { topicCover } from './contentTopics';
 import './PublishedAgriNewsBridge.css';
 
 type ContentTab = 'turkey' | 'world' | 'articles';
@@ -146,8 +149,6 @@ type RatingRow = {
   rating: number;
 };
 
-const DEFAULT_READ_MINUTES = 3;
-
 function safeArray<T>(value: T[] | null | undefined) {
   return Array.isArray(value) ? value : [];
 }
@@ -236,7 +237,11 @@ function contentTopic(item: LiveContentRow) {
 }
 
 function categoryLabel(item: LiveContentRow) {
-  return contentTopic(item);
+  return topicLabel(contentTopic(item));
+}
+
+function placeOf(item: LiveContentRow, extra?: string | null) {
+  return placeLabel(item.location_text) || placeLabel(extra);
 }
 
 // Stay close to publication order, but don't present three identical subjects
@@ -250,12 +255,6 @@ function diversifyPublished(rows: LiveContentRow[]) {
     result.push(remaining.splice(index<0?0:index,1)[0]);
   }
   return result;
-}
-
-function readTime(item: LiveContentRow) {
-  if (item.reading_time_minutes && item.reading_time_minutes > 0) return item.reading_time_minutes;
-  const words = `${item.excerpt ?? ''} ${item.body ?? ''}`.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 210)) || DEFAULT_READ_MINUTES;
 }
 
 function chartRows(chart: ChartData | null | undefined) {
@@ -320,39 +319,17 @@ function ArticleTable({ table }: { table: TableData }) {
   );
 }
 
-function ContentImage({ image, className = '', alt = '' }: { image?: ImageRow; className?: string; alt?: string }) {
-  const primary = image?.public_url?.trim() || '';
-  const fallback = image?.original_url?.trim() || '';
-  const [src, setSrc] = useState(primary || fallback);
-
-  useEffect(() => {
-    setSrc(primary || fallback);
-  }, [primary, fallback]);
-
-  if (!src) {
-    return (
-      <div className={`${className} tp-content-image-fallback`} aria-label="İçerik görseli hazırlanıyor">
-        <Newspaper size={24} />
-        <span>TarlaPusula</span>
-      </div>
-    );
-  }
-
+/** Elle seçilen kapak → onaylı görsel → konunun fotoğrafı. */
+function ContentImage({ image, cover, title, className = '', alt = '' }: { image?: ImageRow; cover: ContentCover | null; title: string; className?: string; alt?: string }) {
+  const list = useMemo(
+    () => [cover ? CONTENT_COVERS[cover] : '', image?.public_url?.trim(), image?.original_url?.trim(), CONTENT_COVERS[topicCover(title)]].filter((url): url is string => Boolean(url)),
+    [cover, image?.public_url, image?.original_url, title],
+  );
+  const [step, setStep] = useState(0);
+  useEffect(() => { setStep(0); }, [list]);
   return (
-    <img
-      className={className || undefined}
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => {
-        if (src === primary && fallback && fallback !== primary) {
-          setSrc(fallback);
-          return;
-        }
-        setSrc('');
-      }}
-    />
+    <img className={className || undefined} src={list[Math.min(step, list.length - 1)]} alt={alt} loading="lazy" decoding="async"
+      onError={() => setStep((current) => Math.min(current + 1, list.length - 1))} />
   );
 }
 
@@ -389,7 +366,6 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
   const [error, setError] = useState('');
   const [detail, setDetail] = useState<LiveContentRow | null>(null);
   const [detailPayload, setDetailPayload] = useState<R2Payload | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [ratingBusyId, setRatingBusyId] = useState('');
   const railRef = useRef<HTMLDivElement | null>(null);
   const detailRequestRef = useRef(0);
@@ -478,7 +454,6 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
     detailRequestRef.current += 1;
     setDetail(null);
     setDetailPayload(null);
-    setDetailLoading(false);
 
     // A natural transition: never interrupt someone while reading an article.
     if (wasReading) {
@@ -496,7 +471,6 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
     setDetail(item);
     setDetailPayload(null);
     const hasPayload = Boolean(item.payload_public_url && item.payload_status === 'ready');
-    setDetailLoading(hasPayload);
 
     if (authUserId) void supabase.rpc('content_record_view', { p_content_id: item.id });
 
@@ -510,8 +484,6 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
       }
     } catch {
       // R2 paketi açılamazsa Supabase içeriği gösterilmeye devam eder.
-    } finally {
-      if (requestId === detailRequestRef.current) setDetailLoading(false);
     }
   };
 
@@ -613,17 +585,18 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
             <div className="tp-news-carousel" ref={railRef}>
               {visibleNews.map((item) => {
                 const image = item.image_status === 'ready' ? images[item.id] : undefined;
+                const brief = briefOf(item);
                 return (
                   <article key={item.id} className="tp-news-slide" onClick={() => void openDetail(item)}>
                     <div className="tp-news-slide__media">
-                      <ContentImage image={image} alt={item.title} />
+                      <ContentImage image={image} cover={brief.cover} title={item.title} alt={brief.title} />
                       <span>{categoryLabel(item)}</span>
                     </div>
                     <div className="tp-news-slide__body">
-                      <div className="tp-news-slide__meta"><time>{fmtDate(item.event_date || item.published_at)}</time><span>{readTime(item)} dk</span></div>
-                      {item.location_text ? <small className="tp-news-location"><MapPinned size={12} /> {item.location_text}</small> : null}
-                      <h3>{item.title}</h3>
-                      <p>{item.excerpt || item.body}</p>
+                      <div className="tp-news-slide__meta"><time>{fmtDate(item.event_date || item.published_at)}</time></div>
+                      {placeOf(item) ? <small className="tp-news-location"><MapPinned size={12} /> {placeOf(item)}</small> : null}
+                      <h3>{brief.title}</h3>
+                      <p>{brief.short}</p>
                       <footer><small>{sourceName(item)}</small><button type="button" onClick={(event) => { event.stopPropagation(); void openDetail(item); }}>Haberi aç →</button></footer>
                     </div>
                   </article>
@@ -631,23 +604,24 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
               })}
             </div>
           </div>
-        ) : <div className="tp-content-state">Bu başlıkta henüz admin onaylı içerik yok.</div>
+        ) : <div className="tp-content-state">Bu başlıkta henüz haber yok.</div>
       ) : articles.length ? (
         <div className="tp-research-list tp-research-list--compact">
-          {variedArticles.map((item) => (
+          {variedArticles.map((item) => { const brief = briefOf(item); return (
             <article key={item.id} className="tp-research-card tp-research-card--compact" onClick={() => void openDetail(item)}>
+              <ContentImage className="tp-research-card__thumb" image={images[item.id]} cover={brief.cover} title={item.title} />
               <div className="tp-research-card__compact-copy">
                 <div className="tp-research-card__meta">
                   <span>{categoryLabel(item)}</span>
                   <time>{fmtDate(item.event_date || item.published_at)}</time>
-                  <small>{readTime(item)} dk</small>
                 </div>
-                <h3>{item.title}</h3>
+                <h3>{brief.title}</h3>
+                <p>{brief.short}</p>
               </div>
               <button
                 type="button"
                 className="tp-research-card__open"
-                aria-label={`${item.title} makalesini aç`}
+                aria-label={`${brief.title} makalesini aç`}
                 onClick={(event) => {
                   event.stopPropagation();
                   void openDetail(item);
@@ -656,50 +630,29 @@ export default function PublishedAgriNewsBridge({ onOpenSupport }: { onOpenSuppo
                 <ChevronRight size={17} />
               </button>
             </article>
-          ))}
+          ); })}
         </div>
-      ) : <div className="tp-content-state">2 makale adayı admin onay kuyruğunda. Onaylanınca burada görünecek.</div>}
+      ) : <div className="tp-content-state">Henüz yayında makale yok.</div>}
     </section>
   );
 
   const payload = detailPayload;
   const detailStructured = detail?.structured_body;
-  const detailBlock = payload?.detail ?? detailStructured?.detail ?? null;
-  const findings = payload?.findings ?? detailStructured?.findings ?? [];
-  const takeaway = payload?.practical_takeaway ?? detailStructured?.practical_takeaway ?? '';
   const chart = payload?.chart_data ?? detailStructured?.chart_data ?? null;
   const table = payload?.table_data ?? detailStructured?.table_data ?? null;
-  const fullBodyText = detail?.body?.trim() || '';
-  const leadText = payload?.summary || detail?.excerpt || detailBlock?.lead || '';
+  const brief = detail ? briefOf(detail) : null;
 
-  const modal = detail ? createPortal(
+  const modal = detail && brief ? createPortal(
     <div className="tp-content-modal-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) closeDetail(); }}>
       <article className="tp-content-modal" role="dialog" aria-modal="true">
         <header className="tp-content-modal__head">
-          <div><span>{detail.content_subtype === 'article' ? 'AR-GE MAKALESİ' : detail.coverage_scope === 'world' ? 'DÜNYADA TARIM' : 'ÜLKEMİZDE TARIM'}</span><small>{detail.content_subtype === 'article' ? 'Makale tarihi: ' : ''}{fmtDate(payload?.coverage?.event_date || detail.event_date || detail.published_at)} · {detail.location_text || payload?.coverage?.location || 'Konum belirtilmedi'}</small></div>
+          <div><span>{detail.content_subtype === 'article' ? 'MAKALE' : detail.coverage_scope === 'world' ? 'DÜNYADA TARIM' : 'ÜLKEMİZDE TARIM'}</span><small>{detail.content_subtype === 'article' ? 'Makale tarihi: ' : ''}{fmtDate(payload?.coverage?.event_date || detail.event_date || detail.published_at)}{placeOf(detail, payload?.coverage?.location) ? ` · ${placeOf(detail, payload?.coverage?.location)}` : ''}</small></div>
           <button type="button" onClick={closeDetail} aria-label="Kapat"><X size={20} /></button>
         </header>
         <div className="tp-content-modal__body">
-          <figure className="tp-content-modal__cover"><ContentImage image={images[detail.id]} alt={detail.title} /></figure>
-          <h2>{payload?.title || detail.title}</h2>
-          {findings.length ? <section className="tp-article-section"><span>ÖNE ÇIKAN BULGULAR</span><ul>{findings.map((finding, index) => <li key={index}>{finding}</li>)}</ul></section> : null}
-          {leadText ? <p className="tp-content-modal__lead">{leadText}</p> : null}
-          {fullBodyText && fullBodyText !== leadText ? (
-            <section className="tp-content-full-body">
-              <span>TAM METİN</span>
-              <p>{fullBodyText}</p>
-            </section>
-          ) : null}
-          {detailLoading ? <div className="tp-content-inline-loading">R2 içerik paketi yükleniyor…</div> : null}
-
-          {detailBlock?.what_happened ? <section className="tp-article-section"><span>NE OLDU?</span><p>{detailBlock.what_happened}</p></section> : null}
-          {detailBlock?.where_when ? <section className="tp-article-section"><span>NEREDE / NE ZAMAN?</span><p>{detailBlock.where_when}</p></section> : null}
-          {detailBlock?.background ? <section className="tp-article-section"><span>ARKA PLAN</span><p>{detailBlock.background}</p></section> : null}
-          {detailBlock?.why_it_matters ? <section className="tp-article-section"><span>NEDEN ÖNEMLİ?</span><p>{detailBlock.why_it_matters}</p></section> : null}
-          {detailBlock?.producer_impact ? <section className="tp-article-section"><span>ÜRETİCİYE ETKİSİ</span><p>{detailBlock.producer_impact}</p></section> : null}
-          {detailBlock?.market_impact ? <section className="tp-article-section"><span>PİYASA ETKİSİ</span><p>{detailBlock.market_impact}</p></section> : null}
-
-          {takeaway ? <section className="tp-article-takeaway"><span>PRATİK ÇIKARIM</span><p>{takeaway}</p></section> : null}
+          <figure className="tp-content-modal__cover"><ContentImage image={images[detail.id]} cover={brief.cover} title={detail.title} alt={brief.title} />{!brief.cover && images[detail.id]?.credit_text ? <figcaption>Fotoğraf: {images[detail.id]?.credit_text}</figcaption> : null}</figure>
+          <h2>{brief.title}</h2>
+          <ContentBriefView brief={brief} paper={detail.content_subtype === 'article'} />
           {chart ? <ArticleChart chart={chart} /> : null}
           {table ? <ArticleTable table={table} /> : null}
 
