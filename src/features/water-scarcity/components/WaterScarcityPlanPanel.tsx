@@ -11,14 +11,14 @@ const CSS = String.raw`
 .tp-water-scarcity-head::-webkit-details-marker{display:none}
 .tp-water-scarcity-head:after{content:'›';position:absolute;right:2px;top:50%;transform:translateY(-50%);color:#171a1f;font-size:19px;font-weight:900;transition:transform .18s ease}
 .tp-water-scarcity[open]>.tp-water-scarcity-head:after{transform:translateY(-50%) rotate(90deg)}
-.tp-water-scarcity-head small{color:#5d6771;font-size:11px;font-weight:800}
+.tp-water-scarcity-head small{color:#5d6771;font-size:13px;font-weight:800}
 .tp-water-scarcity-head h4{margin:2px 0 0;font-size:15px;line-height:1.3;color:#171a1f}
-.tp-water-scarcity-badge{flex:0 0 auto;padding:5px 10px;border-radius:999px;background:#eef0f2;color:#2b333c;font-size:11px;font-weight:800}
+.tp-water-scarcity-badge{flex:0 0 auto;padding:5px 10px;border-radius:999px;background:#eef0f2;color:#2b333c;font-size:13px;font-weight:800}
 .tp-water-scarcity-body{display:grid;gap:12px;margin-top:12px}
 .tp-water-scarcity p{margin:0;color:#2b333c;font-size:13px;line-height:1.45}
 .tp-water-scarcity-toggle{width:100%;min-height:42px;border:1px solid #171a1f;border-radius:10px;background:#171a1f;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 .tp-water-scarcity-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tp-water-scarcity-form label{display:grid;gap:5px;color:#3b4550;font-size:12px;font-weight:700}
+.tp-water-scarcity-form label{display:grid;gap:5px;color:#3b4550;font-size:13px;font-weight:700}
 .tp-water-scarcity-form .wide{grid-column:1/-1}
 .tp-water-scarcity-form input,.tp-water-scarcity-form select,.tp-water-scarcity-form textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #cfd5db;border-radius:10px;background:#fff;color:#171a1f;padding:9px 10px;font:inherit;font-size:16px}
 .tp-water-scarcity-form textarea{min-height:58px;resize:vertical}

@@ -48,9 +48,9 @@
 }
 
 .tp-home-tasks-close { cursor: pointer; }
-.tp-home-tasks-head small { display: block; color: #7a7a7a; font: 800 8px/1.2 system-ui,sans-serif; }
-.tp-home-tasks-head h2 { margin: 4px 0 0; font: 900 20px/1 system-ui,sans-serif; letter-spacing: -.03em; }
-.tp-home-tasks-count { min-width: 29px; height: 25px; display: grid; place-items: center; padding: 0 7px; border: 1px solid #dedede; border-radius: 999px; background: #fff; font: 900 9px/1 system-ui,sans-serif; }
+.tp-home-tasks-head small { display: block; color: #7a7a7a; font: 800 12px/1.2 Inter,system-ui,sans-serif; }
+.tp-home-tasks-head h2 { margin: 4px 0 0; font: 900 20px/1 Inter,system-ui,sans-serif; letter-spacing: -.03em; }
+.tp-home-tasks-count { min-width: 29px; height: 25px; display: grid; place-items: center; padding: 0 7px; border: 1px solid #dedede; border-radius: 999px; background: #fff; font: 900 12.5px/1 Inter,system-ui,sans-serif; }
 
 .tp-home-tasks-intro {
   display: flex;
@@ -67,7 +67,7 @@
 .tp-home-tasks-intro p {
   margin: 0;
   color: #5f5f5f;
-  font: 760 9px/1.35 system-ui,sans-serif;
+  font: 760 12.5px/1.35 Inter,system-ui,sans-serif;
 }
 
 .tp-home-tasks-intro button {
@@ -81,7 +81,7 @@
   border-radius: 10px;
   background: #fff;
   color: #222;
-  font: 850 8px/1 system-ui,sans-serif;
+  font: 850 12px/1 Inter,system-ui,sans-serif;
   cursor: pointer;
 }
 
@@ -131,7 +131,7 @@
   align-items: center;
   gap: 6px;
   color: #777;
-  font: 900 7px/1 system-ui,sans-serif;
+  font: 900 12px/1 Inter,system-ui,sans-serif;
   letter-spacing: .06em;
 }
 
@@ -144,13 +144,13 @@
   border-radius: 999px;
   background: #fafafa;
   color: #555;
-  font: 900 6.5px/1 system-ui,sans-serif;
+  font: 900 12px/1 Inter,system-ui,sans-serif;
 }
 
 .tp-home-task-main > strong {
   overflow: hidden;
   color: #171717;
-  font: 900 12px/1.22 system-ui,sans-serif;
+  font: 900 13px/1.22 Inter,system-ui,sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -158,7 +158,7 @@
 .tp-home-task-main > small {
   overflow: hidden;
   color: #777;
-  font: 720 8px/1.25 system-ui,sans-serif;
+  font: 720 12px/1.25 Inter,system-ui,sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -177,7 +177,7 @@
   border-radius: 999px;
   background: #111;
   color: #fff;
-  font: normal 900 7.5px/1 system-ui,sans-serif;
+  font: normal 900 12px/1 Inter,system-ui,sans-serif;
   white-space: nowrap;
 }
 
@@ -198,7 +198,7 @@
 .tp-home-task-detail p {
   margin: 10px 0 0;
   color: #626262;
-  font: 750 9px/1.45 system-ui,sans-serif;
+  font: 750 12.5px/1.45 Inter,system-ui,sans-serif;
 }
 
 .tp-home-task-actions {
@@ -223,7 +223,7 @@
   border-radius: 10px;
   background: #fff;
   color: #222;
-  font: 850 8px/1 system-ui,sans-serif;
+  font: 850 12px/1 Inter,system-ui,sans-serif;
   cursor: pointer;
 }
 
@@ -234,7 +234,7 @@
   margin: 0 0 8px;
   padding: 8px 10px;
   border-radius: 11px;
-  font: 800 8px/1.4 system-ui,sans-serif;
+  font: 800 12px/1.4 Inter,system-ui,sans-serif;
 }
 
 .tp-home-tasks-message { border: 1px solid #dfe6df; background: #f6faf6; color: #344334; }
@@ -252,10 +252,10 @@
   background: #fff;
   color: #777;
   text-align: center;
-  font: 800 9px/1.4 system-ui,sans-serif;
+  font: 800 12.5px/1.4 Inter,system-ui,sans-serif;
 }
 
-.tp-home-tasks-empty strong { color: #222; font-size: 11px; }
+.tp-home-tasks-empty strong { color: #222; font-size: 13px; }
 .tp-home-tasks-empty span { max-width: 280px; }
 
 .tp-home-tasks-intro .is-spinning { animation: tp-task-spin .8s linear infinite; }
@@ -270,7 +270,7 @@
   border-radius: 999px;
   background: #171717;
   color: #fff;
-  font: 900 7px/1 system-ui, sans-serif;
+  font: 900 12px/1 Inter,system-ui, sans-serif;
   letter-spacing: .08em;
   text-transform: uppercase;
   animation: tp-photo-blink .82s ease-in-out infinite alternate;
@@ -353,5 +353,5 @@ html body .tp-home-tasks-sheet .tp-home-tasks-intro button svg{
 .tp-home-tasks-sheet .tp-home-task-calendar{
   min-height:34px;
   border-radius:10px;
-  font-size:8px;
+  font-size:12px;
 }

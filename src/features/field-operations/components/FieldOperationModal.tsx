@@ -44,50 +44,50 @@ const CSS = String.raw`
   box-shadow:0 28px 90px rgba(0,0,0,.68)!important
 }
 .tp-field-operation-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;border-bottom:1px solid rgba(255,255,255,.055)}
-.tp-field-operation-kicker{color:#86efac;font-size:7px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.tp-field-operation-kicker{color:#86efac;font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
 .tp-field-operation-head h3{margin:4px 0 0;color:#f0f7f2;font-size:15px;line-height:1.1}
-.tp-field-operation-head p{margin:5px 0 0;color:rgba(207,222,211,.58);font-size:8px;line-height:1.4}
+.tp-field-operation-head p{margin:5px 0 0;color:rgba(207,222,211,.58);font-size:12px;line-height:1.4}
 .tp-field-operation-close{width:32px;height:32px;flex:0 0 32px;border:1px solid rgba(255,255,255,.06);border-radius:10px;background:rgba(255,255,255,.02);color:#dce8de;font-size:19px;cursor:pointer}
 .tp-field-operation-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 14px}
-.tp-field-operation-label{display:block;margin:0 0 6px;color:rgba(222,232,224,.76);font-size:7.5px;font-weight:850}
+.tp-field-operation-label{display:block;margin:0 0 6px;color:rgba(222,232,224,.76);font-size:12px;font-weight:850}
 .tp-field-operation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tp-field-operation-type{min-height:62px;display:grid;place-items:center;align-content:center;gap:5px;padding:6px;border:1px solid rgba(105,139,114,.10);border-radius:12px;background:rgba(255,255,255,.012);color:rgba(212,225,215,.66);cursor:pointer}
 .tp-field-operation-type span:first-child{font-size:18px;line-height:1}
-.tp-field-operation-type span:last-child{font-size:7px;font-weight:850;text-align:center}
+.tp-field-operation-type span:last-child{font-size:12px;font-weight:850;text-align:center}
 .tp-field-operation-type.active{border-color:rgba(34,197,94,.26);background:rgba(34,197,94,.065);color:#d7fbe1;box-shadow:0 0 18px rgba(34,197,94,.06)}
 .tp-field-operation-divider{height:1px;margin:12px 0;background:rgba(255,255,255,.05)}
 .tp-field-operation-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .tp-field-operation-field{display:grid;gap:5px;min-width:0}
 .tp-field-operation-field.full{grid-column:1/-1}
-.tp-field-operation-field label{color:rgba(215,228,218,.67);font-size:7px;font-weight:850}
+.tp-field-operation-field label{color:rgba(215,228,218,.67);font-size:12px;font-weight:850}
 .tp-field-operation-field input,.tp-field-operation-field select,.tp-field-operation-field textarea{
-  width:100%;min-height:40px;box-sizing:border-box;border:1px solid rgba(105,139,114,.12);border-radius:11px;background:rgba(255,255,255,.015);color:#edf5ef;padding:0 10px;outline:none;font:inherit;font-size:9px
+  width:100%;min-height:40px;box-sizing:border-box;border:1px solid rgba(105,139,114,.12);border-radius:11px;background:rgba(255,255,255,.015);color:#edf5ef;padding:0 10px;outline:none;font:inherit;font-size:12.5px
 }
 .tp-field-operation-field textarea{min-height:74px;padding:9px 10px;resize:vertical;line-height:1.4}
 .tp-field-operation-field input:focus,.tp-field-operation-field select:focus,.tp-field-operation-field textarea:focus{border-color:rgba(34,197,94,.30);box-shadow:0 0 0 2px rgba(34,197,94,.04)}
 .tp-field-operation-date-shortcuts{display:flex;gap:5px;margin-top:6px}
-.tp-field-operation-date-shortcuts button{min-height:27px;padding:0 8px;border:1px solid rgba(105,139,114,.10);border-radius:999px;background:rgba(255,255,255,.012);color:rgba(201,216,204,.65);font-size:6.7px;font-weight:850;cursor:pointer}
-.tp-field-operation-cost-note{margin-top:5px;color:rgba(134,239,172,.54);font-size:6.5px;line-height:1.35}
+.tp-field-operation-date-shortcuts button{min-height:27px;padding:0 8px;border:1px solid rgba(105,139,114,.10);border-radius:999px;background:rgba(255,255,255,.012);color:rgba(201,216,204,.65);font-size:12px;font-weight:850;cursor:pointer}
+.tp-field-operation-cost-note{margin-top:5px;color:rgba(134,239,172,.54);font-size:12px;line-height:1.35}
 .tp-planting-details{grid-column:1/-1;display:grid;gap:9px;padding:10px;border:1px solid rgba(105,139,114,.11);border-radius:12px;background:rgba(255,255,255,.012)}
 .tp-planting-details-head{display:grid;gap:3px}
-.tp-planting-details-head strong{font-size:8px;color:rgba(224,235,226,.82)}
-.tp-planting-details-head small{font-size:6.6px;line-height:1.4;color:rgba(190,207,194,.54)}
+.tp-planting-details-head strong{font-size:12px;color:rgba(224,235,226,.82)}
+.tp-planting-details-head small{font-size:12px;line-height:1.4;color:rgba(190,207,194,.54)}
 .tp-planting-details-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.tp-planting-details-note{font-size:6.5px;line-height:1.4;color:rgba(190,207,194,.52)}
+.tp-planting-details-note{font-size:12px;line-height:1.4;color:rgba(190,207,194,.52)}
 .tp-irrigation-mode-wrap{grid-column:1/-1;display:grid;gap:7px}
-.tp-irrigation-mode-title{color:rgba(215,228,218,.72);font-size:7px;font-weight:850}
+.tp-irrigation-mode-title{color:rgba(215,228,218,.72);font-size:12px;font-weight:850}
 .tp-irrigation-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tp-irrigation-mode{min-height:48px;display:grid;gap:3px;align-content:center;padding:7px 9px;border:1px solid rgba(6,182,212,.11);border-radius:11px;background:rgba(6,182,212,.018);color:rgba(202,221,225,.66);text-align:left;cursor:pointer}
-.tp-irrigation-mode strong{font-size:7.6px;color:inherit}
-.tp-irrigation-mode small{font-size:6.3px;line-height:1.3;color:rgba(190,207,211,.52)}
+.tp-irrigation-mode strong{font-size:12px;color:inherit}
+.tp-irrigation-mode small{font-size:12px;line-height:1.3;color:rgba(190,207,211,.52)}
 .tp-irrigation-mode.active{border-color:rgba(6,182,212,.28);background:rgba(6,182,212,.065);color:#cffafe;box-shadow:0 0 18px rgba(6,182,212,.05)}
-.tp-irrigation-calc{grid-column:1/-1;margin-top:1px;padding:8px 9px;border:1px solid rgba(34,197,94,.12);border-radius:10px;background:rgba(34,197,94,.03);color:rgba(197,224,204,.69);font-size:7px;line-height:1.42}
+.tp-irrigation-calc{grid-column:1/-1;margin-top:1px;padding:8px 9px;border:1px solid rgba(34,197,94,.12);border-radius:10px;background:rgba(34,197,94,.03);color:rgba(197,224,204,.69);font-size:12px;line-height:1.42}
 .tp-irrigation-calc strong{color:#bbf7d0}
-.tp-irrigation-warning{grid-column:1/-1;padding:8px 9px;border:1px solid rgba(245,158,11,.15);border-radius:10px;background:rgba(245,158,11,.035);color:#fde68a;font-size:7px;line-height:1.42}
-.tp-field-operation-error{margin-top:10px;padding:8px 9px;border:1px solid rgba(239,68,68,.16);border-radius:10px;background:rgba(239,68,68,.04);color:#fca5a5;font-size:7.5px;line-height:1.4}
-.tp-field-operation-success{margin-top:10px;padding:8px 9px;border:1px solid rgba(34,197,94,.16);border-radius:10px;background:rgba(34,197,94,.045);color:#bbf7d0;font-size:7.5px;line-height:1.4}
+.tp-irrigation-warning{grid-column:1/-1;padding:8px 9px;border:1px solid rgba(245,158,11,.15);border-radius:10px;background:rgba(245,158,11,.035);color:#fde68a;font-size:12px;line-height:1.42}
+.tp-field-operation-error{margin-top:10px;padding:8px 9px;border:1px solid rgba(239,68,68,.16);border-radius:10px;background:rgba(239,68,68,.04);color:#fca5a5;font-size:12px;line-height:1.4}
+.tp-field-operation-success{margin-top:10px;padding:8px 9px;border:1px solid rgba(34,197,94,.16);border-radius:10px;background:rgba(34,197,94,.045);color:#bbf7d0;font-size:12px;line-height:1.4}
 .tp-field-operation-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:12px}
-.tp-field-operation-actions button{min-height:36px;padding:0 12px;border-radius:10px;font-size:8px;font-weight:900;cursor:pointer}
+.tp-field-operation-actions button{min-height:36px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:900;cursor:pointer}
 .tp-field-operation-cancel{border:1px solid rgba(255,255,255,.06);background:transparent;color:rgba(211,225,214,.65)}
 .tp-field-operation-save{border:1px solid rgba(34,197,94,.18);background:rgba(34,197,94,.075);color:#bbf7d0}
 .tp-field-operation-actions button:disabled{opacity:.42;cursor:default}
@@ -98,7 +98,7 @@ const CSS = String.raw`
 .tp-field-operation-tab{
   min-height:34px;border:1px solid rgba(105,139,114,.10);border-radius:10px;
   background:rgba(255,255,255,.012);color:rgba(201,216,204,.65);
-  font-size:7.4px;font-weight:900;cursor:pointer
+  font-size:12px;font-weight:900;cursor:pointer
 }
 .tp-field-operation-tab.active{
   border-color:rgba(34,197,94,.24);background:rgba(34,197,94,.07);color:#d7fbe1
@@ -110,11 +110,11 @@ const CSS = String.raw`
   display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:9px
 }
 .tp-field-operation-history-head div{display:grid;gap:2px}
-.tp-field-operation-history-head strong{font-size:9px;color:#e9f4eb}
-.tp-field-operation-history-head small{font-size:6.7px;color:rgba(197,214,201,.56)}
+.tp-field-operation-history-head strong{font-size:12.5px;color:#e9f4eb}
+.tp-field-operation-history-head small{font-size:12px;color:rgba(197,214,201,.56)}
 .tp-field-operation-history-refresh{
   min-height:28px;padding:0 9px;border:1px solid rgba(105,139,114,.10);border-radius:9px;
-  background:rgba(255,255,255,.012);color:rgba(211,225,214,.67);font-size:6.7px;font-weight:850;cursor:pointer
+  background:rgba(255,255,255,.012);color:rgba(211,225,214,.67);font-size:12px;font-weight:850;cursor:pointer
 }
 .tp-field-operation-history-list{display:grid;gap:7px}
 .tp-field-operation-history-card{
@@ -126,25 +126,25 @@ const CSS = String.raw`
   border-radius:10px;background:rgba(255,255,255,.015);font-size:16px
 }
 .tp-field-operation-history-copy{min-width:0;display:grid;gap:2px}
-.tp-field-operation-history-copy strong{font-size:7.7px;color:rgba(229,239,231,.86)}
+.tp-field-operation-history-copy strong{font-size:12px;color:rgba(229,239,231,.86)}
 .tp-field-operation-history-copy small{
-  font-size:6.5px;line-height:1.35;color:rgba(188,207,193,.56);white-space:normal;overflow-wrap:anywhere
+  font-size:12px;line-height:1.35;color:rgba(188,207,193,.56);white-space:normal;overflow-wrap:anywhere
 }
 .tp-field-operation-history-date{
   align-self:start;padding:4px 6px;border:1px solid rgba(105,139,114,.10);border-radius:999px;
-  color:rgba(188,207,193,.60);font-size:6.2px;font-weight:850;white-space:nowrap
+  color:rgba(188,207,193,.60);font-size:12px;font-weight:850;white-space:nowrap
 }
 .tp-field-operation-history-state{
   min-height:120px;display:grid;place-items:center;text-align:center;padding:18px;
   border:1px dashed rgba(105,139,114,.11);border-radius:12px;color:rgba(194,211,199,.60);
-  font-size:7.2px;line-height:1.5
+  font-size:12px;line-height:1.5
 }
 .tp-field-operation-history-state.error{color:#fca5a5;border-color:rgba(239,68,68,.16)}
 
 @media(max-width:480px){.tp-field-operation-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tp-field-operation-row{grid-template-columns:1fr}.tp-planting-details-grid{grid-template-columns:1fr}}
 html body .tp-field-operation-sheet{background:#fff!important;border-color:#cbd0d6!important;box-shadow:0 20px 70px #0003!important}
 html body .tp-field-operation-sheet :is(h3,strong,span,p,label,small,div){color:#242a31!important}
-html body .tp-field-operation-sheet :is(.tp-field-operation-kicker,.tp-field-operation-cost-note,.tp-irrigation-mode small,.tp-planting-details-head small,.tp-planting-details-note){color:#56616e!important;font-size:12px!important;line-height:1.5!important}
+html body .tp-field-operation-sheet :is(.tp-field-operation-kicker,.tp-field-operation-cost-note,.tp-irrigation-mode small,.tp-planting-details-head small,.tp-planting-details-note){color:#56616e!important;font-size:13px!important;line-height:1.5!important}
 html body .tp-field-operation-sheet h3{font-size:22px!important;line-height:1.3!important}
 html body .tp-field-operation-sheet :is(.tp-field-operation-label,.tp-field-operation-field label,.tp-irrigation-mode-title){font-size:14px!important}
 html body .tp-field-operation-sheet :is(input,select,textarea){background:#f7f8fa!important;color:#242a31!important;border-color:#cbd0d6!important;font-size:16px!important;min-height:44px!important}
@@ -163,16 +163,16 @@ html body .tp-field-operation-tab{
 }
 html body .tp-field-operation-tab.active{background:#242a31!important;color:#fff!important;border-color:#242a31!important}
 html body .tp-field-operation-history-head strong{font-size:15px!important;color:#242a31!important}
-html body .tp-field-operation-history-head small{font-size:12px!important;color:#65707d!important}
+html body .tp-field-operation-history-head small{font-size:13px!important;color:#65707d!important}
 html body .tp-field-operation-history-refresh{
   background:#f0f2f4!important;color:#242a31!important;border-color:#cbd0d6!important;
-  min-height:36px!important;font-size:12px!important
+  min-height:36px!important;font-size:13px!important
 }
 html body .tp-field-operation-history-card{background:#f7f8fa!important;border-color:#d7dce2!important}
 html body .tp-field-operation-history-icon{background:#fff!important;border-color:#d7dce2!important;font-size:18px!important}
 html body .tp-field-operation-history-copy strong{font-size:14px!important;color:#242a31!important}
-html body .tp-field-operation-history-copy small{font-size:12px!important;color:#65707d!important}
-html body .tp-field-operation-history-date{font-size:11px!important;color:#4b5563!important;border-color:#d7dce2!important}
+html body .tp-field-operation-history-copy small{font-size:13px!important;color:#65707d!important}
+html body .tp-field-operation-history-date{font-size:13px!important;color:#4b5563!important;border-color:#d7dce2!important}
 html body .tp-field-operation-history-state{font-size:13px!important;color:#65707d!important;border-color:#cbd0d6!important}
 /* İşlem türleri: her işin kendi rengi. Tarih kutusu iPhone'da kendi genişliğini dayatıp taşıyordu. */
 .tp-field-operation-type,.tp-field-operation-history-icon{--op:#4b5563;--op-bg:#eef1f4;--op-line:#d9dfe5}

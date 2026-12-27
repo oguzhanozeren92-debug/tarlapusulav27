@@ -963,7 +963,7 @@ export default function FieldMap({
           border-radius: 10px;
           background: #ffffff;
           color: #526058;
-          font-size: 11px;
+          font-size: 13px;
           font-weight: 800;
           cursor: pointer;
           transition: 0.18s ease;
@@ -1016,7 +1016,7 @@ export default function FieldMap({
           border-radius: 999px;
           background: rgba(17,18,20,.92);
           color: #fff;
-          font-size: 11px;
+          font-size: 13px;
           font-weight: 850;
           box-shadow: 0 8px 22px rgba(17,18,20,.18);
           pointer-events: none;
@@ -1032,7 +1032,7 @@ export default function FieldMap({
           border-radius: 11px;
           background: #f4f6f3;
           color: #626d65;
-          font-size: 11px;
+          font-size: 13px;
           line-height: 1.45;
         }
 

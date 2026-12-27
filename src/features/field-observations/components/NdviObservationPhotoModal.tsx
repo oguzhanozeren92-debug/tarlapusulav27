@@ -97,7 +97,7 @@ const CSS = String.raw`
 .tp-ndvi-photo-head small {
   display: block;
   color: #d14343;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -113,7 +113,7 @@ const CSS = String.raw`
 .tp-ndvi-photo-head p {
   margin: 5px 0 0;
   color: #58616d;
-  font-size: 9px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -153,7 +153,7 @@ const CSS = String.raw`
   border-radius: 10px;
   background: #f7f8fa;
   color: #343b44;
-  font-size: 7.5px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -175,7 +175,7 @@ const CSS = String.raw`
 
 .tp-ndvi-photo-location-head strong{
   color:#1f2933;
-  font-size:8px;
+  font-size:12px;
   font-weight:900;
 }
 
@@ -186,7 +186,7 @@ const CSS = String.raw`
   border-radius:999px;
   background:#eefbfe;
   color:#11697a;
-  font-size:6.8px;
+  font-size:12px;
   font-weight:850;
   cursor:pointer;
 }
@@ -199,7 +199,7 @@ const CSS = String.raw`
 .tp-ndvi-photo-location p{
   margin:6px 0 0;
   color:#5e6975;
-  font-size:7.2px;
+  font-size:12px;
   line-height:1.42;
 }
 
@@ -210,7 +210,7 @@ const CSS = String.raw`
   border-radius:9px;
   background:#f7f8fa;
   color:#4f5964;
-  font-size:7.2px;
+  font-size:12px;
   line-height:1.4;
 }
 
@@ -248,7 +248,7 @@ const CSS = String.raw`
   border: 1px solid #d7dde4;
   background: #f7f8fa;
   color: #1f2933;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 850;
   cursor: pointer;
 }
@@ -268,7 +268,7 @@ const CSS = String.raw`
   border-radius: 10px;
   background: #f7f8fa;
   color: #3d4650;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-ndvi-photo-file button {
@@ -281,7 +281,7 @@ const CSS = String.raw`
 .tp-ndvi-photo-error {
   margin: 9px 0 0;
   color: #d14343;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -292,7 +292,7 @@ const CSS = String.raw`
   border-radius: 10px;
   background: #f2faf4;
   color: #25633a;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -308,7 +308,7 @@ const CSS = String.raw`
   min-height: 34px;
   padding: 0 11px;
   border-radius: 10px;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 850;
   cursor: pointer;
 }

@@ -19,12 +19,12 @@ const CSS = String.raw`
 }
 .tp-knowledge-evidence-head strong{
   color:rgba(239,242,244,.91);
-  font-size:9px;
+  font-size:12.5px;
   font-weight:900;
 }
 .tp-knowledge-evidence-head span{
   color:rgba(182,190,196,.56);
-  font-size:7px;
+  font-size:12px;
   font-weight:760;
 }
 .tp-knowledge-evidence-list{
@@ -53,7 +53,7 @@ a.tp-knowledge-evidence-item:hover{
 .tp-knowledge-evidence-title strong{
   min-width:0;
   color:rgba(237,241,243,.92);
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.3;
   font-weight:850;
 }
@@ -63,27 +63,27 @@ a.tp-knowledge-evidence-item:hover{
   border-radius:999px;
   background:rgba(255,255,255,.06);
   color:rgba(211,217,221,.72);
-  font-size:6.5px;
+  font-size:12px;
   font-weight:850;
 }
 .tp-knowledge-evidence-meta{
   display:block;
   margin-top:4px;
   color:rgba(188,197,202,.62);
-  font-size:7.2px;
+  font-size:12px;
   line-height:1.25;
   font-weight:700;
 }
 .tp-knowledge-evidence-summary{
   margin:6px 0 0;
   color:rgba(213,220,224,.72);
-  font-size:8.5px;
+  font-size:12px;
   line-height:1.4;
 }
 .tp-knowledge-evidence-note{
   margin:7px 0 0;
   color:rgba(174,182,188,.48);
-  font-size:7px;
+  font-size:12px;
   line-height:1.35;
 }
 `;

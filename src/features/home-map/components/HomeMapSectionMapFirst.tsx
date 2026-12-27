@@ -150,7 +150,7 @@ const CSS = String.raw`
   min-height:38px!important;
   padding-left:12px!important;
   padding-right:30px!important;
-  font-size:10.5px!important;
+  font-size:13px!important;
   text-overflow:ellipsis!important;
   -webkit-appearance:none!important;
   appearance:none!important;
@@ -341,7 +341,7 @@ const CSS = String.raw`
 
 .tp-mf-layer-trigger small{
   color:rgba(154,172,159,.52);
-  font-size:6.3px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.06em;
   text-transform:uppercase;
@@ -349,7 +349,7 @@ const CSS = String.raw`
 
 .tp-mf-layer-trigger strong{
   color:rgba(235,242,236,.92);
-  font-size:8.3px;
+  font-size:12px;
   font-weight:850;
 }
 
@@ -394,7 +394,7 @@ const CSS = String.raw`
 .tp-mf-layer-panel-head small{
   display:block;
   color:rgba(139,178,149,.64);
-  font-size:6.6px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.09em;
   text-transform:uppercase;
@@ -404,7 +404,7 @@ const CSS = String.raw`
   display:block;
   margin-top:2px;
   color:rgba(237,243,238,.92);
-  font-size:10.5px;
+  font-size:13px;
 }
 
 .tp-mf-layer-panel-close{
@@ -476,7 +476,7 @@ const CSS = String.raw`
   max-width:100%;
   text-overflow:ellipsis;
   white-space:nowrap;
-  font-size:8.5px;
+  font-size:12px;
   font-weight:850;
 }
 
@@ -487,7 +487,7 @@ const CSS = String.raw`
   text-overflow:ellipsis;
   white-space:nowrap;
   color:rgba(164,181,168,.46);
-  font-size:6.2px;
+  font-size:12px;
   line-height:1.2;
 }
 
@@ -520,7 +520,7 @@ const CSS = String.raw`
 
 .tp-mf-sublayer-trigger small{
   color:rgba(143,181,152,.68);
-  font-size:6.5px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.07em;
   text-transform:uppercase;
@@ -532,7 +532,7 @@ const CSS = String.raw`
   text-overflow:ellipsis;
   white-space:nowrap;
   color:rgba(235,242,236,.92);
-  font-size:8.5px;
+  font-size:12px;
   font-weight:850;
 }
 
@@ -571,7 +571,7 @@ const CSS = String.raw`
 .tp-mf-sublayer-head small{
   display:block;
   color:rgba(139,178,149,.64);
-  font-size:6.2px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.08em;
   text-transform:uppercase;
@@ -584,7 +584,7 @@ const CSS = String.raw`
   text-overflow:ellipsis;
   white-space:nowrap;
   color:rgba(237,243,238,.92);
-  font-size:9.2px;
+  font-size:12.5px;
 }
 
 .tp-mf-sublayer-close{
@@ -613,7 +613,7 @@ const CSS = String.raw`
   display:block;
   margin:0 2px 5px;
   color:rgba(158,178,163,.52);
-  font-size:6.2px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.055em;
   text-transform:uppercase;
@@ -660,7 +660,7 @@ const CSS = String.raw`
   border-radius:8px;
   background:rgba(255,255,255,.014);
   color:rgba(199,214,203,.66);
-  font-size:7.3px;
+  font-size:12px;
   font-weight:800;
   white-space:nowrap;
   cursor:pointer;
@@ -693,7 +693,7 @@ const CSS = String.raw`
   .tp-mf-sublayer-chip{
     min-height:27px;
     padding:0 8px;
-    font-size:7px;
+    font-size:12px;
   }
 }
 
@@ -735,14 +735,14 @@ const CSS = String.raw`
 }
 
 .tp-mf-ndvi-handle b{
-  font-size:7.4px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.045em;
 }
 
 .tp-mf-ndvi-handle i{
   color:rgba(143,181,152,.62);
-  font-size:11px;
+  font-size:13px;
   font-style:normal;
 }
 
@@ -766,7 +766,7 @@ const CSS = String.raw`
   display:block;
   margin-bottom:6px;
   color:rgba(235,243,237,.92);
-  font-size:8.2px;
+  font-size:12px;
 }
 
 .tp-mf-ndvi-row{
@@ -787,7 +787,7 @@ const CSS = String.raw`
 .tp-mf-ndvi-row span,
 .tp-mf-ndvi-row b{
   color:rgba(204,216,207,.66);
-  font-size:6.4px;
+  font-size:12px;
   font-weight:700;
 }
 
@@ -811,12 +811,12 @@ const CSS = String.raw`
 
 .tp-mf-ndvi-average span{
   color:rgba(157,174,161,.50);
-  font-size:6.2px;
+  font-size:12px;
 }
 
 .tp-mf-ndvi-average strong{
   color:rgba(236,243,237,.90);
-  font-size:8.3px;
+  font-size:12px;
 }
 
 /* =========================================================
@@ -867,7 +867,7 @@ const CSS = String.raw`
   .tp-map-first-shell .tp-field-select{
     padding-left:10px!important;
     padding-right:28px!important;
-    font-size:11px!important;
+    font-size:13px!important;
   }
 }
 
@@ -893,7 +893,7 @@ const CSS = String.raw`
   }
 
   .tp-map-first-shell .tp-field-select{
-    font-size:10.5px!important;
+    font-size:13px!important;
   }
 }
 
@@ -1187,7 +1187,7 @@ const CSS = String.raw`
     border-radius:12px;
     background:rgba(2,10,5,.92);
     color:#e5f5e8;
-    font:600 27px/1 system-ui,sans-serif;
+    font:600 27px/1 Inter,system-ui,sans-serif;
     box-shadow:0 6px 20px rgba(0,0,0,.35);
   }
 }
@@ -2625,7 +2625,7 @@ body.tp-map-body-fullscreen .tp-map-stage .tp-real-home-legend .tp-legend-label 
 .tp-mf-ndvi-strip-head strong{
   min-width:0;
   color:#111827;
-  font-size:11px;
+  font-size:13px;
   line-height:1.2;
   font-weight:850;
   white-space:nowrap;
@@ -2636,7 +2636,7 @@ body.tp-map-body-fullscreen .tp-map-stage .tp-real-home-legend .tp-legend-label 
 .tp-mf-ndvi-strip-head span{
   flex:0 0 auto;
   color:#4b5563;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1;
   font-weight:800;
   white-space:nowrap;
@@ -2668,7 +2668,7 @@ body.tp-map-body-fullscreen .tp-map-stage .tp-real-home-legend .tp-legend-label 
 .tp-mf-ndvi-strip-labels span{
   min-width:0;
   color:#374151;
-  font-size:8.5px;
+  font-size:12px;
   line-height:1.15;
   font-weight:800;
   white-space:normal;
@@ -3526,10 +3526,10 @@ body.tp-map-body-fullscreen .tp-map-stage .tp-map-portrait-close{
   animation:tpOrbitalHud var(--tp-scan-speed) ease-out both;
 }
 .tp-map-first-shell .tp-home-satellite-scan-hud b{
-  font:850 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.14em;
+  font:850 13px/1.3 Inter,system-ui,sans-serif;letter-spacing:.14em;
 }
 .tp-map-first-shell .tp-home-satellite-scan-hud small{
-  font:650 8px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;color:#8befe2;
+  font:650 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;color:#8befe2;
 }
 @media(prefers-reduced-motion:reduce){
   .tp-map-first-shell .tp-home-satellite-scan{display:none!important}

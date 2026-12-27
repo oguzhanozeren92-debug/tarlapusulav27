@@ -125,7 +125,7 @@ export default function GbifObservationMap({
       <style>{`
         .tp-gbif-map-wrap{width:100%;min-width:0}
         .tp-gbif-map{display:block;width:100%;border:1px solid rgba(76,93,70,.16);border-radius:16px;background:#e7eee1}
-        .tp-gbif-map-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:#657060;font-size:10px}
+        .tp-gbif-map-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:#657060;font-size:12.5px}
         .tp-gbif-map-legend span{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #e1e7dd;border-radius:999px;background:#fff}
         .tp-gbif-map-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.tp-gbif-map-legend i.field{background:#234b34}.tp-gbif-map-legend i.observation{background:#854a20}.tp-gbif-map-legend b{color:#263a2b}
       `}</style>

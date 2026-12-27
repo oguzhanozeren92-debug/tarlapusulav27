@@ -32,7 +32,7 @@ const CSS = String.raw`
 }
 .tp-ndvi-follow-kicker{
   color:rgba(255,255,255,.56);
-  font-size:7px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.085em;
   text-transform:uppercase;
@@ -40,12 +40,12 @@ const CSS = String.raw`
 .tp-ndvi-follow-card h3{
   margin:5px 0 0;
   color:#fff;
-  font-size:12px;
+  font-size:13px;
 }
 .tp-ndvi-follow-card p{
   margin:6px 0 0;
   color:rgba(255,255,255,.68);
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.45;
 }
 .tp-ndvi-follow-actions{
@@ -58,7 +58,7 @@ const CSS = String.raw`
   min-height:34px;
   padding:0 11px;
   border-radius:10px;
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   cursor:pointer;
 }

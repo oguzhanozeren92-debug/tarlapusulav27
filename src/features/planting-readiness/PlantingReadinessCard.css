@@ -13,7 +13,7 @@
   width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
   border-radius: 11px; background: #171a1f; color: #fff;
 }
-.tp-plant-ready header small { display: block; color: #68727d; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; }
+.tp-plant-ready header small { display: block; color: #68727d; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
 .tp-plant-ready header strong { display: block; font-size: 16px; font-weight: 850; line-height: 1.25; color: #171a1f; }
 .tp-plant-ready-lead { margin: 0; font-size: 13px; color: #3b4550; line-height: 1.45; }
 .tp-plant-ready-crops { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -28,7 +28,7 @@
 }
 .tp-plant-ready-selected button {
   border: 1px solid #cfd5db; border-radius: 10px; background: #fff; color: #171a1f;
-  padding: 6px 10px; font-size: 12px; font-weight: 750; cursor: pointer;
+  padding: 6px 10px; font-size: 13px; font-weight: 750; cursor: pointer;
 }
 .tp-plant-ready-verdict ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .tp-plant-ready-verdict li {
@@ -36,7 +36,7 @@
   padding: 9px 10px; border-radius: 12px; border: 1px solid #e2e6ea; background: #f9fafb;
   font-size: 12.5px; line-height: 1.4; color: #2b333c;
 }
-.tp-plant-ready-verdict li b { display: block; font-size: 12px; color: #171a1f; margin-bottom: 1px; }
+.tp-plant-ready-verdict li b { display: block; font-size: 13px; color: #171a1f; margin-bottom: 1px; }
 .tp-plant-ready-verdict li.is-ok svg { color: #17803d; }
 .tp-plant-ready-verdict li.is-warn svg { color: #b26a00; }
 .tp-plant-ready-verdict li.is-bad svg { color: #c0261b; }
@@ -44,7 +44,7 @@
 .tp-plant-ready-verdict li.is-bad { background: #fff5f4; border-color: #f5c9c4; }
 .tp-plant-ready-note { margin: 8px 0 0; font-size: 12.5px; color: #3b4550; line-height: 1.4; }
 .tp-plant-ready-error { margin: 0; font-size: 12.5px; color: #a3170f; }
-.tp-plant-ready-source { margin: 0; font-size: 11px; color: #68727d; line-height: 1.4; }
+.tp-plant-ready-source { margin: 0; font-size: 13px; color: #68727d; line-height: 1.4; }
 .tp-plant-ready-open {
   min-height: 40px; border: 1px solid #171a1f; border-radius: 12px;
   background: #171a1f; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
@@ -52,5 +52,5 @@
 /* Özet içinde: kutucuk + açılınca sade ayrıntı (başlık tekrar edilmez) */
 .tp-plant-ready.is-compact { padding: 10px; gap: 8px; border-radius: 14px; }
 .tp-plant-ready.is-compact > header { display: none; }
-.tp-plant-ready.is-compact .tp-plant-ready-verdict li { padding: 7px 9px; font-size: 12px; }
-.tp-plant-ready.is-compact .tp-plant-ready-source { font-size: 10.5px; }
+.tp-plant-ready.is-compact .tp-plant-ready-verdict li { padding: 7px 9px; font-size: 13px; }
+.tp-plant-ready.is-compact .tp-plant-ready-source { font-size: 13px; }

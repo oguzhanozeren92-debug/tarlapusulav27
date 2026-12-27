@@ -57,7 +57,7 @@
   -webkit-text-fill-color:rgba(255,255,255,.62)!important;
   box-shadow:none!important;
   font-family:Inter,system-ui,sans-serif!important;
-  font-size:7.5px!important;
+  font-size:12px!important;
   font-weight:750!important;
   line-height:1!important;
   letter-spacing:.045em!important;
@@ -124,7 +124,7 @@
   gap:5px;
   color:rgba(255,255,255,.74);
   -webkit-text-fill-color:rgba(255,255,255,.74);
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.10em;
 }
@@ -163,7 +163,7 @@
   background:#fff;
   color:#11151a;
   -webkit-text-fill-color:#11151a;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.15;
   font-weight:850;
   text-align:center;
@@ -183,7 +183,7 @@
   gap:5px;
   color:rgba(255,255,255,.78);
   -webkit-text-fill-color:rgba(255,255,255,.78);
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.2;
   font-weight:750;
 }

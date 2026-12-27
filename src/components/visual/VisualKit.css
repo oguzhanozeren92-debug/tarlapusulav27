@@ -6,16 +6,16 @@
 .tp-v h4 { margin: 0; font-size: 13px; font-weight: 800; color: #171a1f; }
 .tp-v-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tp-v-head > div { min-width: 0; }
-.tp-v-head small { display: block; font-size: 11px; font-weight: 800; color: #5d6771; }
+.tp-v-head small { display: block; font-size: 13px; font-weight: 800; color: #5d6771; }
 .tp-v-head strong { display: block; margin-top: 2px; font-size: 17px; line-height: 1.25; font-weight: 850; color: #171a1f; }
 .tp-v-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tp-v-chips span { padding: 5px 10px; border-radius: 999px; background: #eef0f2; color: #2b333c; font-size: 11.5px; font-weight: 700; }
+.tp-v-chips span { padding: 5px 10px; border-radius: 999px; background: #eef0f2; color: #2b333c; font-size: 13px; font-weight: 700; }
 .tp-v-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .tp-v-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tp-v-tiles > div { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 11px 12px; border: 1px solid #dfe3e7; border-radius: 13px; background: #fff; }
-.tp-v-tiles dt { font-size: 11.5px; font-weight: 700; color: #5d6771; }
+.tp-v-tiles dt { font-size: 13px; font-weight: 700; color: #5d6771; }
 .tp-v-tiles dd { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.25; color: #171a1f; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.tp-v-tiles small { font-size: 11px; line-height: 1.3; color: #5d6771; }
+.tp-v-tiles small { font-size: 13px; line-height: 1.3; color: #5d6771; }
 .tp-v-tiles .is-big { background: #171a1f; border-color: #171a1f; }
 .tp-v-tiles.tp-v-tiles .is-big dt, .tp-v-tiles.tp-v-tiles .is-big small.tp-v-sub { color: #d5dade !important; }
 .tp-v-tiles.tp-v-tiles .is-big dd { color: #fff !important; font-size: 22px; font-weight: 850; line-height: 1.15; }
@@ -30,14 +30,14 @@
 .tp-v-gauge.is-watch .tp-v-gauge-bar i { background: #b4690e; }
 .tp-v-gauge.is-bad .tp-v-gauge-bar i { background: #b3261e; }
 .tp-v-gauge-bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #b4690e; box-shadow: 0 0 0 2px #fff; }
-.tp-v-gauge > small { font-size: 11.5px; color: #5d6771; }
+.tp-v-gauge > small { font-size: 13px; color: #5d6771; }
 .tp-v-strip { display: grid; gap: 6px; min-width: 0; }
-.tp-v-strip > span { font-size: 12px; font-weight: 700; color: #3b4550; }
+.tp-v-strip > span { font-size: 13px; font-weight: 700; color: #3b4550; }
 .tp-v-strip ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .tp-v-strip li { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 2px; border-radius: 10px; background: #eef0f2; text-align: center; }
-.tp-v-strip small { font-size: 10.5px; font-weight: 700; color: #5d6771; }
+.tp-v-strip small { font-size: 13px; font-weight: 700; color: #5d6771; }
 .tp-v-strip b { font-size: 13px; font-weight: 850; color: #171a1f; font-variant-numeric: tabular-nums; }
-.tp-v-strip em { font-size: 10px; font-style: normal; font-weight: 650; line-height: 1.2; color: #5d6771; overflow-wrap: anywhere; }
+.tp-v-strip em { font-size: 12.5px; font-style: normal; font-weight: 650; line-height: 1.2; color: #5d6771; overflow-wrap: anywhere; }
 .tp-v-strip .is-wet { background: #dcebf8; }
 .tp-v-strip .is-watch { background: #fdeccb; }
 .tp-v-strip .is-bad { background: #fbdcd8; }
@@ -52,7 +52,7 @@ ul.tp-v-tips.tp-v-tips { display: grid; gap: 6px; margin: 0; padding: 0; list-st
 .tp-v-more > summary { padding: 12px 0 2px; font-size: 12.5px; font-weight: 800; color: #171a1f; cursor: pointer; }
 .tp-v-more > div { display: grid; gap: 9px; padding-top: 8px; }
 .tp-v-more p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #2b333c; }
-.tp-v-more p.is-source { font-size: 11.5px; color: #5d6771; }
+.tp-v-more p.is-source { font-size: 13px; color: #5d6771; }
 .tp-v-facts { display: grid; gap: 6px; margin: 0; }
 .tp-v-facts > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
 .tp-v-facts dt { color: #5d6771; font-weight: 700; }

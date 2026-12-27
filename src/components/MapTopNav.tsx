@@ -50,7 +50,7 @@ const buttonBase: CSSProperties = {
   background: 'transparent',
   color: '#979b91',
   fontFamily: 'Inter, system-ui, sans-serif',
-  fontSize: 12,
+  fontSize: 13,
   fontWeight: 750,
   whiteSpace: 'nowrap',
   cursor: 'pointer',

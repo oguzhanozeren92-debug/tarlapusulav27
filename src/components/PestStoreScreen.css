@@ -26,7 +26,7 @@
     radial-gradient(circle at 82% 6%, rgba(76,111,84,.07), transparent 30%),
     var(--ps-bg);
   color: var(--ps-secondary);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Inter,system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-peststore-sidebar {
@@ -69,7 +69,7 @@
   display: block;
   margin-top: 2px;
   color: #68796D;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-peststore-sidebar nav {
@@ -118,7 +118,7 @@
 
 .tp-peststore-sidebar nav strong {
   overflow: hidden;
-  font-size: 10px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -128,7 +128,7 @@
   padding: 2px 5px;
   background: rgba(0,255,136,.08);
   color: #00FF88;
-  font-size: 7px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -178,7 +178,7 @@
   display: block;
   margin-top: 2px;
   color: var(--ps-muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-peststore-mobile-menu {
@@ -214,7 +214,7 @@
 .tp-peststore-fields-select > span,
 .tp-peststore-modal-head small {
   color: #7D9283;
-  font-size: 7.5px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: .13em;
 }
@@ -230,7 +230,7 @@
   max-width: 680px;
   margin: 0;
   color: #9CAF9F;
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.62;
 }
 
@@ -246,7 +246,7 @@
   padding: 0 11px;
   background: rgba(210,231,214,.075);
   color: var(--ps-sage);
-  font-size: 7.5px;
+  font-size: 12px;
   font-weight: 800;
   backdrop-filter: blur(8px);
 }
@@ -299,7 +299,7 @@
   border-radius: 999px;
   padding: 4px 8px;
   color: var(--ps-muted);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -353,7 +353,7 @@
   max-width: 470px;
   overflow: hidden;
   color: var(--ps-heading);
-  font-size: 10px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -362,7 +362,7 @@
   max-width: 470px;
   margin: 0;
   color: var(--ps-muted);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -381,7 +381,7 @@
   background: var(--ps-sage);
   color: var(--ps-deep);
   font: inherit;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -417,7 +417,7 @@
   padding: 9px 10px;
   background: var(--ps-deep);
   color: #879A8D;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -449,7 +449,7 @@
   background: transparent;
   color: var(--ps-heading);
   font: inherit;
-  font-size: 8.5px;
+  font-size: 12px;
 }
 
 .tp-peststore-toolbar select option {
@@ -470,13 +470,13 @@
 
 .tp-peststore-empty strong {
   color: var(--ps-heading);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .tp-peststore-empty p {
   max-width: 360px;
   margin: 0;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -516,7 +516,7 @@
   margin-bottom: 4px;
   border-radius: 999px;
   padding: 2px 6px;
-  font-size: 6px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -539,7 +539,7 @@
 .tp-peststore-stock-title strong {
   overflow: hidden;
   color: var(--ps-heading);
-  font-size: 10px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -547,7 +547,7 @@
 .tp-peststore-stock-title small {
   margin-top: 3px;
   color: #75877A;
-  font-size: 7.3px;
+  font-size: 12px;
 }
 
 .tp-peststore-stock-actions {
@@ -576,19 +576,19 @@
 
 .tp-peststore-stock-numbers strong {
   color: var(--ps-heading);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tp-peststore-stock-numbers span {
   color: var(--ps-muted);
-  font-size: 7.5px;
+  font-size: 12px;
 }
 
 .tp-peststore-stock-numbers i {
   margin-left: auto;
   border-radius: 999px;
   padding: 3px 6px;
-  font-size: 6.5px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 850;
 }
@@ -641,7 +641,7 @@
   gap: 5px;
   margin-top: 8px;
   color: #83968A;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .tp-peststore-field-chips {
@@ -658,7 +658,7 @@
   background: var(--ps-card);
   color: #8FA297;
   font: inherit;
-  font-size: 6.7px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -681,7 +681,7 @@
   max-width: 800px;
   margin: 6px 0 0;
   color: var(--ps-muted);
-  font-size: 8.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -717,7 +717,7 @@
 
 .tp-peststore-result-status small {
   color: var(--ps-muted);
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: .08em;
 }
 
@@ -732,7 +732,7 @@
   border-radius: 999px;
   padding: 5px 8px;
   background: var(--ps-deep);
-  font-size: 6.5px;
+  font-size: 12px;
 }
 
 .tp-peststore-result-status .confidence.high {
@@ -773,20 +773,20 @@
 
 .tp-peststore-facts small {
   color: var(--ps-muted);
-  font-size: 6.7px;
+  font-size: 12px;
 }
 
 .tp-peststore-facts strong {
   margin-top: 4px;
   color: var(--ps-heading);
-  font-size: 8.7px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
 .tp-peststore-facts p {
   margin: 4px 0 0;
   color: #728478;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .tp-peststore-warning-box,
@@ -804,14 +804,14 @@
 .tp-peststore-warning-box strong,
 .tp-peststore-dose-empty strong {
   color: #D6C07C;
-  font-size: 8.5px;
+  font-size: 12px;
 }
 
 .tp-peststore-warning-box p,
 .tp-peststore-dose-empty p {
   margin: 3px 0 0;
   color: #9A8D68;
-  font-size: 7.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -832,7 +832,7 @@
   padding: 10px;
   background: var(--ps-deep);
   color: #91A296;
-  font-size: 7px;
+  font-size: 12px;
   text-align: left;
 }
 
@@ -840,7 +840,7 @@
   padding: 10px;
   border-top: 1px solid rgba(31,46,37,.5);
   color: #899B90;
-  font-size: 7.6px;
+  font-size: 12px;
   line-height: 1.45;
   vertical-align: top;
 }
@@ -876,7 +876,7 @@
 .tp-peststore-form-grid label > span,
 .tp-peststore-edit-grid label > span {
   color: var(--ps-muted);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -893,7 +893,7 @@
   background: var(--ps-deep);
   color: var(--ps-heading);
   font: inherit;
-  font-size: 8.5px;
+  font-size: 12px;
 }
 
 .tp-peststore-form-grid select option,
@@ -908,7 +908,7 @@
 .tp-peststore-fields-select > p {
   margin: 7px 0 0;
   color: var(--ps-muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-peststore-fields-select > div {
@@ -950,13 +950,13 @@
 
 .tp-peststore-fields-select label strong {
   color: var(--ps-heading);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-peststore-fields-select label small {
   margin-top: 2px;
   color: var(--ps-muted);
-  font-size: 6.8px;
+  font-size: 12px;
 }
 
 .tp-peststore-bottom-nav {
@@ -1049,7 +1049,7 @@
 }
 
 .tp-peststore-drawer nav strong {
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .tp-peststore-modal {
@@ -1117,7 +1117,7 @@
   background: var(--ps-deep);
   color: var(--ps-secondary);
   font: inherit;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -1239,7 +1239,7 @@
     background: transparent;
     color: #65766B;
     font: inherit;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .tp-peststore-bottom-ai {
@@ -1283,7 +1283,7 @@
   }
 
   .tp-peststore-analysis-heading p {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .tp-peststore-dropzone {
@@ -1415,7 +1415,7 @@
 .tp-peststore-fields-select > span,
 .tp-peststore-modal-head small {
   color: #8f9a8e;
-  font-size: 7.5px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: .13em;
 }
@@ -1434,7 +1434,7 @@
   padding: 4px 8px;
   background: rgba(8,18,11,.8);
   color: #9f988b;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 /* Etiket tarama alanı */
@@ -1473,13 +1473,13 @@
 .tp-peststore-dropzone strong {
   color: #e8decc;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
 .tp-peststore-dropzone p {
   color: #7f887f;
-  font-size: 7.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -1494,7 +1494,7 @@
     linear-gradient(180deg, rgba(10,23,13,.98), rgba(5,13,8,.98));
   color: #dcd1bd;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 500;
   box-shadow:
     inset 0 1px rgba(255,255,255,.018),
@@ -1538,7 +1538,7 @@
 .tp-peststore-toolbar input,
 .tp-peststore-toolbar select {
   color: #dcd4c5;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-peststore-toolbar input::placeholder {
@@ -1569,18 +1569,18 @@
 .tp-peststore-stock-title strong {
   color: #e6ddcd;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
 .tp-peststore-stock-title small {
   color: #758077;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .tp-peststore-kind {
   padding: 2px 6px;
-  font-size: 6px;
+  font-size: 12px;
   letter-spacing: .08em;
 }
 
@@ -1613,7 +1613,7 @@
 .tp-peststore-stock-numbers strong {
   color: #eee4d3;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -1691,7 +1691,7 @@
 
 .tp-peststore-analysis-heading p {
   color: #8d887d;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1838,7 +1838,7 @@
 .tp-depot-pusula-note span{
   display:block;
   color:#a99462;
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.14em;
 }
@@ -1855,7 +1855,7 @@
 .tp-depot-dashboard-copy p{
   margin:0;
   color:#918b80;
-  font-size:11px;
+  font-size:13px;
 }
 
 .tp-depot-report-btn{
@@ -1902,7 +1902,7 @@
   display:block;
   color:#c8bfae;
   font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size:12px;
+  font-size:13px;
 }
 
 .tp-depot-stat-grid strong{
@@ -1917,7 +1917,7 @@
 .tp-depot-stat-grid span{
   margin-left:5px;
   color:#8a887f;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-depot-stat-grid i{
@@ -1925,7 +1925,7 @@
   left:16px;
   bottom:13px;
   color:#72c989;
-  font-size:9px;
+  font-size:12.5px;
   font-style:normal;
 }
 
@@ -1959,7 +1959,7 @@
 .tp-depot-status-copy p{
   margin:8px 0 14px;
   color:#8d8a81;
-  font-size:10px;
+  font-size:12.5px;
 }
 
 .tp-depot-status-bar{
@@ -2017,7 +2017,7 @@
   max-width:210px;
   margin-top:6px;
   color:#7d847a;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.45;
 }
 
@@ -2143,14 +2143,14 @@
 .tp-depot-action-row strong{
   color:#ddd4c4;
   font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size:12px;
+  font-size:13px;
   font-weight:500;
 }
 
 .tp-depot-action-row small{
   margin-top:3px;
   color:#727b72;
-  font-size:8px;
+  font-size:12px;
 }
 
 /* Referans düzene yaklaşmak için eski tarama + depo çifti aşağıda
@@ -2272,7 +2272,7 @@
 .tp-depot-health-copy>span{
   display:block;
   color:#a99462;
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.14em;
 }
@@ -2299,7 +2299,7 @@
   align-items:center;
   gap:8px;
   color:#8d988e;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-depot-health-copy li>i{
@@ -2400,14 +2400,14 @@
 
 .tp-peststore-field-relevance>span{
   color:#7b8c80;
-  font-size:7px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.12em;
 }
 
 .tp-peststore-field-relevance>strong{
   color:#a8c7aa;
-  font-size:8px;
+  font-size:12px;
   font-weight:700;
 }
 
@@ -2560,7 +2560,7 @@
 .tp-depot-v4-sheet-head span{
   display:block;
   color:#9a7b35;
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.14em;
 }
@@ -2575,7 +2575,7 @@
 .tp-depot-v4-title p{
   margin:0;
   color:#747a80;
-  font-size:11px;
+  font-size:13px;
 }
 
 .tp-depot-v4-head-actions{
@@ -2609,7 +2609,7 @@
   display:block;
   margin-top:5px;
   color:#474b4f;
-  font-size:8px;
+  font-size:12px;
   font-weight:750;
   white-space:nowrap;
 }
@@ -2655,7 +2655,7 @@
   margin-top:5px;
   overflow:hidden;
   color:#737980;
-  font-size:8px;
+  font-size:12px;
   text-overflow:ellipsis;
   white-space:nowrap;
 }
@@ -2686,7 +2686,7 @@
 .tp-depot-v4-pusula span{
   display:block;
   color:#9a7b35;
-  font-size:7px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.13em;
 }
@@ -2695,7 +2695,7 @@
   display:block;
   margin-top:3px;
   color:#1d2023;
-  font:500 11px/1.42 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font:500 13px/1.42 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-depot-v4-pusula>button{
@@ -2741,7 +2741,7 @@
 .tp-depot-v4-empty-copy p{
   margin:0;
   color:#676e75;
-  font-size:11px;
+  font-size:13px;
   line-height:1.55;
 }
 
@@ -2761,7 +2761,7 @@
   border-radius:14px;
   background:#f7f8f9;
   color:#111;
-  font-size:11px;
+  font-size:13px;
   font-weight:800;
   cursor:pointer;
 }
@@ -2776,7 +2776,7 @@
   display:block;
   margin-top:12px;
   color:#737a80;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-depot-v4-health-card{
@@ -2835,7 +2835,7 @@
 .tp-depot-v4-score-ring small{
   margin-top:2px;
   color:#8d9296;
-  font-size:8px;
+  font-size:12px;
 }
 
 .tp-depot-v4-score-row h2{
@@ -2847,7 +2847,7 @@
 .tp-depot-v4-score-row p{
   margin:5px 0 0;
   color:#a6aaad;
-  font-size:10px;
+  font-size:12.5px;
 }
 
 .tp-depot-v4-health-list{
@@ -2875,12 +2875,12 @@
 
 .tp-depot-v4-health-list small{
   color:#a4a8ab;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-depot-v4-health-list strong{
   color:#efefef;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:750;
 }
 
@@ -2896,7 +2896,7 @@
   border-radius:12px;
   background:#111;
   color:#fff;
-  font-size:10px;
+  font-size:12.5px;
   font-weight:800;
   cursor:pointer;
 }
@@ -2928,7 +2928,7 @@
 .tp-storage-risk-v4-head p{
   margin:0;
   color:#7a8086;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-storage-risk-v4-status{
@@ -2941,7 +2941,7 @@
   padding:6px 9px;
   background:#f6f7f8;
   color:#5d646a;
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
 }
 
@@ -2973,8 +2973,8 @@
 .tp-storage-risk-v4-summary span{
   display:block;
 }
-.tp-storage-risk-v4-summary strong{color:#222;font-size:10px}
-.tp-storage-risk-v4-summary span{margin-top:2px;color:#7a8187;font-size:8px}
+.tp-storage-risk-v4-summary strong{color:#222;font-size:12.5px}
+.tp-storage-risk-v4-summary span{margin-top:2px;color:#7a8187;font-size:12px}
 
 .tp-storage-risk-v4-summary button,
 .tp-storage-risk-v4-measure-toggle{
@@ -2985,7 +2985,7 @@
   padding:0 10px;
   background:#fff;
   color:#171717;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:800;
   cursor:pointer;
 }
@@ -3011,7 +3011,7 @@
   display:block;
   margin:0 0 5px 2px;
   color:#737a80;
-  font-size:8px;
+  font-size:12px;
   font-weight:700;
 }
 
@@ -3027,7 +3027,7 @@
   color:#111;
   outline:0;
   font:inherit;
-  font-size:10px;
+  font-size:12.5px;
 }
 
 .tp-storage-risk-v4-form>button.primary{
@@ -3062,7 +3062,7 @@
 .tp-storage-risk-v4-lot-top strong{
   display:block;
 }
-.tp-storage-risk-v4-lot-top small{color:#9a7b35;font-size:7px;font-weight:800;letter-spacing:.1em}
+.tp-storage-risk-v4-lot-top small{color:#9a7b35;font-size:12px;font-weight:800;letter-spacing:.1em}
 .tp-storage-risk-v4-lot-top strong{margin-top:3px;color:#111;font:500 17px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif}
 
 .tp-storage-risk-v4-lot-top>span{
@@ -3074,7 +3074,7 @@
   padding:5px 8px;
   background:#f3f5f6;
   color:#50565b;
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
 }
 
@@ -3091,13 +3091,13 @@
   background:#f5f6f7;
 }
 .tp-storage-risk-v4-lot-metrics small,.tp-storage-risk-v4-lot-metrics strong{display:block}
-.tp-storage-risk-v4-lot-metrics small{color:#8b9298;font-size:7px}
-.tp-storage-risk-v4-lot-metrics strong{margin-top:3px;color:#1b1d1f;font-size:9px}
+.tp-storage-risk-v4-lot-metrics small{color:#8b9298;font-size:12px}
+.tp-storage-risk-v4-lot-metrics strong{margin-top:3px;color:#1b1d1f;font-size:12.5px}
 
 .tp-storage-risk-v4-lots article>p{
   margin:9px 0 0;
   color:#6f767c;
-  font-size:8px;
+  font-size:12px;
   line-height:1.45;
 }
 
@@ -3114,8 +3114,8 @@
   text-align:center;
 }
 .tp-storage-risk-v4-empty strong,.tp-storage-risk-v4-empty span{display:block}
-.tp-storage-risk-v4-empty strong{color:#242729;font-size:10px}
-.tp-storage-risk-v4-empty span{margin-top:4px;color:#858c92;font-size:8px}
+.tp-storage-risk-v4-empty strong{color:#242729;font-size:12.5px}
+.tp-storage-risk-v4-empty span{margin-top:4px;color:#858c92;font-size:12px}
 
 .tp-storage-risk-v4-message{
   margin:10px 0 0;
@@ -3123,13 +3123,13 @@
   padding:8px 10px;
   background:#f2f4f5;
   color:#3f454a;
-  font-size:8px;
+  font-size:12px;
 }
 
 .tp-storage-risk-v4-footnote{
   margin:10px 0 0;
   color:#959ba0;
-  font-size:7px;
+  font-size:12px;
   line-height:1.4;
 }
 
@@ -3157,7 +3157,7 @@
   padding:0 11px;
   background:#0a0a0a;
   color:#fff;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:800;
   cursor:pointer;
 }
@@ -3173,7 +3173,7 @@
   border-radius:12px!important;
   background:#eef1f3!important;
   color:#282c30!important;
-  font-size:10px!important;
+  font-size:12.5px!important;
 }
 
 .tp-depot-v4-tabs button.active{
@@ -3337,7 +3337,7 @@
   padding:0 12px;
   background:#0b0b0b;
   color:#fff;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:800;
 }
 
@@ -3473,7 +3473,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   display:block;
 }
 .tp-depot-v4-sheet-choices strong{font:500 15px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif}
-.tp-depot-v4-sheet-choices small{margin-top:3px;color:#7f868c;font-size:9px;line-height:1.35}
+.tp-depot-v4-sheet-choices small{margin-top:3px;color:#7f868c;font-size:12.5px;line-height:1.35}
 
 .tp-depot-v4-manual-form{
   display:grid;
@@ -3493,7 +3493,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   display:block;
   margin:0 0 5px 2px;
   color:#6f767c;
-  font-size:8px;
+  font-size:12px;
   font-weight:750;
 }
 
@@ -3508,7 +3508,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   color:#111;
   outline:0;
   font:inherit;
-  font-size:10px;
+  font-size:12.5px;
 }
 
 .tp-depot-v4-manual-fields>div{
@@ -3530,7 +3530,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   text-align:left;
 }
 .tp-depot-v4-manual-fields button.selected{border-color:#0b0b0b;background:#0b0b0b;color:#fff}
-.tp-depot-v4-manual-fields button small{display:block;margin-top:2px;opacity:.66;font-size:7px}
+.tp-depot-v4-manual-fields button small{display:block;margin-top:2px;opacity:.66;font-size:12px}
 
 .tp-depot-v4-sheet-message{
   grid-column:1/-1;
@@ -3539,7 +3539,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   padding:8px 10px;
   background:#f0f2f3;
   color:#50565b;
-  font-size:8px;
+  font-size:12px;
 }
 
 .tp-depot-v4-sheet-actions{
@@ -3556,7 +3556,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   border-radius:12px;
   background:#f4f6f7;
   color:#171717;
-  font-size:10px;
+  font-size:12.5px;
   font-weight:800;
   cursor:pointer;
 }
@@ -3571,7 +3571,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
 .tp-depot-v4-harvest-info{
   margin:0;
   color:#777e84;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.45;
 }
 
@@ -3586,9 +3586,9 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   background:#fafbfb;
 }
 .tp-depot-v4-harvest-list article small,.tp-depot-v4-harvest-list article strong,.tp-depot-v4-harvest-list article span{display:block}
-.tp-depot-v4-harvest-list article small{color:#9a7b35;font-size:7px;font-weight:800}
+.tp-depot-v4-harvest-list article small{color:#9a7b35;font-size:12px;font-weight:800}
 .tp-depot-v4-harvest-list article strong{margin-top:2px;font:500 15px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif}
-.tp-depot-v4-harvest-list article span{margin-top:3px;color:#7d848a;font-size:8px}
+.tp-depot-v4-harvest-list article span{margin-top:3px;color:#7d848a;font-size:12px}
 .tp-depot-v4-harvest-list article>button{
   min-height:35px;
   border:0;
@@ -3596,7 +3596,7 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   padding:0 10px;
   background:#0b0b0b;
   color:#fff;
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
   white-space:nowrap;
 }
@@ -3614,10 +3614,10 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   background:#fafbfb;
   color:#686f75;
   text-align:center;
-  font-size:9px;
+  font-size:12.5px;
 }
-.tp-depot-v4-harvest-empty strong{color:#1f2225;font-size:10px}
-.tp-depot-v4-harvest-empty span{color:#858c92;font-size:8px}
+.tp-depot-v4-harvest-empty strong{color:#1f2225;font-size:12.5px}
+.tp-depot-v4-harvest-empty span{color:#858c92;font-size:12px}
 
 /* Mevcut düzenleme modalını da açık temaya yaklaştır. */
 .tp-peststore-modal-layer .tp-peststore-modal{
@@ -3640,18 +3640,18 @@ body:has(.tp-depot-v4-sheet-layer) .tp-global-page-header{
   }
 
   .tp-depot-v4-title h1{font-size:36px}
-  .tp-depot-v4-title p{font-size:9px}
+  .tp-depot-v4-title p{font-size:12.5px}
   .tp-depot-v4-head-actions>button>span{width:41px;height:41px;border-radius:13px}
-  .tp-depot-v4-head-actions small{font-size:7px}
+  .tp-depot-v4-head-actions small{font-size:12px}
 
   .tp-depot-v4-metrics{gap:5px}
   .tp-depot-v4-metrics button{min-height:61px;padding:7px}
   .tp-depot-v4-metrics strong{font-size:20px}
-  .tp-depot-v4-metrics span{font-size:7px}
+  .tp-depot-v4-metrics span{font-size:12px}
 
   .tp-depot-v4-pusula{grid-template-columns:36px minmax(0,1fr) 30px;padding:10px}
   .tp-depot-v4-pusula-icon{width:36px;height:36px;border-radius:12px}
-  .tp-depot-v4-pusula strong{font-size:10px}
+  .tp-depot-v4-pusula strong{font-size:12.5px}
 
   .tp-depot-v4-empty-card{padding:14px}
   .tp-depot-v4-empty-card>img{height:128px}

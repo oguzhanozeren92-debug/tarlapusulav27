@@ -59,7 +59,7 @@
   border-radius: 999px;
   background: #fff;
   color: #20252b;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   line-height: 1;
   letter-spacing: .055em;
@@ -83,7 +83,7 @@
 
 .tp-home-today-detail-status > span {
   color: #697586;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: .04em;
 }
@@ -95,7 +95,7 @@
   border-radius: 10px;
   background: #f7f8fa;
   color: #56616e !important;
-  font-size: 11px !important;
+  font-size: 13px !important;
   font-weight: 650;
   line-height: 1.45 !important;
 }
@@ -118,7 +118,7 @@
 
 .tp-home-today-evidence-head > small {
   color: #697586 !important;
-  font-size: 9px !important;
+  font-size: 12.5px !important;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -133,7 +133,7 @@
   border-radius: 999px;
   background: #fff;
   color: #303942;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 850;
   white-space: nowrap;
 }
@@ -152,7 +152,7 @@
 .tp-home-today-evidence > p {
   margin: 0 !important;
   color: #56616e !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 1.5 !important;
 }
 
@@ -166,7 +166,7 @@
 
 .tp-home-today-evidence li {
   color: #303942;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -176,7 +176,7 @@
   padding-top: 9px;
   border-top: 1px solid #e4e8eb;
   color: #697586 !important;
-  font-size: 10.5px !important;
+  font-size: 13px !important;
   line-height: 1.45 !important;
 }
 
@@ -201,7 +201,7 @@
 
 .tp-home-today-missing-form-head small {
   color: #697586;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -209,7 +209,7 @@
 .tp-home-today-missing-form-head strong {
   overflow: hidden;
   color: #20252b;
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -228,7 +228,7 @@
   border-radius: 10px;
   background: #20252b;
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -254,7 +254,7 @@
 .tp-home-today-field-row label,
 .tp-home-today-season-fields label > span {
   color: #56616e;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
 }
 
@@ -287,7 +287,7 @@
 
 .tp-home-today-season-fields > small {
   color: #697586 !important;
-  font-size: 10px !important;
+  font-size: 12.5px !important;
   line-height: 1.4 !important;
 }
 
@@ -296,7 +296,7 @@
   margin: 0 !important;
   padding: 9px 10px;
   border-radius: 9px;
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.4 !important;
 }
 
@@ -329,7 +329,7 @@
   margin: 0;
   justify-content: space-between;
   border-radius: 11px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 850;
 }
 
@@ -371,7 +371,7 @@
     padding: 10px;
   }
   .tp-home-today-decision .tp-home-quick-decision-icon { width: 32px; height: 32px; }
-  .tp-home-today-kind { min-height: 19px; padding: 0 6px; font-size: 7.5px; }
+  .tp-home-today-kind { min-height: 19px; padding: 0 6px; font-size: 12px; }
   .tp-home-today-evidence { padding: 11px; }
   .tp-home-today-choice-grid { grid-template-columns: 1fr; }
   .tp-home-today-satellite-actions { grid-template-columns: 1fr; }

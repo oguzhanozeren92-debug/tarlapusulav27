@@ -70,7 +70,7 @@ export default function QuickCalendarButton({
       )}
       <span>{text}</span>
       {state === 'error' && (
-        <small role="alert" style={{ display:'block', fontSize:11, marginTop:3 }}>
+        <small role="alert" style={{ display:'block', fontSize:13, marginTop:3 }}>
           {errorMessage}
         </small>
       )}

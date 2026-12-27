@@ -2062,7 +2062,7 @@ export default function GlobalPusulaBand({
           color:#b08a43!important;
           -webkit-text-fill-color:#b08a43!important;
           font-family:Inter,system-ui,sans-serif!important;
-          font-size:10.5px!important;
+          font-size:13px!important;
           font-weight:850!important;
           line-height:1.05!important;
           letter-spacing:.085em!important;
@@ -2127,7 +2127,7 @@ export default function GlobalPusulaBand({
           text-overflow:ellipsis!important;
           white-space:nowrap!important;
           color:#a9b8ad!important;
-          font:600 9px/1.1 Inter,sans-serif!important;
+          font:600 12.5px/1.1 Inter,sans-serif!important;
         }
 
         .tp-global-weather-value{
@@ -2151,7 +2151,7 @@ export default function GlobalPusulaBand({
           text-overflow:ellipsis!important;
           white-space:nowrap!important;
           color:#a9b8ad!important;
-          font:650 8px/1 Inter,sans-serif!important;
+          font:650 12px/1 Inter,sans-serif!important;
           font-style:normal!important;
         }
 
@@ -2175,13 +2175,13 @@ export default function GlobalPusulaBand({
 
         .tp-global-points-copy small{
           color:#9ead9f!important;
-          font:600 8px/1 Inter,sans-serif!important;
+          font:600 12px/1 Inter,sans-serif!important;
         }
 
         .tp-global-points-copy strong{
           margin-top:4px!important;
           color:#f1f4ee!important;
-          font:800 12px/1 Inter,sans-serif!important;
+          font:800 13px/1 Inter,sans-serif!important;
         }
 
         .tp-3d-location-icon,
@@ -2417,7 +2417,7 @@ export default function GlobalPusulaBand({
           padding-right:38px!important;
           color:#68727d!important;
           font-family:Inter,sans-serif!important;
-          font-size:9px!important;
+          font-size:12.5px!important;
           font-weight:800!important;
           letter-spacing:.12em!important;
           text-transform:uppercase!important;
@@ -2462,7 +2462,7 @@ export default function GlobalPusulaBand({
           color:#ffffff!important;
           -webkit-text-fill-color:#ffffff!important;
           font-family:Inter,sans-serif!important;
-          font-size:12px!important;
+          font-size:13px!important;
           font-weight:700!important;
           cursor:pointer!important;
           box-shadow:inset 0 1px 0 rgba(255,255,255,.025)!important;
@@ -2550,7 +2550,7 @@ export default function GlobalPusulaBand({
 
           .tp-depot-pusula-card p,
           .tp-interactive-pusula-card p{
-            font-size:12px!important;
+            font-size:13px!important;
           }
 
           .tp-depot-pusula-actions{
@@ -2567,7 +2567,7 @@ export default function GlobalPusulaBand({
             max-width:92px!important;
             color:#b08a43!important;
             -webkit-text-fill-color:#b08a43!important;
-            font-size:9px!important;
+            font-size:12.5px!important;
             font-weight:850!important;
             line-height:1!important;
             letter-spacing:.075em!important;
@@ -2592,10 +2592,10 @@ export default function GlobalPusulaBand({
             align-items:flex-start!important;
             gap:2px!important;
           }
-          .tp-global-weather-copy strong{font-size:10.5px!important;}
+          .tp-global-weather-copy strong{font-size:13px!important;}
           .tp-global-weather-copy em{
             max-width:48px!important;
-            font-size:6.5px!important;
+            font-size:12px!important;
           }
           .tp-3d-location-icon{width:19px!important;height:19px!important;}
           .tp-global-points-glass{
@@ -2605,7 +2605,7 @@ export default function GlobalPusulaBand({
             gap:2px!important;
           }
           .tp-global-points-copy small{display:none!important;}
-          .tp-global-points-copy strong{font-size:10px!important;}
+          .tp-global-points-copy strong{font-size:12.5px!important;}
           .tp-global-points-copy strong{white-space:nowrap!important;}
           .tp-global-points-unit{display:none!important;}
           .tp-3d-star{width:21px!important;height:21px!important;}
@@ -2614,7 +2614,7 @@ export default function GlobalPusulaBand({
 
         @media(max-width:380px){
           .tp-global-page-left{max-width:126px!important;}
-          .tp-global-page-title{max-width:76px!important;font-size:8px!important;}
+          .tp-global-page-title{max-width:76px!important;font-size:12px!important;}
           .tp-global-weather-glass{min-width:78px!important;width:78px!important;}
           .tp-global-points-glass{min-width:49px!important;}
         }

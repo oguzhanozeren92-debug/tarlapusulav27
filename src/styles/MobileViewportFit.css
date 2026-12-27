@@ -123,7 +123,7 @@
   body .tp-plan-gate-billing button {
     min-width: 0;
     padding-inline: 12px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   body .tp-plan-gate-cards {
@@ -136,7 +136,7 @@
 
   body .tp-plan-card li,
   body .tp-plan-card-action {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   /* Four-column / 590px comparison tables never fit a narrow phone.
@@ -160,7 +160,7 @@
     grid-column: 1 / -1;
     padding: 10px 9px;
     text-align: left !important;
-    font-size: 12px;
+    font-size: 13px;
     background: #f6f7f8;
     overflow-wrap: anywhere;
   }
@@ -168,7 +168,7 @@
   body .tp-plan-gate-compare-row > :not(:first-child) {
     min-width: 0;
     padding: 8px 5px 10px;
-    font-size: 12px;
+    font-size: 13px;
     overflow-wrap: anywhere;
   }
 
@@ -178,7 +178,7 @@
     display: block;
     margin-bottom: 5px;
     color: #59636d;
-    font-size: 10px;
+    font-size: 12.5px;
     font-weight: 750;
   }
 
@@ -197,7 +197,7 @@
   body .tp-plan-gate-note,
   body .tp-plan-gate-legal button,
   body .tp-plan-gate-message {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.45;
   }
 }

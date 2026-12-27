@@ -127,7 +127,7 @@ const CSS = String.raw`
   align-items: center;
   gap: 6px;
   color: rgba(133, 183, 146, .92);
-  font-size: 7.5px;
+  font-size: 12px;
   line-height: 1;
   font-weight: 900;
   letter-spacing: .085em;
@@ -165,7 +165,7 @@ const CSS = String.raw`
   border: 1px solid rgba(166, 183, 171, .12);
   background: rgba(166, 183, 171, .04);
   color: rgba(196, 209, 199, .68);
-  font-size: 6.4px;
+  font-size: 12px;
   line-height: 1;
   font-weight: 900;
   font-style: normal;
@@ -201,7 +201,7 @@ const CSS = String.raw`
   overflow: visible;
   display: block;
   color: rgba(232, 239, 233, .93);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.32;
   font-weight: 690;
 }
@@ -223,7 +223,7 @@ const CSS = String.raw`
   border-radius: 999px;
   background: rgba(148, 163, 184, .10);
   color: rgba(224, 232, 226, .82);
-  font-size: 7px;
+  font-size: 12px;
   line-height: 1;
   font-weight: 820;
   white-space: nowrap;
@@ -265,7 +265,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   border-radius: 7px;
   background: transparent;
   font: inherit;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   transition:
@@ -373,7 +373,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
 .tp-home-map-why-head small {
   display: block;
   color: rgba(142, 187, 153, .82);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -406,7 +406,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   margin: 0;
   padding-left: 17px;
   color: rgba(217, 229, 220, .78);
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -421,7 +421,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   border: 1px solid rgba(105, 139, 114, .11);
   background: rgba(105, 139, 114, .035);
   color: rgba(216, 230, 219, .78);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -434,7 +434,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   background: rgba(18, 61, 33, .35);
   color: #c7e9cf;
   text-align: left;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -456,13 +456,13 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
 
 .tp-home-map-why-layers-title strong {
   color: rgba(231, 239, 233, .90);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 900;
 }
 
 .tp-home-map-why-layers-title span {
   color: rgba(151, 169, 156, .48);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -506,7 +506,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   border: 1px solid rgba(105, 139, 114, .12);
   background: rgba(8, 24, 13, .70);
   color: rgba(142, 187, 153, .88);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .tp-home-map-why-layer-copy {
@@ -517,7 +517,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   display: block;
   overflow: hidden;
   color: rgba(232, 240, 234, .92);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 850;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -528,7 +528,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   margin-top: 3px;
   overflow: hidden;
   color: rgba(181, 198, 185, .58);
-  font-size: 7.2px;
+  font-size: 12px;
   line-height: 1.28;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -542,7 +542,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   border-radius: 999px;
   border: 1px solid rgba(166, 183, 171, .11);
   color: rgba(190, 205, 194, .68);
-  font-size: 6px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: .045em;
   text-transform: uppercase;
@@ -595,7 +595,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   }
 
   .tp-home-map-pusula-text {
-    font-size: 10px;
+    font-size: 12.5px;
   }
 
   .tp-home-map-pusula-actions {
@@ -607,7 +607,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   .tp-home-map-pusula-actions button {
     min-height: 23px;
     padding: 0 5px;
-    font-size: 7.8px;
+    font-size: 12px;
   }
 }
 
@@ -656,7 +656,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
 
 .tp-home-map-pusula-text{
   color:#151b24!important;
-  font-size:10px!important;
+  font-size:12.5px!important;
   line-height:1.28!important;
   font-weight:690!important;
   margin-top:4px!important;
@@ -678,7 +678,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   border-color:#d8dde3!important;
   background:#edf0f3!important;
   color:#344054!important;
-  font-size:6.8px!important;
+  font-size:12px!important;
 }
 
 .tp-home-map-pusula-metric.source{
@@ -780,12 +780,12 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
 
 .tp-home-map-pusula-kicker{
   gap:5px!important;
-  font-size:7px!important;
+  font-size:12px!important;
 }
 
 .tp-home-map-pusula-text{
   margin:3px 0 0!important;
-  font-size:9.8px!important;
+  font-size:12.5px!important;
   line-height:1.24!important;
   font-weight:690!important;
 }
@@ -808,7 +808,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
 .tp-home-map-pusula-actions button{
   min-height:21px!important;
   padding:0 5px!important;
-  font-size:7px!important;
+  font-size:12px!important;
   border-radius:6px!important;
 }
 
@@ -841,7 +841,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
 
   .tp-home-map-pusula-actions button{
     min-height:20px!important;
-    font-size:6.8px!important;
+    font-size:12px!important;
   }
 }
 
@@ -906,7 +906,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   align-items:center!important;
   gap:4px!important;
   color:#111827!important;
-  font-size:6.7px!important;
+  font-size:12px!important;
   line-height:1!important;
   font-weight:900!important;
 }
@@ -923,7 +923,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   min-height:14px!important;
   margin-left:0!important;
   padding:0 4px!important;
-  font-size:6px!important;
+  font-size:12px!important;
   border-color:#d7dce2!important;
   background:#eef1f3!important;
   color:#4b5563!important;
@@ -933,7 +933,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   margin:3px 0 0!important;
   max-width:100%!important;
   color:#171c24!important;
-  font-size:9.4px!important;
+  font-size:12.5px!important;
   line-height:1.22!important;
   font-weight:680!important;
 }
@@ -963,7 +963,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   border-radius:6px!important;
   background:transparent!important;
   color:#4b5563!important;
-  font-size:6.8px!important;
+  font-size:12px!important;
   line-height:1!important;
   box-shadow:none!important;
 }
@@ -987,7 +987,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   display:block!important;
   margin-top:3px!important;
   color:#7b4a52!important;
-  font-size:7px!important;
+  font-size:12px!important;
   line-height:1.2!important;
 }
 
@@ -1009,7 +1009,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   }
 
   .tp-home-map-pusula-text{
-    font-size:9.2px!important;
+    font-size:12.5px!important;
     line-height:1.2!important;
   }
 
@@ -1026,7 +1026,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
     min-height:19px!important;
     height:19px!important;
     padding:0 4px!important;
-    font-size:6.5px!important;
+    font-size:12px!important;
   }
 
   .tp-home-map-pusula-refresh{
@@ -1095,7 +1095,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
     inset 0 -1px 0 rgba(15,23,42,.04)!important;
 
   color:#293340!important;
-  font-size:8.6px!important;
+  font-size:12px!important;
   line-height:1.12!important;
   font-weight:800!important;
   text-align:center!important;
@@ -1137,13 +1137,13 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   display:inline-block!important;
   width:11px!important;
   flex:0 0 11px!important;
-  font-size:11px!important;
+  font-size:13px!important;
   line-height:1!important;
 }
 
 .tp-home-map-pusula-refresh-label{
   display:inline!important;
-  font-size:8.6px!important;
+  font-size:12px!important;
   line-height:1!important;
   font-weight:850!important;
 }
@@ -1189,7 +1189,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
     width:100%!important;
     min-height:24px!important;
     padding:5px 5px!important;
-    font-size:8.3px!important;
+    font-size:12px!important;
     line-height:1.1!important;
   }
 
@@ -1200,7 +1200,7 @@ html body .tp-v1 .tp-home-map-pusula-metric.source {
   }
 
   .tp-home-map-pusula-refresh-label{
-    font-size:8.3px!important;
+    font-size:12px!important;
   }
 
   .tp-home-map-pusula-show{

@@ -449,7 +449,7 @@ body .soil-page :is(.soil-hero,.soil-card,.soil-ai,.soil-history,
   html body .tp-premium-drawer .tp-premium-points-opd span:not(.tp-premium-points-opd-emblem),
   html body .tp-premium-drawer .tp-premium-points-opd strong,
   html body .tp-premium-drawer .tp-premium-points-opd i { color: #26313c !important; }
-  html body .tp-premium-drawer .tp-premium-points-opd span:not(.tp-premium-points-opd-emblem) { font-size: 11px !important; }
+  html body .tp-premium-drawer .tp-premium-points-opd span:not(.tp-premium-points-opd-emblem) { font-size: 13px !important; }
   html body .tp-premium-drawer .tp-premium-drawer-logout {
     background: #e9edf1 !important;
     border-color: #d5dde4 !important;
@@ -562,9 +562,9 @@ body .soil-page :is(.soil-hero,.soil-card,.soil-ai,.soil-history,
     html body .tp-wxr-page .tp-wxr-temp { font-size: 36px !important; }
     html body .tp-wxr-page .tp-wxr-current-copy h2 { font-size: 14px !important; margin: 3px 0 7px !important; }
     html body .tp-wxr-page .tp-wxr-impact-message { min-height: 0 !important; margin-top: 9px !important; grid-template-columns: 40px minmax(0,1fr) !important; }
-    html body .tp-wxr-page .tp-wxr-impact-message p { font: 500 12px/1.4 Inter,system-ui,sans-serif !important; }
-    html body .tp-wxr-page .tp-wxr-risks div { grid-template-columns: minmax(0,1fr) auto auto !important; font-size: 12px !important; }
-    html body .tp-wxr-page .tp-wxr-detail-btn { font-size: 12px !important; }
+    html body .tp-wxr-page .tp-wxr-impact-message p { font: 500 13px/1.4 Inter,system-ui,sans-serif !important; }
+    html body .tp-wxr-page .tp-wxr-risks div { grid-template-columns: minmax(0,1fr) auto auto !important; font-size: 13px !important; }
+    html body .tp-wxr-page .tp-wxr-detail-btn { font-size: 13px !important; }
   }
   
   /* Reuse the drawer's original artwork as a monochrome layer behind solid menu rows. */
@@ -622,9 +622,9 @@ body .soil-page :is(.soil-hero,.soil-card,.soil-ai,.soil-history,
     color: #1f2933 !important;
     font-size: 17px !important;
   }
-  html body .tp-v1 .tp-home-forecast-heading > span { font-size: 12px !important; font-weight: 750 !important; }
+  html body .tp-v1 .tp-home-forecast-heading > span { font-size: 13px !important; font-weight: 750 !important; }
   html body .tp-v1 .tp-home-forecast-day strong { font-size: 21px !important; }
-  html body .tp-v1 .tp-home-forecast-day :is(span,small) { font-size: 11px !important; color: #4f5c69 !important; }
+  html body .tp-v1 .tp-home-forecast-day :is(span,small) { font-size: 13px !important; color: #4f5c69 !important; }
   
   /* TarlaPusula ana arka planı — Supabase Storage / monokrom parseller */
   html body .tp-v1 {

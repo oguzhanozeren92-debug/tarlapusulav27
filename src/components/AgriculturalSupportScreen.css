@@ -59,7 +59,7 @@
   display: block;
   margin-top: 3px;
   color: var(--tp-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .tp-support-main {
@@ -110,7 +110,7 @@
   border-radius: var(--tp-radius-pill);
   color: var(--tp-gold);
   background: rgba(210, 177, 111, .05);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -270,7 +270,7 @@
   border-radius: var(--tp-radius-pill);
   background: rgba(166, 207, 160, .06);
   color: var(--tp-green);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -549,7 +549,7 @@
 .tp-support-story-tag.subtle {
   min-height: 24px;
   padding: 0 10px;
-  font-size: 9px;
+  font-size: 12.5px;
 }
 
 .tp-support-story-copy h3 {
@@ -789,7 +789,7 @@
   border-top: 1px solid rgba(216, 121, 111, .16);
   padding-top: 10px;
   color: var(--tp-danger);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tp-support-check-grid {
@@ -850,7 +850,7 @@
   display: block;
   margin-top: 4px;
   color: var(--tp-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -1218,7 +1218,7 @@
     background: transparent;
     color: var(--tp-text-soft);
     font: inherit;
-    font-size: 10px;
+    font-size: 12.5px;
   }
 
   .tp-support-bottom-nav > button span {
@@ -1297,7 +1297,7 @@
 
 .tp-support-calculator-head small {
   color: var(--tp-gold);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -1400,7 +1400,7 @@
 .tp-support-hero-head--compact small{
   min-height:22px;
   padding:0 10px;
-  font-size:8px;
+  font-size:12px;
 }
 
 .tp-support-hero-head--compact h1{
@@ -1460,7 +1460,7 @@
 .tp-support-feature-actions button:first-child{
   min-height:42px;
   padding:0 14px;
-  font-size:12px;
+  font-size:13px;
 }
 
 .tp-support-round-arrow{
@@ -1498,13 +1498,13 @@
 
 .tp-support-story-copy small{
   margin-top:5px;
-  font-size:12px;
+  font-size:13px;
 }
 
 .tp-support-story-tag.subtle{
   min-height:20px;
   padding:0 8px;
-  font-size:7.5px;
+  font-size:12px;
 }
 
 .tp-support-round-arrow.small{
@@ -1548,7 +1548,7 @@
   padding: 10px 12px;
   background: rgba(166, 207, 160, .05);
   color: var(--tp-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tp-support-news-status.is-error {
@@ -1679,7 +1679,7 @@
   gap: 8px;
   margin-top: 14px;
   color: var(--tp-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tp-support-news-source-line strong {
@@ -1783,7 +1783,7 @@
 
 .tp-support-empty-feed > small {
   color: var(--tp-gold);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -1832,7 +1832,7 @@
   background:transparent;
   color:var(--tp-muted);
   font-family:var(--tp-font-ui);
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.13em;
 }
@@ -1851,7 +1851,7 @@
   margin:5px 0 0;
   color:var(--tp-muted);
   font-family:var(--tp-font-ui);
-  font-size:11px;
+  font-size:13px;
   line-height:1.35;
 }
 
@@ -1874,7 +1874,7 @@
   padding:0 12px;
   border-radius:13px;
   font-family:var(--tp-font-ui);
-  font-size:11px;
+  font-size:13px;
   font-weight:700;
   line-height:1.15;
   white-space:normal;
@@ -1906,7 +1906,7 @@
 .tp-support-news-rail-head small{
   display:block;
   color:var(--tp-muted);
-  font-size:7px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.12em;
 }
@@ -1922,7 +1922,7 @@
 
 .tp-support-news-rail-head > span{
   color:var(--tp-muted);
-  font-size:8px;
+  font-size:12px;
   white-space:nowrap;
 }
 
@@ -2006,7 +2006,7 @@
   border-color:rgba(255,255,255,.35);
   background:rgba(255,255,255,.90);
   color:#20252b;
-  font-size:6.5px;
+  font-size:12px;
   letter-spacing:.10em;
 }
 
@@ -2030,7 +2030,7 @@
   margin-top:5px;
   color:rgba(255,255,255,.78);
   font-family:var(--tp-font-ui);
-  font-size:8px;
+  font-size:12px;
 }
 
 /* Haber detayı da uygulamanın modern sans tipografisini kullanır. */
@@ -2075,7 +2075,7 @@
 
 .tp-support-calculator-head small{
   font-family:var(--tp-font-ui);
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.13em;
 }
@@ -2092,7 +2092,7 @@
 .tp-support-calculator-head p{
   margin:5px 0 0;
   font-family:var(--tp-font-ui);
-  font-size:11px;
+  font-size:13px;
   line-height:1.4;
 }
 
@@ -2136,7 +2136,7 @@
   .tp-support-global-tabs button{
     min-height:40px;
     padding:0 10px;
-    font-size:10px;
+    font-size:12.5px;
   }
 
   .tp-support-news-rail-head > span{
@@ -2167,7 +2167,7 @@
   .tp-support-calculator-head > button{
     min-height:38px;
     padding:0 12px;
-    font-size:10px;
+    font-size:12.5px;
   }
 
   .tp-support-summary-top strong{
@@ -2267,7 +2267,7 @@
 
   .tp-support-news-card-copy small{
     margin-top:7px;
-    font-size:10px;
+    font-size:12.5px;
   }
 }
 

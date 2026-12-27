@@ -21,7 +21,7 @@
 .tp-home-data-status-heading small {
   overflow: hidden;
   color: #9ba89a;
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -42,9 +42,9 @@
 }
 .tp-home-data-dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
 .tp-home-data-dialog-head { display: flex; justify-content: space-between; gap: 12px; padding: 22px 20px 17px; }
-.tp-home-data-dialog-head small { color: #75d796; font-size: 10px; letter-spacing: .12em; }
+.tp-home-data-dialog-head small { color: #75d796; font-size: 12.5px; letter-spacing: .12em; }
 .tp-home-data-dialog-head h2 { margin: 5px 0 3px; color: #f1e6d2; font: 500 25px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-.tp-home-data-dialog-head p { margin: 0; color: #9bac9d; font-size: 12px; }
+.tp-home-data-dialog-head p { margin: 0; color: #9bac9d; font-size: 13px; }
 .tp-home-data-dialog-head button {
   flex: 0 0 34px;
   width: 34px;
@@ -69,7 +69,7 @@
   background: transparent;
   color: inherit;
   text-align: left;
-  font-size: 11px;
+  font-size: 13px;
   cursor: pointer;
 }
 .tp-home-data-status-row:focus-visible { outline: 2px solid #65da89; outline-offset: -2px; }
@@ -81,7 +81,7 @@
 .tp-home-data-status-dot.is-ready { background: #4ad179; box-shadow: 0 0 8px rgba(74, 209, 121, .45); }
 .tp-home-data-status-dot.is-loading { background: #77b5ca; }
 .tp-home-data-status-dot.is-error { background: #ef7474; }
-.tp-home-data-status-list p { margin: 11px 0 0; color: #9bac9d; font-size: 11px; }
+.tp-home-data-status-list p { margin: 11px 0 0; color: #9bac9d; font-size: 13px; }
 @media (min-width: 640px) {
   .tp-today > .tp-home-data-dialog { inset: 0; margin: auto; border-radius: 24px; }
 }

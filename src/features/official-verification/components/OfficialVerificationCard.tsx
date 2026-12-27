@@ -27,13 +27,13 @@ const CSS = String.raw`
   display:block;
   margin-bottom:3px;
   color:#68727d;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:900;
   letter-spacing:.1em;
 }
 .tp-official-verification-title{
   color:#111820;
-  font-size:12px;
+  font-size:13px;
   font-weight:900;
   line-height:1.3;
 }
@@ -44,7 +44,7 @@ const CSS = String.raw`
   border-radius:999px;
   background:#f4f5f6;
   color:#353e47;
-  font-size:8px;
+  font-size:12px;
   font-weight:900;
 }
 .tp-official-verification-chip.is-verified{
@@ -55,7 +55,7 @@ const CSS = String.raw`
 .tp-official-verification p{
   margin:9px 0 0;
   color:#5f6974;
-  font-size:11px;
+  font-size:13px;
   line-height:1.5;
 }
 .tp-official-verification-meta{
@@ -69,7 +69,7 @@ const CSS = String.raw`
   border-radius:999px;
   background:#f4f5f6;
   color:#66717b;
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
 }
 .tp-official-verification-proof{
@@ -82,7 +82,7 @@ const CSS = String.raw`
 .tp-official-verification-proof strong{
   display:block;
   color:#111820;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:900;
 }
 .tp-official-verification-proof dl{
@@ -94,7 +94,7 @@ const CSS = String.raw`
 .tp-official-verification-proof dt,
 .tp-official-verification-proof dd{
   margin:0;
-  font-size:8.5px;
+  font-size:12px;
   line-height:1.35;
 }
 .tp-official-verification-proof dt{color:#68727d}
@@ -111,7 +111,7 @@ const CSS = String.raw`
   border-radius:10px;
   background:#f4f5f6;
   color:#47515a;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:750;
   line-height:1.45;
 }
@@ -128,7 +128,7 @@ const CSS = String.raw`
   background:#111820;
   color:#fff!important;
   text-decoration:none;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:900;
 }
 `;

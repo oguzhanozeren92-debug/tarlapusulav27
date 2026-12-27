@@ -2893,10 +2893,10 @@ export default function UnifiedMapScreen({
         }
         .tp-unified-map-page .maplibregl-ctrl-group:not(.tp-map-compass){
           overflow:hidden;
-          border:1px solid rgba(34,197,94,.32)!important;
+          border:1px solid #dfe3e7!important;
           border-radius:12px!important;
-          background:rgba(4,13,6,.88)!important;
-          box-shadow:0 10px 24px rgba(0,0,0,.28),0 0 16px rgba(34,197,94,.08)!important;
+          background:#fff!important;
+          box-shadow:0 4px 14px rgba(0,0,0,.14)!important;
           backdrop-filter:blur(12px);
           -webkit-backdrop-filter:blur(12px);
         }
@@ -2904,13 +2904,13 @@ export default function UnifiedMapScreen({
           width:38px!important;
           height:38px!important;
           background:transparent!important;
-          color:#d9fbe4!important;
+          color:#171a1f!important;
         }
         .tp-unified-map-page .maplibregl-ctrl-group:not(.tp-map-compass) button + button{
-          border-top:1px solid rgba(34,197,94,.16)!important;
+          border-top:1px solid #dfe3e7!important;
         }
         .tp-unified-map-page .maplibregl-ctrl-icon{
-          filter:invert(92%) sepia(14%) saturate(410%) hue-rotate(84deg) brightness(105%);
+          filter:none;
           opacity:.88;
         }
         .tp-unified-map-page .maplibregl-canvas{outline:none;}
@@ -2997,7 +2997,7 @@ export default function UnifiedMapScreen({
           border:1px solid rgba(194,255,245,.5);
           background:rgba(4,20,20,.82);
           color:#d9fff9;
-          font:850 11px/1.3 Inter,system-ui,sans-serif;
+          font:850 13px/1.3 Inter,system-ui,sans-serif;
           letter-spacing:.1em;
           box-shadow:0 0 17px rgba(118,242,228,.17);
           animation:tpSatelliteScanLabel var(--tp-scan-duration) ease-out both;
@@ -3015,7 +3015,7 @@ export default function UnifiedMapScreen({
           min-height:100svh!important;
           border-radius:0!important;
           overflow:hidden!important;
-          background:#020804!important;
+          background:#0b0d0f!important;
         }
         .tp-unified-map-stage.is-fullscreen > div:first-child{
           height:100svh!important;
@@ -3048,7 +3048,7 @@ export default function UnifiedMapScreen({
           place-items:center;
           border:1px solid rgba(255,255,255,.22);
           border-radius:12px;
-          background:rgba(4,13,6,.92);
+          background:#0b0d0f;
           color:#fff;
           font:850 18px/1 Inter,system-ui,sans-serif;
           box-shadow:0 10px 26px rgba(0,0,0,.28);
@@ -3072,11 +3072,11 @@ export default function UnifiedMapScreen({
           width:max-content;
           max-width:100%;
           padding:7px 10px;
-          border:1px solid rgba(34,197,94,.34);
+          border:1px solid #dfe3e7;
           border-radius:10px;
-          background:rgba(4,13,6,.92);
-          color:#eaffef;
-          font:850 8.5px/1.2 Inter,system-ui,sans-serif;
+          background:#fff;
+          color:#171a1f;
+          font:850 12px/1.2 Inter,system-ui,sans-serif;
           letter-spacing:.06em;
           box-shadow:0 8px 20px rgba(0,0,0,.25);
           backdrop-filter:blur(10px);
@@ -3087,9 +3087,9 @@ export default function UnifiedMapScreen({
           grid-template-columns:38px minmax(0,1fr);
           gap:9px;
           padding:10px 11px;
-          border:1px solid rgba(34,197,94,.34);
+          border:1px solid #dfe3e7;
           border-radius:13px;
-          background:rgba(4,13,6,.90);
+          background:#fff;
           box-shadow:0 10px 28px rgba(0,0,0,.28);
           backdrop-filter:blur(12px);
           -webkit-backdrop-filter:blur(12px);
@@ -3097,8 +3097,8 @@ export default function UnifiedMapScreen({
         .tp-stage-overlay-stack .tp-stage-pusula-kicker{
           display:block;
           margin-bottom:3px;
-          color:rgba(167,243,208,.50);
-          font:850 7px/1.2 Inter,system-ui,sans-serif;
+          color:#4b545e;
+          font:850 12px/1.2 Inter,system-ui,sans-serif;
           letter-spacing:.12em;
         }
         .tp-stage-parcel-status{
@@ -3599,8 +3599,8 @@ const styles: Record<string, CSSProperties> = {
   page: {
     minHeight: '100vh',
     background:
-      'radial-gradient(circle at 50% -10%,rgba(34,197,94,.07),transparent 28%),#020804',
-    color: '#eaf7ee',
+      '#f5f6f7',
+    color: '#171a1f',
     fontFamily: FONT,
     paddingBottom: 34,
   },
@@ -3610,9 +3610,9 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: 14,
     padding: '14px 22px',
-    borderBottom: '1px solid #1e3a24',
-    background: 'rgba(4,13,6,.94)',
-    boxShadow: '0 10px 30px rgba(0,0,0,.24)',
+    borderBottom: '1px solid #dfe3e7',
+    background: '#fff',
+    boxShadow: 'none',
     backdropFilter: 'blur(18px)',
   },
   back: {
@@ -3620,19 +3620,19 @@ const styles: Record<string, CSSProperties> = {
     height: 44,
     flex: '0 0 auto',
     borderRadius: 14,
-    border: '1px solid rgba(34,197,94,.28)',
-    background: '#061308',
-    color: '#d9fbe4',
+    border: '1px solid #dfe3e7',
+    background: '#fff',
+    color: '#171a1f',
     fontSize: 19,
     cursor: 'pointer',
-    boxShadow: '0 0 16px rgba(34,197,94,.08),inset 0 1px rgba(255,255,255,.025)',
+    boxShadow: 'none',
   },
   headerCopy: { minWidth: 0 },
   eyebrow: {
-    fontSize: 9,
+    fontSize: 12.5,
     fontWeight: 850,
-    letterSpacing: '.16em',
-    color: '#a7f3d0',
+    letterSpacing: '.02em',
+    color: '#4b545e',
     textTransform: 'uppercase',
   },
   pageTitle: {
@@ -3640,15 +3640,15 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: DISPLAY,
     fontSize: 27,
     lineHeight: 1.08,
-    fontWeight: 650,
-    color: '#f1f5f9',
+    fontWeight: 850,
+    color: '#171a1f',
     letterSpacing: '-.02em',
   },
   headerSub: {
     marginTop: 4,
     overflow: 'hidden',
-    color: 'rgba(167,243,208,.48)',
-    fontSize: 10,
+    color: '#4b545e',
+    fontSize: 12.5,
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
@@ -3656,32 +3656,32 @@ const styles: Record<string, CSSProperties> = {
     marginLeft: 'auto',
     minWidth: 132,
     padding: '9px 12px',
-    border: '1px solid rgba(34,197,94,.34)',
+    border: '1px solid #dfe3e7',
     borderRadius: 14,
-    background: 'rgba(6,19,8,.84)',
-    boxShadow: '0 0 18px rgba(34,197,94,.10),inset 0 1px rgba(255,255,255,.025)',
+    background: '#fff',
+    boxShadow: 'none',
   },
   healthScoreLabel: {
     display: 'block',
-    color: 'rgba(167,243,208,.55)',
-    fontSize: 7.5,
+    color: '#4b545e',
+    fontSize: 12,
     fontWeight: 850,
-    letterSpacing: '.13em',
+    letterSpacing: '.02em',
   },
   healthScoreRow: { display: 'flex', alignItems: 'center', gap: 7, marginTop: 2 },
-  healthScoreValue: { color: '#f1f5f9', fontSize: 18, lineHeight: 1, fontWeight: 850 },
+  healthScoreValue: { color: '#171a1f', fontSize: 18, lineHeight: 1, fontWeight: 850 },
   healthScoreDot: {
     width: 7,
     height: 7,
     borderRadius: '50%',
     background: '#22c55e',
-    boxShadow: '0 0 9px rgba(34,197,94,.8)',
+    boxShadow: 'none',
   },
   healthScoreHint: {
     display: 'block',
     marginTop: 4,
-    color: 'rgba(167,243,208,.46)',
-    fontSize: 7.5,
+    color: '#4b545e',
+    fontSize: 12,
   },
   main: { display: 'grid', gap: 12, paddingTop: 12 },
 
@@ -3694,59 +3694,59 @@ const styles: Record<string, CSSProperties> = {
   },
   contextControl: { display: 'grid', gap: 5 },
   controlLabel: {
-    fontSize: 8,
+    fontSize: 12,
     fontWeight: 850,
-    letterSpacing: '.13em',
-    color: 'rgba(167,243,208,.42)',
+    letterSpacing: '.02em',
+    color: '#4b545e',
     textTransform: 'uppercase',
   },
   contextSelect: {
     minWidth: 210,
     height: 38,
-    border: '1px solid #1e3a24',
+    border: '1px solid #dfe3e7',
     borderRadius: 11,
     padding: '0 11px',
-    background: 'rgba(6,19,8,.88)',
-    color: '#eaf7ee',
+    background: '#fff',
+    color: '#171a1f',
     fontFamily: FONT,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: 680,
     outline: 'none',
   },
   contextSelectSmall: {
     minWidth: 120,
     height: 38,
-    border: '1px solid #1e3a24',
+    border: '1px solid #dfe3e7',
     borderRadius: 11,
     padding: '0 10px',
-    background: 'rgba(6,19,8,.88)',
-    color: '#eaf7ee',
+    background: '#fff',
+    color: '#171a1f',
     fontFamily: FONT,
-    fontSize: 10,
+    fontSize: 12.5,
     fontWeight: 680,
     outline: 'none',
   },
   refresh: {
     minHeight: 38,
-    border: '1px solid rgba(34,197,94,.34)',
+    border: '1px solid #dfe3e7',
     borderRadius: 11,
     padding: '0 13px',
-    background: 'linear-gradient(180deg,rgba(8,54,25,.88),rgba(5,31,14,.9))',
-    color: '#c9f9d7',
+    background: '#0b0d0f',
+    color: '#fff',
     fontFamily: FONT,
-    fontSize: 10,
+    fontSize: 12.5,
     fontWeight: 850,
     cursor: 'pointer',
-    boxShadow: '0 0 14px rgba(34,197,94,.10)',
+    boxShadow: 'none',
   },
 
   layerPanel: {
     margin: '0 22px',
     overflow: 'hidden',
-    border: '1px solid #1e3a24',
+    border: '1px solid #dfe3e7',
     borderRadius: 16,
-    background: 'rgba(6,19,8,.82)',
-    boxShadow: '0 0 18px rgba(34,197,94,.07)',
+    background: '#fff',
+    boxShadow: 'none',
     backdropFilter: 'blur(16px)',
   },
   groupTabs: {
@@ -3754,7 +3754,7 @@ const styles: Record<string, CSSProperties> = {
     gridTemplateColumns: 'repeat(4,minmax(0,1fr))',
     gap: 4,
     padding: 5,
-    borderBottom: '1px solid rgba(30,58,36,.75)',
+    borderBottom: '1px solid #dfe3e7',
   },
   groupTab: {
     minHeight: 48,
@@ -3765,33 +3765,33 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    color: 'rgba(203,219,208,.48)',
+    color: '#4b545e',
     fontFamily: FONT,
-    fontSize: 10,
+    fontSize: 12.5,
     fontWeight: 800,
     cursor: 'pointer',
   },
   groupTabActive: {
-    borderColor: 'rgba(34,197,94,.42)',
-    background: 'linear-gradient(180deg,rgba(16,75,35,.88),rgba(7,43,20,.92))',
-    color: '#f0fff4',
-    boxShadow: '0 0 18px rgba(34,197,94,.17),inset 0 1px rgba(255,255,255,.035)',
+    borderColor: '#0b0d0f',
+    background: '#0b0d0f',
+    color: '#fff',
+    boxShadow: 'none',
   },
   groupIcon: {
     width: 25,
     height: 25,
     display: 'grid',
     placeItems: 'center',
-    border: '1px solid rgba(30,58,36,.92)',
+    border: '1px solid #dfe3e7',
     borderRadius: 8,
-    background: '#020804',
-    color: 'rgba(167,243,208,.45)',
+    background: '#eef1f4',
+    color: '#4b545e',
     fontSize: 13,
   },
   groupIconActive: {
-    borderColor: 'rgba(34,197,94,.46)',
-    color: '#86efac',
-    boxShadow: '0 0 10px rgba(34,197,94,.20)',
+    borderColor: '#0b0d0f',
+    color: '#fff',
+    boxShadow: 'none',
   },
   layerChipRow: {
     minHeight: 47,
@@ -3805,40 +3805,40 @@ const styles: Record<string, CSSProperties> = {
   layerChip: {
     minHeight: 31,
     flex: '0 0 auto',
-    border: '1px solid rgba(30,58,36,.92)',
+    border: '1px solid #dfe3e7',
     borderRadius: 9,
     padding: '0 11px',
-    background: 'rgba(2,8,4,.62)',
-    color: 'rgba(203,219,208,.55)',
+    background: '#fff',
+    color: '#4b545e',
     fontFamily: FONT,
-    fontSize: 8.7,
+    fontSize: 12,
     fontWeight: 780,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
   },
   layerChipActive: {
-    borderColor: 'rgba(34,197,94,.55)',
-    background: 'linear-gradient(180deg,rgba(25,93,44,.92),rgba(9,54,25,.95))',
-    color: '#f0fff4',
-    boxShadow: '0 0 14px rgba(34,197,94,.22)',
+    borderColor: '#0b0d0f',
+    background: '#0b0d0f',
+    color: '#fff',
+    boxShadow: 'none',
   },
   layerChipActiveCyan: {
-    borderColor: 'rgba(6,182,212,.58)',
-    background: 'linear-gradient(180deg,rgba(8,75,88,.88),rgba(4,46,55,.94))',
-    color: '#cffafe',
-    boxShadow: '0 0 14px rgba(6,182,212,.18)',
+    borderColor: '#0b0d0f',
+    background: '#0b0d0f',
+    color: '#fff',
+    boxShadow: 'none',
   },
   layerChipActiveAmber: {
-    borderColor: 'rgba(245,158,11,.56)',
-    background: 'linear-gradient(180deg,rgba(100,61,8,.88),rgba(58,35,4,.94))',
-    color: '#fef3c7',
-    boxShadow: '0 0 14px rgba(245,158,11,.16)',
+    borderColor: '#0b0d0f',
+    background: '#0b0d0f',
+    color: '#fff',
+    boxShadow: 'none',
   },
   layerChipActiveCrimson: {
-    borderColor: 'rgba(239,68,68,.52)',
-    background: 'linear-gradient(180deg,rgba(92,31,31,.88),rgba(50,17,17,.94))',
-    color: '#fee2e2',
-    boxShadow: '0 0 14px rgba(239,68,68,.14)',
+    borderColor: '#0b0d0f',
+    background: '#0b0d0f',
+    color: '#fff',
+    boxShadow: 'none',
   },
   layerChipDisabled: {
     opacity: .28,
@@ -3847,23 +3847,23 @@ const styles: Record<string, CSSProperties> = {
   },
   depthSelect: {
     minHeight: 31,
-    border: '1px solid rgba(245,158,11,.30)',
+    border: '1px solid #f1dcae',
     borderRadius: 9,
     padding: '0 9px',
-    background: 'rgba(2,8,4,.74)',
-    color: '#fde68a',
+    background: '#fff',
+    color: '#7a4600',
     fontFamily: FONT,
-    fontSize: 8.7,
+    fontSize: 12,
     fontWeight: 780,
   },
 
   stageCard: {
     margin: '0 22px',
     overflow: 'hidden',
-    border: '1px solid rgba(34,197,94,.36)',
+    border: '1px solid #dfe3e7',
     borderRadius: 18,
-    background: '#040d06',
-    boxShadow: '0 0 26px rgba(34,197,94,.10),0 18px 40px rgba(0,0,0,.24)',
+    background: '#fff',
+    boxShadow: 'none',
   },
   stageHeader: {
     minHeight: 54,
@@ -3872,38 +3872,38 @@ const styles: Record<string, CSSProperties> = {
     justifyContent: 'space-between',
     gap: 12,
     padding: '10px 14px',
-    borderBottom: '1px solid #1e3a24',
-    background: 'rgba(6,19,8,.92)',
+    borderBottom: '1px solid #dfe3e7',
+    background: '#fff',
   },
-  stageTitle: { display: 'block', marginTop: 3, color: '#edf7ef', fontSize: 12, fontWeight: 780 },
+  stageTitle: { display: 'block', marginTop: 3, color: '#171a1f', fontSize: 13, fontWeight: 780 },
   sourceCount: {
     flex: '0 0 auto',
-    border: '1px solid rgba(34,197,94,.24)',
+    border: '1px solid #dfe3e7',
     borderRadius: 999,
     padding: '5px 8px',
-    background: 'rgba(2,8,4,.56)',
-    color: 'rgba(167,243,208,.50)',
-    fontSize: 8,
+    background: '#fff',
+    color: '#4b545e',
+    fontSize: 12,
     fontWeight: 760,
   },
-  stage: { minHeight: 620, position: 'relative', background: '#020804', overflow: 'hidden' },
-  stageImage: { display: 'block', width: '100%', height: 620, objectFit: 'contain', background: '#020804' },
-  radarMapShell: { height: 620, position: 'relative', overflow: 'hidden', background: '#020804' },
+  stage: { minHeight: 620, position: 'relative', background: '#0b0d0f', overflow: 'hidden' },
+  stageImage: { display: 'block', width: '100%', height: 620, objectFit: 'contain', background: '#0b0d0f' },
+  radarMapShell: { height: 620, position: 'relative', overflow: 'hidden', background: '#0b0d0f' },
   radarMapCanvas: { position: 'absolute', inset: 0 },
   satelliteDateBadge: {
     position: 'absolute',
     top: 15,
     right: 82,
     zIndex: 12,
-    border: '1px solid rgba(34,197,94,.32)',
+    border: '1px solid #dfe3e7',
     borderRadius: 10,
     padding: '6px 9px',
-    background: 'rgba(4,13,6,.86)',
+    background: '#fff',
     backdropFilter: 'blur(10px)',
-    color: '#d9fbe4',
-    fontSize: 8.5,
+    color: '#171a1f',
+    fontSize: 12,
     fontWeight: 850,
-    boxShadow: '0 8px 20px rgba(0,0,0,.24)',
+    boxShadow: 'none',
     pointerEvents: 'none',
   },
   radarMapBadge: {
@@ -3913,26 +3913,26 @@ const styles: Record<string, CSSProperties> = {
     zIndex: 12,
     display: 'grid',
     gap: 2,
-    border: '1px solid rgba(34,197,94,.28)',
+    border: '1px solid #dfe3e7',
     borderRadius: 10,
     padding: '7px 9px',
-    background: 'rgba(4,13,6,.88)',
+    background: '#fff',
     backdropFilter: 'blur(10px)',
-    color: '#dcefe2',
-    fontSize: 8.5,
+    color: '#171a1f',
+    fontSize: 12,
   },
   radarMapHintRight: {
     position: 'absolute',
     right: 82,
     top: 61,
     zIndex: 12,
-    border: '1px solid rgba(34,197,94,.18)',
+    border: '1px solid #dfe3e7',
     borderRadius: 9,
     padding: '6px 8px',
-    background: 'rgba(4,13,6,.78)',
+    background: '#fff',
     backdropFilter: 'blur(8px)',
-    color: 'rgba(167,243,208,.48)',
-    fontSize: 8,
+    color: '#4b545e',
+    fontSize: 12,
     maxWidth: 190,
     textAlign: 'right',
   },
@@ -3947,11 +3947,11 @@ const styles: Record<string, CSSProperties> = {
     gridTemplateColumns: '42px minmax(0,1fr)',
     gap: 10,
     padding: '11px 12px',
-    border: '1px solid rgba(34,197,94,.34)',
+    border: '1px solid #dfe3e7',
     borderRadius: 14,
-    background: 'rgba(4,13,6,.86)',
+    background: '#fff',
     backdropFilter: 'blur(14px)',
-    boxShadow: '0 12px 28px rgba(0,0,0,.30),0 0 18px rgba(34,197,94,.07)',
+    boxShadow: 'none',
     pointerEvents: 'none',
   },
   mapInfoIcon: {
@@ -3959,17 +3959,17 @@ const styles: Record<string, CSSProperties> = {
     height: 40,
     display: 'grid',
     placeItems: 'center',
-    border: '1px solid rgba(34,197,94,.40)',
+    border: '1px solid #dfe3e7',
     borderRadius: 12,
-    background: '#020804',
-    color: '#86efac',
+    background: '#eef1f4',
+    color: '#4b545e',
     fontSize: 17,
-    boxShadow: 'inset 0 0 12px rgba(34,197,94,.06),0 0 12px rgba(34,197,94,.10)',
+    boxShadow: 'none',
   },
   mapInfoCopy: { minWidth: 0 },
-  mapInfoTitle: { display: 'block', color: '#f0fff4', fontSize: 11, fontWeight: 850 },
-  mapInfoText: { margin: '4px 0 0', color: 'rgba(216,235,221,.66)', fontSize: 8.5, lineHeight: 1.45 },
-  mapInfoSource: { display: 'block', marginTop: 5, color: 'rgba(167,243,208,.42)', fontSize: 7.5, fontWeight: 760 },
+  mapInfoTitle: { display: 'block', color: '#171a1f', fontSize: 13, fontWeight: 850 },
+  mapInfoText: { margin: '4px 0 0', color: '#4b545e', fontSize: 12, lineHeight: 1.45 },
+  mapInfoSource: { display: 'block', marginTop: 5, color: '#4b545e', fontSize: 12, fontWeight: 760 },
 
   legendDock: {
     position: 'absolute',
@@ -3986,47 +3986,47 @@ const styles: Record<string, CSSProperties> = {
   healthLegend: {
     position: 'relative',
     width: 220,
-    border: '1px solid rgba(34,197,94,.32)',
+    border: '1px solid #dfe3e7',
     borderRadius: 13,
     padding: '10px 11px',
-    background: 'rgba(4,13,6,.90)',
+    background: '#fff',
     backdropFilter: 'blur(12px)',
-    boxShadow: '0 10px 28px rgba(0,0,0,.28)',
+    boxShadow: 'none',
     pointerEvents: 'none',
   },
-  healthLegendTitle: { fontSize: 9.5, fontWeight: 850, color: '#e8f8ed', marginBottom: 7 },
+  healthLegendTitle: { fontSize: 12.5, fontWeight: 850, color: '#171a1f', marginBottom: 7 },
   healthLegendBar: {
     height: 8,
     borderRadius: 999,
     marginBottom: 5,
     boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.08)',
   },
-  healthLegendLabels: { display: 'flex', justifyContent: 'space-between', color: 'rgba(216,235,221,.56)', fontSize: 7.5, gap: 7, fontWeight: 720 },
-  healthLegendNote: { marginTop: 6, color: 'rgba(167,243,208,.40)', fontSize: 7.2, lineHeight: 1.4 },
+  healthLegendLabels: { display: 'flex', justifyContent: 'space-between', color: '#4b545e', fontSize: 12, gap: 7, fontWeight: 720 },
+  healthLegendNote: { marginTop: 6, color: '#4b545e', fontSize: 12, lineHeight: 1.4 },
   parcelStatusLegend: {
     width: 126,
-    border: '1px solid rgba(34,197,94,.24)',
+    border: '1px solid #dfe3e7',
     borderRadius: 13,
     padding: '9px 10px',
-    background: 'rgba(4,13,6,.90)',
+    background: '#fff',
     backdropFilter: 'blur(12px)',
-    boxShadow: '0 10px 28px rgba(0,0,0,.28)',
+    boxShadow: 'none',
   },
-  parcelStatusTitle: { marginBottom: 6, color: 'rgba(167,243,208,.48)', fontSize: 7, fontWeight: 850, letterSpacing: '.11em' },
+  parcelStatusTitle: { marginBottom: 6, color: '#4b545e', fontSize: 12, fontWeight: 850, letterSpacing: '.02em' },
   parcelStatusRow: {
     display: 'grid',
     gridTemplateColumns: '7px minmax(0,1fr) auto',
     alignItems: 'center',
     gap: 5,
     minHeight: 18,
-    color: 'rgba(226,240,230,.66)',
-    fontSize: 7.5,
+    color: '#4b545e',
+    fontSize: 12,
   },
   parcelStatusDot: { width: 6, height: 6, borderRadius: '50%' },
 
-  emptyStage: { height: 620, display: 'grid', placeItems: 'center', color: 'rgba(167,243,208,.46)', fontSize: 11 },
-  climateCanvas: { height: 620, position: 'relative', overflow: 'hidden', background: '#071009' },
-  climateBackdrop: { position: 'absolute', inset: 0, background: 'radial-gradient(circle at center,rgba(34,197,94,.11),transparent 58%)' },
+  emptyStage: { height: 620, display: 'grid', placeItems: 'center', color: '#4b545e', fontSize: 13 },
+  climateCanvas: { height: 620, position: 'relative', overflow: 'hidden', background: '#0b0d0f' },
+  climateBackdrop: { position: 'absolute', inset: 0, background: 'radial-gradient(circle at center,rgba(255,255,255,.08),transparent 58%)' },
   climateCell: {
     position: 'absolute',
     transform: 'translate(-50%,-50%)',
@@ -4037,7 +4037,7 @@ const styles: Record<string, CSSProperties> = {
     border: '1px solid rgba(240,255,244,.24)',
     borderRadius: 8,
     color: '#f0fff4',
-    fontSize: 10,
+    fontSize: 12.5,
     boxShadow: '0 4px 18px rgba(0,0,0,.22)',
   },
   parcelFocus: {
@@ -4048,12 +4048,12 @@ const styles: Record<string, CSSProperties> = {
     border: '2px solid #86efac',
     borderRadius: 10,
     padding: '50px 70px',
-    color: '#bbf7d0',
-    fontSize: 9,
+    color: '#4b545e',
+    fontSize: 12.5,
     fontWeight: 850,
-    letterSpacing: '.12em',
+    letterSpacing: '.02em',
     pointerEvents: 'none',
-    boxShadow: '0 0 18px rgba(34,197,94,.15)',
+    boxShadow: 'none',
   },
 
   metrics: { margin: '0 22px', display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 8 },
@@ -4062,65 +4062,65 @@ const styles: Record<string, CSSProperties> = {
     display: 'grid',
     alignContent: 'center',
     gap: 5,
-    border: '1px solid #1e3a24',
+    border: '1px solid #dfe3e7',
     borderRadius: 13,
     padding: '10px 12px',
-    background: 'rgba(6,19,8,.78)',
-    boxShadow: '0 0 14px rgba(34,197,94,.04)',
+    background: '#fff',
+    boxShadow: 'none',
   },
-  metricLabel: { color: 'rgba(167,243,208,.38)', fontSize: 7.5, fontWeight: 850, letterSpacing: '.11em' },
-  metricValue: { color: '#eaf7ee', fontSize: 12 },
+  metricLabel: { color: '#4b545e', fontSize: 12, fontWeight: 850, letterSpacing: '.02em' },
+  metricValue: { color: '#171a1f', fontSize: 13 },
 
   aiCard: {
     margin: '0 22px',
-    border: '1px solid rgba(34,197,94,.28)',
+    border: '1px solid #dfe3e7',
     borderRadius: 18,
     padding: 16,
-    background: 'linear-gradient(145deg,rgba(6,25,11,.92),rgba(3,14,6,.94))',
-    boxShadow: '0 0 18px rgba(34,197,94,.06)',
+    background: '#fff',
+    boxShadow: 'none',
   },
   aiHeader: { display: 'flex', justifyContent: 'space-between', gap: 15, alignItems: 'flex-start', flexWrap: 'wrap' },
-  aiTitle: { margin: '4px 0 0', fontFamily: DISPLAY, fontSize: 21, fontWeight: 650, color: '#f1f5f9' },
+  aiTitle: { margin: '4px 0 0', fontFamily: DISPLAY, fontSize: 21, fontWeight: 850, color: '#171a1f' },
   aiButton: {
     minHeight: 39,
-    border: '1px solid rgba(34,197,94,.44)',
+    border: '1px solid #dfe3e7',
     borderRadius: 12,
     padding: '0 14px',
-    background: 'linear-gradient(180deg,rgba(16,91,40,.92),rgba(7,51,22,.94))',
-    color: '#ecfdf5',
+    background: '#0b0d0f',
+    color: '#fff',
     fontFamily: FONT,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: 850,
     cursor: 'pointer',
-    boxShadow: '0 0 16px rgba(34,197,94,.14)',
+    boxShadow: 'none',
   },
-  aiIdle: { marginTop: 15, border: '1px solid #1e3a24', borderRadius: 12, padding: 12, color: 'rgba(216,235,221,.62)', fontSize: 11, lineHeight: 1.55 },
-  aiError: { marginTop: 15, border: '1px solid rgba(239,68,68,.35)', borderRadius: 12, padding: 12, background: 'rgba(66,17,17,.45)', color: '#fecaca', fontSize: 11 },
+  aiIdle: { marginTop: 15, border: '1px solid #dfe3e7', borderRadius: 12, padding: 12, color: '#4b545e', fontSize: 13, lineHeight: 1.55 },
+  aiError: { marginTop: 15, border: '1px solid #f3c6bf', borderRadius: 12, padding: 12, background: '#ffe8e3', color: '#9c1f14', fontSize: 13 },
   aiResult: { display: 'grid', gap: 11, marginTop: 15 },
   resultTop: { display: 'flex', justifyContent: 'space-between', gap: 14 },
-  resultHeadline: { fontSize: 15, color: '#f0fff4' },
-  resultSummary: { margin: '6px 0 0', color: 'rgba(216,235,221,.72)', fontSize: 12, lineHeight: 1.55 },
-  statusPill: { height: 'fit-content', border: '1px solid rgba(34,197,94,.34)', borderRadius: 999, padding: '6px 10px', color: '#bbf7d0', fontSize: 9, fontWeight: 850 },
+  resultHeadline: { fontSize: 15, color: '#171a1f' },
+  resultSummary: { margin: '6px 0 0', color: '#4b545e', fontSize: 13, lineHeight: 1.55 },
+  statusPill: { height: 'fit-content', border: '1px solid #dfe3e7', borderRadius: 999, padding: '6px 10px', color: '#4b545e', fontSize: 12.5, fontWeight: 850 },
   reasons: { display: 'grid', gap: 6 },
-  reason: { border: '1px solid #1e3a24', borderRadius: 10, padding: '8px 10px', background: 'rgba(2,8,4,.52)', color: 'rgba(216,235,221,.64)', fontSize: 10 },
-  actionRow: { display: 'grid', gridTemplateColumns: '1fr auto', gap: 20, alignItems: 'center', border: '1px solid rgba(34,197,94,.28)', borderRadius: 13, background: 'rgba(7,38,17,.58)', padding: '11px 13px', color: '#f0fff4', fontSize: 12 },
-  actionLabel: { marginRight: 5, color: 'rgba(167,243,208,.48)', fontSize: 8, fontWeight: 850, letterSpacing: '.08em' },
-  confidence: { minWidth: 112, paddingLeft: 14, borderLeft: '1px solid rgba(34,197,94,.24)', textAlign: 'center', fontSize: 8, color: 'rgba(167,243,208,.48)' },
-  caution: { color: 'rgba(167,243,208,.42)', fontSize: 9, lineHeight: 1.5 },
-  memory: { border: '1px solid rgba(34,197,94,.24)', borderRadius: 10, padding: '8px 10px', color: '#bbf7d0', fontSize: 9 },
+  reason: { border: '1px solid #dfe3e7', borderRadius: 10, padding: '8px 10px', background: '#fff', color: '#4b545e', fontSize: 12.5 },
+  actionRow: { display: 'grid', gridTemplateColumns: '1fr auto', gap: 20, alignItems: 'center', border: '1px solid #dfe3e7', borderRadius: 13, background: '#eef1f4', padding: '11px 13px', color: '#171a1f', fontSize: 13 },
+  actionLabel: { marginRight: 5, color: '#4b545e', fontSize: 12, fontWeight: 850, letterSpacing: '.08em' },
+  confidence: { minWidth: 112, paddingLeft: 14, borderLeft: '1px solid #dfe3e7', textAlign: 'center', fontSize: 12, color: '#4b545e' },
+  caution: { color: '#4b545e', fontSize: 12.5, lineHeight: 1.5 },
+  memory: { border: '1px solid #dfe3e7', borderRadius: 10, padding: '8px 10px', color: '#4b545e', fontSize: 12.5 },
 
   readCard: {
     margin: '0 22px',
     display: 'grid',
     gridTemplateColumns: '1fr minmax(220px,280px)',
     gap: 16,
-    border: '1px solid #1e3a24',
+    border: '1px solid #dfe3e7',
     borderRadius: 18,
     padding: 16,
-    background: 'rgba(6,19,8,.72)',
+    background: '#fff',
   },
-  readTitle: { margin: '5px 0 0', fontFamily: DISPLAY, fontSize: 18, color: '#f1f5f9' },
-  readText: { margin: '6px 0 0', color: 'rgba(216,235,221,.62)', fontSize: 11, lineHeight: 1.6 },
-  ruleBox: { display: 'grid', alignContent: 'center', gap: 7, border: '1px solid rgba(34,197,94,.26)', borderRadius: 13, padding: 13, background: 'rgba(7,38,17,.44)', color: '#eaf7ee', fontSize: 12, lineHeight: 1.4 },
-  ruleLabel: { color: '#a7f3d0', fontSize: 8, fontWeight: 850, letterSpacing: '.12em' },
+  readTitle: { margin: '5px 0 0', fontFamily: DISPLAY, fontSize: 18, color: '#171a1f' },
+  readText: { margin: '6px 0 0', color: '#4b545e', fontSize: 13, lineHeight: 1.6 },
+  ruleBox: { display: 'grid', alignContent: 'center', gap: 7, border: '1px solid #dfe3e7', borderRadius: 13, padding: 13, background: '#eef1f4', color: '#171a1f', fontSize: 13, lineHeight: 1.4 },
+  ruleLabel: { color: '#4b545e', fontSize: 12, fontWeight: 850, letterSpacing: '.02em' },
 };

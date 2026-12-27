@@ -616,7 +616,7 @@ export default function AppDrawer({
           display:block;
           margin-top:8px;
           color:#b9c3b9;
-          font-size:10px;
+          font-size:12.5px;
           line-height:1.1;
         }
 
@@ -635,7 +635,7 @@ export default function AppDrawer({
         .tp-premium-drawer-welcome p{
           margin:4px 0 0;
           color:#8f9b90;
-          font-size:9px;
+          font-size:12.5px;
           line-height:1.35;
         }
 
@@ -684,7 +684,7 @@ export default function AppDrawer({
         }
 
         .tp-premium-points span{
-          font-size:10px;
+          font-size:12.5px;
           font-weight:800;
         }
 
@@ -842,7 +842,7 @@ export default function AppDrawer({
           background:
             linear-gradient(90deg,rgba(96,27,13,.20),rgba(25,15,8,.18));
           color:#f0a078;
-          font-size:12px;
+          font-size:13px;
           font-weight:750;
           cursor:pointer;
           box-shadow:0 0 14px rgba(236,102,55,.06);
@@ -891,7 +891,7 @@ export default function AppDrawer({
           bottom:18px;
           width:112px;
           color:#d7e5d7;
-          font-size:9px;
+          font-size:12.5px;
           line-height:1.75;
           font-weight:800;
           letter-spacing:.22em;
@@ -949,7 +949,7 @@ export default function AppDrawer({
 
         .tp-premium-points-opd span:not(.tp-premium-points-opd-emblem){
           color:#3f4952!important;
-          font-size:9px!important;
+          font-size:12.5px!important;
           letter-spacing:.08em!important;
         }
 
@@ -1008,7 +1008,7 @@ export default function AppDrawer({
           -webkit-text-fill-color:#fff!important;
           box-shadow:none!important;
           text-align:left!important;
-          font-size:12px!important;
+          font-size:13px!important;
           font-weight:850!important;
           letter-spacing:0!important;
         }
@@ -1047,7 +1047,7 @@ export default function AppDrawer({
           color:rgba(255,255,255,.58)!important;
           -webkit-text-fill-color:rgba(255,255,255,.58)!important;
           text-align:center!important;
-          font-size:7.5px!important;
+          font-size:12px!important;
           line-height:1.35!important;
           font-weight:850!important;
           letter-spacing:.18em!important;
@@ -1188,7 +1188,7 @@ export default function AppDrawer({
           filter:drop-shadow(0 3px 3px rgba(0,0,0,.22));
         }
         html body .tp-premium-drawer .tp-premium-points-opd > span:not(.tp-premium-points-opd-emblem){
-          font-size:12px!important;
+          font-size:13px!important;
           font-weight:800!important;
           color:#17202a!important;
           -webkit-text-fill-color:#17202a!important;

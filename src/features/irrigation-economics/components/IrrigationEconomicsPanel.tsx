@@ -9,26 +9,26 @@ import type { IrrigationEconomicsSnapshot } from '../types/irrigationEconomics';
 const CSS = String.raw`
 .tp-irrigation-economics-card{margin-top:12px;padding:16px;border:1px solid #dfe3e7;border-radius:20px;background:#fff;color:#15171a;box-shadow:0 6px 22px rgba(27,34,40,.04)}
 .tp-irrigation-economics-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.tp-irrigation-economics-kicker{display:block;margin-bottom:4px;color:#7d848d;font-size:9px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+.tp-irrigation-economics-kicker{display:block;margin-bottom:4px;color:#7d848d;font-size:12.5px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
 .tp-irrigation-economics-title{margin:0;color:#111315;font-size:17px;line-height:1.15;font-weight:850}
-.tp-irrigation-economics-status{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;border-radius:999px;background:#f1f3f5;color:#34383d;font-size:9px;font-weight:800;white-space:nowrap}
+.tp-irrigation-economics-status{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;border-radius:999px;background:#f1f3f5;color:#34383d;font-size:12.5px;font-weight:800;white-space:nowrap}
 .tp-irrigation-economics-status.is-ready{background:#111315;color:#fff}
 .tp-irrigation-economics-summary{display:grid;gap:8px;margin-top:14px}
 .tp-irrigation-economics-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;min-height:48px;padding:10px 12px;border:1px solid #e4e7ea;border-radius:13px;background:#f7f8f9}
-.tp-irrigation-economics-row span{color:#5d646c;font-size:10px;font-weight:700}
-.tp-irrigation-economics-row strong{max-width:210px;color:#111315;font-size:11px;line-height:1.25;font-weight:850;text-align:right}
+.tp-irrigation-economics-row span{color:#5d646c;font-size:12.5px;font-weight:700}
+.tp-irrigation-economics-row strong{max-width:210px;color:#111315;font-size:13px;line-height:1.25;font-weight:850;text-align:right}
 .tp-irrigation-economics-row strong.is-muted{color:#767d85;font-weight:750}
-.tp-irrigation-economics-action,.tp-irrigation-economics-save{width:100%;min-height:44px;border:1px solid #050607;border-radius:13px;background:#050607;color:#fff;-webkit-text-fill-color:#fff;font-size:10px;font-weight:850;cursor:pointer}
+.tp-irrigation-economics-action,.tp-irrigation-economics-save{width:100%;min-height:44px;border:1px solid #050607;border-radius:13px;background:#050607;color:#fff;-webkit-text-fill-color:#fff;font-size:12.5px;font-weight:850;cursor:pointer}
 .tp-irrigation-economics-action{margin-top:12px}
 .tp-irrigation-economics-action:disabled,.tp-irrigation-economics-save:disabled{opacity:.55;cursor:default}
 .tp-irrigation-economics-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid #e6e8eb}
 .tp-irrigation-economics-field{display:grid;gap:5px}
-.tp-irrigation-economics-field span{color:#697078;font-size:8px;font-weight:800}
-.tp-irrigation-economics-field input{width:100%;min-height:39px;padding:0 10px;border:1px solid #d7dce1;border-radius:10px;outline:none;background:#f2f4f6;color:#111315;-webkit-text-fill-color:#111315;font-size:10px;font-weight:750}
+.tp-irrigation-economics-field span{color:#697078;font-size:12px;font-weight:800}
+.tp-irrigation-economics-field input{width:100%;min-height:39px;padding:0 10px;border:1px solid #d7dce1;border-radius:10px;outline:none;background:#f2f4f6;color:#111315;-webkit-text-fill-color:#111315;font-size:12.5px;font-weight:750}
 .tp-irrigation-economics-field input:focus{border-color:#111315;background:#fff}
 .tp-irrigation-economics-save{grid-column:1/-1;min-height:42px;border-radius:11px}
-.tp-irrigation-economics-note{margin:10px 2px 0;color:#7a8189;font-size:8.5px;line-height:1.45}
-.tp-irrigation-economics-message{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#f1f3f5;color:#33383d;font-size:8.5px;font-weight:750}
+.tp-irrigation-economics-note{margin:10px 2px 0;color:#7a8189;font-size:12px;line-height:1.45}
+.tp-irrigation-economics-message{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#f1f3f5;color:#33383d;font-size:12px;font-weight:750}
 @media(max-width:430px){.tp-irrigation-economics-card{padding:14px;border-radius:18px}.tp-irrigation-economics-form{grid-template-columns:1fr}.tp-irrigation-economics-save{grid-column:1}.tp-irrigation-economics-row strong{max-width:160px}}
 `;
 

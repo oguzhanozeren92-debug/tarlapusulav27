@@ -20,7 +20,7 @@ const CSS = String.raw`
   border-radius:999px;
   background:rgba(148,163,184,.08);
   color:rgba(207,219,210,.76);
-  font:800 6.6px/1 Inter,system-ui,sans-serif;
+  font:800 12px/1 Inter,system-ui,sans-serif;
   letter-spacing:0;
   text-transform:none;
   white-space:nowrap;
@@ -73,7 +73,7 @@ html body .tp-v1 .tp-knowledge-quick-trigger{
   display:block;
   margin-bottom:5px;
   color:#68727a;
-  font:850 9px/1.1 Inter,system-ui,sans-serif;
+  font:850 12.5px/1.1 Inter,system-ui,sans-serif;
   letter-spacing:.08em;
   text-transform:uppercase;
 }
@@ -110,7 +110,7 @@ html body .tp-v1 .tp-knowledge-quick-trigger{
   border-radius:999px;
   background:#e9ecef;
   color:#4b555d;
-  font:800 9px/1 Inter,system-ui,sans-serif;
+  font:800 12.5px/1 Inter,system-ui,sans-serif;
 }
 .tp-knowledge-quick-summary{
   margin:11px 0 15px;
@@ -129,7 +129,7 @@ html body .tp-v1 .tp-knowledge-quick-trigger{
 .tp-knowledge-quick-section p{
   margin:0;
   color:#4b555d;
-  font:560 12px/1.55 Inter,system-ui,sans-serif;
+  font:560 13px/1.55 Inter,system-ui,sans-serif;
 }
 .tp-knowledge-quick-note{
   margin:13px 0 0;
@@ -137,7 +137,7 @@ html body .tp-v1 .tp-knowledge-quick-trigger{
   border-radius:12px;
   background:#eceff1;
   color:#59636b;
-  font:600 10.5px/1.45 Inter,system-ui,sans-serif;
+  font:600 13px/1.45 Inter,system-ui,sans-serif;
 }
 @media(max-width:600px){
   .tp-knowledge-quick-sheet{

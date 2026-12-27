@@ -126,7 +126,7 @@
   }
 
   html.tp-native-app body .tp-plan-gate :is(.tp-plan-gate-head p, .tp-plan-gate-note, .tp-plan-gate-message, .tp-plan-gate-legal button, .tp-plan-gate-compare-row > *) {
-    font-size: 12px !important;
+    font-size: 13px !important;
     line-height: 1.45 !important;
   }
 
@@ -141,7 +141,7 @@
 
   html.tp-native-app body .tp-plan-card :is(.tp-plan-card-price span, .tp-plan-card-badge),
   html.tp-native-app body .tp-plan-gate-head small {
-    font-size: 12px !important;
+    font-size: 13px !important;
     line-height: 1.4 !important;
   }
 

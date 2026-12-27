@@ -26,7 +26,7 @@
     radial-gradient(circle at 84% 7%, rgba(67,108,78,.08), transparent 31%),
     var(--nutrition-bg);
   color: var(--nutrition-secondary);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Inter,system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tp-nutrition-sidebar {
@@ -69,7 +69,7 @@
   display: block;
   margin-top: 2px;
   color: #68796D;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-nutrition-sidebar nav {
@@ -118,7 +118,7 @@
 
 .tp-nutrition-sidebar nav strong {
   overflow: hidden;
-  font-size: 10px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -128,7 +128,7 @@
   padding: 2px 5px;
   background: rgba(0,255,136,.08);
   color: #00FF88;
-  font-size: 7px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -178,7 +178,7 @@
   display: block;
   margin-top: 2px;
   color: var(--nutrition-muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-nutrition-mobile-menu {
@@ -207,7 +207,7 @@
 .tp-nutrition-text-panel > span,
 .tp-nutrition-bottom-cta > small {
   color: #7D9283;
-  font-size: 7.5px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: .13em;
 }
@@ -223,7 +223,7 @@
   padding: 3px 6px;
   background: rgba(74,222,128,.12);
   color: var(--nutrition-good);
-  font-size: 6px;
+  font-size: 12px;
   letter-spacing: .08em;
 }
 
@@ -238,7 +238,7 @@
   max-width: 650px;
   margin: 9px 0 0;
   color: #91A295;
-  font-size: 9px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
@@ -282,14 +282,14 @@
 
 .tp-nutrition-quick-cards strong {
   color: var(--nutrition-heading);
-  font-size: 7.6px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
 .tp-nutrition-quick-cards small {
   margin-top: 3px;
   color: var(--nutrition-muted);
-  font-size: 6.2px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -303,7 +303,7 @@
   padding: 9px 10px;
   background: var(--nutrition-deep);
   color: #829588;
-  font-size: 7.2px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -338,7 +338,7 @@
   background: transparent;
   color: var(--nutrition-sage);
   font: inherit;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -392,14 +392,14 @@
 
 .tp-nutrition-field-list article > div:nth-child(2) > span {
   color: var(--nutrition-muted);
-  font-size: 6.5px;
+  font-size: 12px;
 }
 
 .tp-nutrition-field-list article > div:nth-child(2) > strong {
   margin-top: 2px;
   overflow: hidden;
   color: var(--nutrition-heading);
-  font-size: 9px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -407,7 +407,7 @@
 .tp-nutrition-field-list article > div:nth-child(2) > small {
   margin-top: 3px;
   color: #778A7D;
-  font-size: 6.5px;
+  font-size: 12px;
 }
 
 .tp-nutrition-field-status {
@@ -425,7 +425,7 @@
 .tp-nutrition-risk-pill {
   border-radius: 999px;
   padding: 3px 6px;
-  font-size: 6px;
+  font-size: 12px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -447,7 +447,7 @@
 
 .tp-nutrition-field-status small {
   color: var(--nutrition-muted);
-  font-size: 6px;
+  font-size: 12px;
 }
 
 .tp-nutrition-guide-grid {
@@ -505,7 +505,7 @@
   background: var(--nutrition-deep);
   color: #809287;
   font: inherit;
-  font-size: 6.7px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -537,7 +537,7 @@
   background: transparent;
   color: var(--nutrition-heading);
   font: inherit;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-nutrition-nutrient-list {
@@ -593,14 +593,14 @@
 
 .tp-nutrition-nutrient-list .copy strong {
   color: var(--nutrition-heading);
-  font-size: 8.5px;
+  font-size: 12px;
 }
 
 .tp-nutrition-nutrient-list .copy small {
   margin-top: 3px;
   overflow: hidden;
   color: var(--nutrition-muted);
-  font-size: 6.4px;
+  font-size: 12px;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -635,13 +635,13 @@
 
 .tp-nutrition-soil-cta strong {
   color: var(--nutrition-heading);
-  font-size: 7.5px;
+  font-size: 12px;
 }
 
 .tp-nutrition-soil-cta small {
   margin-top: 3px;
   color: var(--nutrition-muted);
-  font-size: 6.2px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -653,7 +653,7 @@
   background: var(--nutrition-sage);
   color: var(--nutrition-deep);
   font: inherit;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -695,7 +695,7 @@
   background: var(--nutrition-deep);
   color: #7F9185;
   font: inherit;
-  font-size: 6.8px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -742,7 +742,7 @@
   z-index: 2;
   inset: auto 9px 8px auto;
   color: #D0DACF;
-  font-size: 6px;
+  font-size: 12px;
 }
 
 .tp-nutrition-definition {
@@ -761,7 +761,7 @@
 .tp-nutrition-definition > p {
   margin: 8px 0 0;
   color: #8FA197;
-  font-size: 7.8px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -819,7 +819,7 @@
 
 .tp-nutrition-gauge small {
   color: var(--nutrition-muted);
-  font-size: 6px;
+  font-size: 12px;
 }
 
 .tp-nutrition-gauge-row > div:last-child small,
@@ -830,19 +830,19 @@
 
 .tp-nutrition-gauge-row > div:last-child small {
   color: var(--nutrition-muted);
-  font-size: 6px;
+  font-size: 12px;
 }
 
 .tp-nutrition-gauge-row > div:last-child strong {
   margin-top: 4px;
   color: var(--nutrition-heading);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tp-nutrition-gauge-row > div:last-child span {
   margin-top: 2px;
   color: #7C8F82;
-  font-size: 6.5px;
+  font-size: 12px;
 }
 
 .tp-nutrition-symptoms,
@@ -862,7 +862,7 @@
 
 .tp-nutrition-subhead > small {
   color: var(--nutrition-muted);
-  font-size: 6.2px;
+  font-size: 12px;
 }
 
 .tp-nutrition-symptom-grid {
@@ -898,7 +898,7 @@
   border-radius: 999px;
   background: rgba(10,15,13,.8);
   color: var(--nutrition-heading);
-  font-size: 6px;
+  font-size: 12px;
   backdrop-filter: blur(6px);
 }
 
@@ -906,7 +906,7 @@
   display: block;
   padding: 8px;
   color: var(--nutrition-heading);
-  font-size: 6.8px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -930,13 +930,13 @@
 
 .tp-nutrition-consequence-box strong {
   color: #D7A17A;
-  font-size: 7.5px;
+  font-size: 12px;
 }
 
 .tp-nutrition-consequence-box p {
   margin: 3px 0 0;
   color: #9C897A;
-  font-size: 7px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -950,7 +950,7 @@
 .tp-nutrition-text-panel > p {
   margin: 8px 0 0;
   color: #8FA197;
-  font-size: 7.7px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -959,7 +959,7 @@
   border-color: var(--nutrition-border);
   background: var(--nutrition-card);
   color: #819488;
-  font-size: 6.8px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -997,13 +997,13 @@
 
 .tp-nutrition-source-grid strong {
   color: var(--nutrition-heading);
-  font-size: 7.2px;
+  font-size: 12px;
 }
 
 .tp-nutrition-source-grid small {
   margin-top: 3px;
   color: var(--nutrition-sage);
-  font-size: 6.3px;
+  font-size: 12px;
 }
 
 .tp-nutrition-recommendations > div:last-child {
@@ -1027,7 +1027,7 @@
 .tp-nutrition-recommendations article p {
   margin: 0;
   color: #899C90;
-  font-size: 6.8px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1036,7 +1036,7 @@
   border-color: #2B4033;
   background: rgba(210,231,214,.035);
   color: var(--nutrition-sage);
-  font-size: 6.8px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1087,14 +1087,14 @@
 
 .tp-nutrition-micro-grid strong {
   color: var(--nutrition-heading);
-  font-size: 7.7px;
+  font-size: 12px;
 }
 
 .tp-nutrition-micro-grid small {
   margin-top: 3px;
   overflow: hidden;
   color: var(--nutrition-muted);
-  font-size: 6.2px;
+  font-size: 12px;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1132,7 +1132,7 @@
 
 .tp-nutrition-diagnosis-list span {
   color: #879A8D;
-  font-size: 6.7px;
+  font-size: 12px;
 }
 
 .tp-nutrition-diagnosis-list svg {
@@ -1141,7 +1141,7 @@
 
 .tp-nutrition-diagnosis-list strong {
   color: var(--nutrition-sage);
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .tp-nutrition-diagnosis-note {
@@ -1149,7 +1149,7 @@
   border-color: var(--nutrition-border);
   background: var(--nutrition-deep);
   color: #7F9285;
-  font-size: 6.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1181,7 +1181,7 @@
 .tp-nutrition-bottom-cta p {
   margin: 9px 0 0;
   color: #87998D;
-  font-size: 7.2px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -1194,7 +1194,7 @@
   background: var(--nutrition-sage);
   color: var(--nutrition-deep);
   font: inherit;
-  font-size: 7.5px;
+  font-size: 12px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -1287,7 +1287,7 @@
 }
 
 .tp-nutrition-drawer nav strong {
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 @media (max-width: 1120px) {
@@ -1421,7 +1421,7 @@
     background: transparent;
     color: #65766B;
     font: inherit;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .tp-nutrition-bottom-ai {

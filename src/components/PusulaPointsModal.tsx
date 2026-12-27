@@ -87,7 +87,7 @@ const CSS = String.raw`
   display:block;
   margin-bottom:4px;
   color:#64707c;
-  font-size:8px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.12em;
 }
@@ -142,7 +142,7 @@ const CSS = String.raw`
 .tp-points-hero-copy small{
   display:block;
   color:#6b7280;
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.08em;
   text-transform:uppercase;
@@ -159,7 +159,7 @@ const CSS = String.raw`
   display:block;
   margin-top:4px;
   color:#64707c;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.3;
 }
 
@@ -176,7 +176,7 @@ const CSS = String.raw`
 
 .tp-points-total small{
   color:#64707c;
-  font-size:7px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.08em;
 }
@@ -195,12 +195,12 @@ const CSS = String.raw`
   justify-content:space-between;
   gap:10px;
   color:#52606c;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-points-progress-row strong{
   color:#111827;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-points-progress-track{
@@ -234,7 +234,7 @@ const CSS = String.raw`
 .tp-points-ad-reward-copy small{
   display:block;
   color:#aeb7c2;
-  font-size:7px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.1em;
 }
@@ -243,14 +243,14 @@ const CSS = String.raw`
   display:block;
   margin-top:3px;
   color:#fff;
-  font-size:12px;
+  font-size:13px;
 }
 
 .tp-points-ad-reward-copy span{
   display:block;
   margin-top:4px;
   color:#cbd2da;
-  font-size:8px;
+  font-size:12px;
   line-height:1.35;
 }
 
@@ -262,7 +262,7 @@ const CSS = String.raw`
   border-radius:12px;
   background:#fff;
   color:#111827;
-  font-size:10px;
+  font-size:12.5px;
   font-weight:950;
   cursor:pointer;
 }
@@ -277,7 +277,7 @@ const CSS = String.raw`
   padding-top:7px;
   border-top:1px solid rgba(255,255,255,.14);
   color:#d5dbe1;
-  font-size:8px;
+  font-size:12px;
   line-height:1.35;
 }
 
@@ -298,7 +298,7 @@ const CSS = String.raw`
   border-radius:10px;
   background:transparent;
   color:#59636d;
-  font-size:10px;
+  font-size:12.5px;
   font-weight:800;
   cursor:pointer;
 }
@@ -364,7 +364,7 @@ const CSS = String.raw`
 .tp-points-level-copy small{
   display:block;
   color:#75808a;
-  font-size:7px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.09em;
   text-transform:uppercase;
@@ -373,14 +373,14 @@ const CSS = String.raw`
 .tp-points-level-copy strong{
   display:block;
   margin-top:2px;
-  font-size:12px;
+  font-size:13px;
 }
 
 .tp-points-level-copy span{
   display:block;
   margin-top:3px;
   color:#606b75;
-  font-size:8px;
+  font-size:12px;
   line-height:1.35;
 }
 
@@ -391,14 +391,14 @@ const CSS = String.raw`
 
 .tp-points-level-value strong{
   display:block;
-  font-size:11px;
+  font-size:13px;
 }
 
 .tp-points-level-value small{
   display:block;
   margin-top:3px;
   color:#69747e;
-  font-size:6.8px;
+  font-size:12px;
 }
 
 .tp-points-history{
@@ -435,20 +435,20 @@ const CSS = String.raw`
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  font-size:10px;
+  font-size:12.5px;
 }
 
 .tp-points-history-copy span{
   display:block;
   margin-top:3px;
   color:#76818b;
-  font-size:7.4px;
+  font-size:12px;
   line-height:1.25;
 }
 
 .tp-points-history-value{
   color:#111827;
-  font-size:11px;
+  font-size:13px;
   font-weight:900;
   white-space:nowrap;
 }
@@ -468,19 +468,19 @@ const CSS = String.raw`
 
 .tp-points-empty strong{
   color:#20252b;
-  font-size:12px;
+  font-size:13px;
 }
 
 .tp-points-empty span{
   max-width:240px;
-  font-size:8.5px;
+  font-size:12px;
   line-height:1.45;
 }
 
 .tp-points-loading{
   padding:35px 12px;
   color:#66717b;
-  font-size:10px;
+  font-size:12.5px;
   text-align:center;
 }
 

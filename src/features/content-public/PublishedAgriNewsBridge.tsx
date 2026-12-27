@@ -276,16 +276,16 @@ function ArticleChart({ chart }: { chart: ChartData }) {
           {isLine ? (
             <LineChart data={rows} margin={{ top: 10, right: 12, bottom: 8, left: -12 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={0} />
-              <YAxis tick={{ fontSize: 10 }} />
+              <XAxis dataKey="label" tick={{ fontSize: 12.5 }} interval={0} />
+              <YAxis tick={{ fontSize: 12.5 }} />
               <Tooltip formatter={(value) => [`${value}${chart.unit ? ` ${chart.unit}` : ''}`, 'Değer']} />
               <Line type="monotone" dataKey="value" stroke="currentColor" strokeWidth={2.2} dot={{ r: 3 }} />
             </LineChart>
           ) : (
             <BarChart data={rows} margin={{ top: 10, right: 12, bottom: 8, left: -12 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={0} />
-              <YAxis tick={{ fontSize: 10 }} />
+              <XAxis dataKey="label" tick={{ fontSize: 12.5 }} interval={0} />
+              <YAxis tick={{ fontSize: 12.5 }} />
               <Tooltip formatter={(value) => [`${value}${chart.unit ? ` ${chart.unit}` : ''}`, 'Değer']} />
               <Bar dataKey="value" fill="currentColor" radius={[6, 6, 0, 0]} />
             </BarChart>

@@ -472,7 +472,7 @@ export default function DemMapScreen({
           })
             .setLngLat(event.lngLat)
             .setHTML(
-              `<div style="font:12px system-ui;color:#172019">
+              `<div style="font:12px Inter,system-ui;color:#172019">
                 <strong>Arazi Profili</strong><br/>
                 Rakım: ${properties.elevationM ?? '—'} m<br/>
                 Eğim: ${properties.slopeDeg ?? '—'}°<br/>
@@ -870,7 +870,7 @@ const styles: Record<
     background: '#08100b',
     color: '#dbe4dc',
     paddingBottom: 28,
-    fontFamily: 'system-ui, sans-serif',
+    fontFamily: 'Inter,system-ui, sans-serif',
   },
 
   header: {
@@ -895,7 +895,7 @@ const styles: Record<
 
   kicker: {
     color: '#778f7c',
-    fontSize: 9,
+    fontSize: 12.5,
     fontWeight: 800,
     letterSpacing: '.13em',
   },
@@ -914,7 +914,7 @@ const styles: Record<
     borderRadius: 999,
     padding: '7px 10px',
     color: '#9fb2a2',
-    fontSize: 10,
+    fontSize: 12.5,
   },
 
   toolbar: {
@@ -930,7 +930,7 @@ const styles: Record<
     display: 'grid',
     gap: 5,
     color: '#7f9184',
-    fontSize: 9,
+    fontSize: 12.5,
     fontWeight: 800,
   },
 
@@ -961,7 +961,7 @@ const styles: Record<
     background: 'transparent',
     color: '#819187',
     cursor: 'pointer',
-    fontSize: 10,
+    fontSize: 12.5,
     fontWeight: 800,
   },
 
@@ -992,20 +992,20 @@ const styles: Record<
     display: 'block',
     marginBottom: 3,
     color: '#728676',
-    fontSize: 8,
+    fontSize: 12,
     fontWeight: 800,
     letterSpacing: '.12em',
   },
 
   legendTitle: {
     color: '#d8d2ba',
-    fontSize: 12,
+    fontSize: 13,
   },
 
   legendHint: {
     maxWidth: 520,
     color: '#7f9184',
-    fontSize: 10,
+    fontSize: 12.5,
     lineHeight: 1.4,
   },
 
@@ -1026,7 +1026,7 @@ const styles: Record<
     borderRadius: 8,
     background: 'rgba(17, 29, 21, .72)',
     color: '#aab7ad',
-    fontSize: 10,
+    fontSize: 12.5,
     whiteSpace: 'nowrap',
   },
 
@@ -1092,7 +1092,7 @@ const styles: Record<
     padding: '13px 15px',
     background: '#0b1510',
     color: '#86998b',
-    fontSize: 11,
+    fontSize: 13,
     lineHeight: 1.55,
   },
 };

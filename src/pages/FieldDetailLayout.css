@@ -14,7 +14,7 @@
 .tp-field-detail-overview button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 65px; padding: 11px 14px; border: 1px solid #d9dee3 !important; border-radius: 13px; background: #f7f8fa !important; color: #20252b !important; text-align: left; cursor: pointer; }
 .tp-field-detail-overview button > span:first-child { display: grid; gap: 4px; min-width: 0; }
 .tp-field-detail-overview button strong { color: #20252b; font-size: 14px; }
-.tp-field-detail-overview button small { color: #4b5563; font-size: 12px; line-height: 1.3; }
+.tp-field-detail-overview button small { color: #4b5563; font-size: 13px; line-height: 1.3; }
 .tp-field-detail-overview button > span:last-child { color: #39434e; font-size: 25px; line-height: 1; }
 .tp-field-detail-deep { margin: 15px 0; border: 1px solid #d9dee3; border-radius: 14px; background: #f7f8fa; }
 .tp-field-detail-deep > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px; color: #20252b; font-size: 14px; font-weight: 750; cursor: pointer; list-style: none; }
@@ -23,15 +23,15 @@
 .tp-field-detail-deep[open] > summary span { transform: rotate(180deg); }
 .tp-field-detail-deep > summary:focus-visible { outline: 2px solid #303942; outline-offset: 2px; border-radius: 12px; }
 .tp-field-detail-deep > :not(summary) { margin-inline: 12px; }
-@media (max-width: 380px) { .tp-field-detail-tabs button { font-size: 12px; } .tp-field-detail-overview { padding: 12px; } }
+@media (max-width: 380px) { .tp-field-detail-tabs button { font-size: 13px; } .tp-field-detail-overview { padding: 12px; } }
 
 .tp-irrigation-method-card{margin:12px 0;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.025);color:#fff}
-.tp-irrigation-method-card small{display:block;color:#8b9a90;font-size:9px;font-weight:800;letter-spacing:.1em}
+.tp-irrigation-method-card small{display:block;color:#8b9a90;font-size:12.5px;font-weight:800;letter-spacing:.1em}
 .tp-irrigation-method-card strong{display:block;margin-top:5px;font-size:14px}
-.tp-irrigation-method-card p{margin:6px 0 11px;color:#859289;font-size:10px;line-height:1.45}
-.tp-irrigation-method-card select{width:100%;min-height:42px;padding:0 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#0b0d0c;color:#fff;font-size:12px}
+.tp-irrigation-method-card p{margin:6px 0 11px;color:#859289;font-size:12.5px;line-height:1.45}
+.tp-irrigation-method-card select{width:100%;min-height:42px;padding:0 11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#0b0d0c;color:#fff;font-size:13px}
 .tp-irrigation-method-card select:disabled{opacity:.58}
-.tp-irrigation-method-card em{display:block;margin-top:8px;color:#9daaa1;font-size:9px;font-style:normal}
+.tp-irrigation-method-card em{display:block;margin-top:8px;color:#9daaa1;font-size:12.5px;font-style:normal}
 
 /* =========================================================
    TARLA KAYITLARI V2 — eski işlevleri koru, günlük ekranı sadeleştir
@@ -69,12 +69,12 @@
 
 .tp-field-detail-page .tp-field-hero-card-compact .tp-field-hero-copy p {
   margin: 4px 0 2px !important;
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.2 !important;
 }
 
 .tp-field-detail-page .tp-field-hero-card-compact .tp-field-hero-copy > span {
-  font-size: 10px !important;
+  font-size: 12.5px !important;
   line-height: 1.25 !important;
 }
 
@@ -98,14 +98,14 @@
 }
 
 .tp-field-detail-page .tp-field-hero-card-compact .tp-field-hero-stats span {
-  font-size: 8px !important;
+  font-size: 12px !important;
   letter-spacing: .05em !important;
 }
 
 .tp-field-detail-page .tp-field-hero-card-compact .tp-field-hero-stats strong {
   margin-top: 2px !important;
   overflow: hidden !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 1.15 !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
@@ -133,7 +133,7 @@
 }
 
 .tp-field-detail-page .tp-field-production-card-compact .tp-field-production-main span {
-  font-size: 8px !important;
+  font-size: 12px !important;
 }
 
 .tp-field-detail-page .tp-field-production-card-compact .tp-field-production-main strong {
@@ -144,7 +144,7 @@
 .tp-field-detail-page .tp-field-production-card-compact .tp-field-production-main p {
   margin: 3px 0 0 !important;
   color: #6c7680 !important;
-  font-size: 9.5px !important;
+  font-size: 12.5px !important;
 }
 
 .tp-field-detail-page .tp-production-edit-button {
@@ -157,7 +157,7 @@
   border-radius: 9px !important;
   background: #f7f8f9 !important;
   color: #252b31 !important;
-  font-size: 9.5px !important;
+  font-size: 12.5px !important;
   font-weight: 800 !important;
   white-space: nowrap !important;
 }
@@ -178,10 +178,10 @@
   background: #f7f8f9 !important;
 }
 .tp-field-detail-page .tp-production-profile-summary-compact span {
-  font-size: 7.5px !important;
+  font-size: 12px !important;
 }
 .tp-field-detail-page .tp-production-profile-summary-compact strong {
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.15 !important;
 }
 
@@ -195,7 +195,7 @@
   min-height: 38px !important;
   padding: 0 9px !important;
   border-radius: 10px !important;
-  font-size: 10px !important;
+  font-size: 12.5px !important;
 }
 
 .tp-field-detail-page .tp-field-detail-moved-note {
@@ -209,11 +209,11 @@
 }
 .tp-field-detail-page .tp-field-detail-moved-note strong {
   color: #343b42 !important;
-  font-size: 10px !important;
+  font-size: 12.5px !important;
 }
 .tp-field-detail-page .tp-field-detail-moved-note span {
   color: #707981 !important;
-  font-size: 8.8px !important;
+  font-size: 12px !important;
   line-height: 1.35 !important;
 }
 

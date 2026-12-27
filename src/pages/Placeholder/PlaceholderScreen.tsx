@@ -105,7 +105,7 @@ const HUB_CSS = String.raw`
   display:block;
   margin-bottom:4px;
   color:#a88747;
-  font-size:8px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.14em;
   text-transform:uppercase;
@@ -123,7 +123,7 @@ const HUB_CSS = String.raw`
   max-width:470px;
   margin:7px 0 0;
   color:#69717d;
-  font-size:11px;
+  font-size:13px;
   line-height:1.45;
 }
 
@@ -159,7 +159,7 @@ const HUB_CSS = String.raw`
 .tp-hub-summary span{
   display:block;
   color:#7b8490;
-  font-size:8px;
+  font-size:12px;
   font-weight:800;
   text-transform:uppercase;
   letter-spacing:.06em;
@@ -193,7 +193,7 @@ const HUB_CSS = String.raw`
 .tp-hub-section-head small{
   display:block;
   color:#9a7a3c;
-  font-size:7.5px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.12em;
   text-transform:uppercase;
@@ -207,7 +207,7 @@ const HUB_CSS = String.raw`
 .tp-hub-section-head p{
   margin:3px 0 0;
   color:#7b8490;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.4;
 }
 
@@ -217,7 +217,7 @@ const HUB_CSS = String.raw`
   min-height:34px;
   padding:0 11px;
   border-radius:11px;
-  font:800 9px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  font:800 12.5px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   cursor:pointer;
 }
 
@@ -259,7 +259,7 @@ const HUB_CSS = String.raw`
   border-radius:999px;
   background:#fff;
   color:#606975;
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   cursor:pointer;
 }
@@ -306,13 +306,13 @@ const HUB_CSS = String.raw`
 .tp-notification-copy strong{
   display:block;
   color:#111827;
-  font-size:10.5px;
+  font-size:13px;
   line-height:1.25;
 }
 .tp-notification-copy p{
   margin:3px 0 0;
   color:#646d78;
-  font-size:9px;
+  font-size:12.5px;
   line-height:1.42;
 }
 .tp-notification-meta{
@@ -322,7 +322,7 @@ const HUB_CSS = String.raw`
   gap:5px;
   margin-top:6px;
   color:#8a929d;
-  font-size:7.5px;
+  font-size:12px;
 }
 .tp-notification-dot{
   width:7px;
@@ -340,7 +340,7 @@ const HUB_CSS = String.raw`
   border-radius:999px;
   background:#fff;
   color:#69717d;
-  font-size:6.8px;
+  font-size:12px;
   font-weight:900;
   text-transform:uppercase;
 }
@@ -358,8 +358,8 @@ const HUB_CSS = String.raw`
   background:#fafbfb;
 }
 .tp-hub-empty svg{width:24px;height:24px;color:#4b5563}
-.tp-hub-empty strong{margin-top:8px;font-size:11px;color:#111827}
-.tp-hub-empty p{max-width:330px;margin:5px 0 0;color:#7c8590;font-size:9px;line-height:1.45}
+.tp-hub-empty strong{margin-top:8px;font-size:13px;color:#111827}
+.tp-hub-empty p{max-width:330px;margin:5px 0 0;color:#7c8590;font-size:12.5px;line-height:1.45}
 
 .tp-pref-list{display:grid;gap:7px}
 .tp-pref-row{
@@ -384,8 +384,8 @@ const HUB_CSS = String.raw`
   color:#111827;
 }
 .tp-pref-icon svg{width:17px;height:17px}
-.tp-pref-copy strong{display:block;font-size:10px;color:#111827}
-.tp-pref-copy small{display:block;margin-top:2px;color:#7b8490;font-size:8px;line-height:1.35}
+.tp-pref-copy strong{display:block;font-size:12.5px;color:#111827}
+.tp-pref-copy small{display:block;margin-top:2px;color:#7b8490;font-size:12px;line-height:1.35}
 .tp-toggle{
   width:39px;
   height:23px;
@@ -422,12 +422,12 @@ const HUB_CSS = String.raw`
   border:1px solid #dce1e5;border-radius:15px;background:#fff;color:#111827;
 }
 .tp-settings-avatar svg{width:22px;height:22px}
-.tp-settings-profile strong{display:block;font-size:11px;color:#111827}
-.tp-settings-profile span{display:block;margin-top:2px;color:#737c87;font-size:8.5px;word-break:break-word}
+.tp-settings-profile strong{display:block;font-size:13px;color:#111827}
+.tp-settings-profile span{display:block;margin-top:2px;color:#737c87;font-size:12px;word-break:break-word}
 
 .tp-settings-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:9px}
 .tp-settings-input-row input{
-  width:100%;min-height:36px;padding:0 10px;border:1px solid #dfe4e8;border-radius:11px;background:#fff;color:#111827;font:700 9px system-ui;
+  width:100%;min-height:36px;padding:0 10px;border:1px solid #dfe4e8;border-radius:11px;background:#fff;color:#111827;font:700 12.5px Inter,system-ui;
 }
 
 .tp-plan-card{
@@ -439,11 +439,11 @@ const HUB_CSS = String.raw`
   background:#111827;
   color:#fff;
 }
-.tp-plan-card small{display:block;color:#b8c0cb;font-size:7px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.tp-plan-card small{display:block;color:#b8c0cb;font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .tp-plan-card h3{margin:4px 0 0;font-size:20px;letter-spacing:-.04em}
-.tp-plan-card p{margin:5px 0 10px;color:#c7ced7;font-size:8.5px;line-height:1.42}
+.tp-plan-card p{margin:5px 0 10px;color:#c7ced7;font-size:12px;line-height:1.42}
 .tp-plan-card .tp-hub-soft-button{background:#fff;border-color:#fff;color:#111827}
-.tp-plan-badge{position:absolute;top:12px;right:12px;padding:5px 8px;border-radius:999px;background:#fff;color:#111827;font-size:7px;font-weight:900}
+.tp-plan-badge{position:absolute;top:12px;right:12px;padding:5px 8px;border-radius:999px;background:#fff;color:#111827;font-size:12px;font-weight:900}
 
 .tp-settings-action-list{display:grid;gap:7px}
 .tp-settings-action{
@@ -451,12 +451,12 @@ const HUB_CSS = String.raw`
 }
 .tp-settings-action>span:first-child{width:36px;height:36px;display:grid;place-items:center;border:1px solid #e0e4e8;border-radius:11px;background:#fff}
 .tp-settings-action svg{width:17px;height:17px}
-.tp-settings-action strong{display:block;font-size:10px}
-.tp-settings-action small{display:block;margin-top:2px;color:#7b8490;font-size:8px;line-height:1.3}
+.tp-settings-action strong{display:block;font-size:12.5px}
+.tp-settings-action small{display:block;margin-top:2px;color:#7b8490;font-size:12px;line-height:1.3}
 .tp-settings-action>svg{width:15px;height:15px;color:#8b949f}
 
 .tp-status-note{
-  margin-top:8px;padding:9px 10px;border:1px solid #e2e6ea;border-radius:12px;background:#f7f8f9;color:#606975;font-size:8.5px;line-height:1.45;
+  margin-top:8px;padding:9px 10px;border:1px solid #e2e6ea;border-radius:12px;background:#f7f8f9;color:#606975;font-size:12px;line-height:1.45;
 }
 .tp-status-note.success{border-color:#d8e4da;background:#f8fbf8;color:#375b3d}
 .tp-status-note.error{border-color:#ead4d4;background:#fff8f8;color:#8c3737}
@@ -469,14 +469,14 @@ const HUB_CSS = String.raw`
 .tp-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .tp-plan-option{padding:11px 9px;border:1px solid #e1e5e9;border-radius:15px;background:#fafbfb}
 .tp-plan-option.current{border-color:#111827;box-shadow:inset 0 0 0 1px #111827}
-.tp-plan-option span{display:block;color:#8a929d;font-size:7px;font-weight:900;text-transform:uppercase}
-.tp-plan-option strong{display:block;margin-top:4px;color:#111827;font-size:12px}
-.tp-plan-option ul{margin:8px 0 0;padding-left:15px;color:#626b76;font-size:8px;line-height:1.55}
+.tp-plan-option span{display:block;color:#8a929d;font-size:12px;font-weight:900;text-transform:uppercase}
+.tp-plan-option strong{display:block;margin-top:4px;color:#111827;font-size:13px}
+.tp-plan-option ul{margin:8px 0 0;padding-left:15px;color:#626b76;font-size:12px;line-height:1.55}
 
 .tp-account-actions{display:flex;flex-wrap:wrap;gap:7px}
 .tp-account-delete-trigger{
   min-height:34px;padding:0 11px;border:1px solid #e8d3d3;border-radius:11px;background:#fff;color:#943434;
-  font:800 9px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;
+  font:800 12.5px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;
 }
 .tp-account-delete-modal{
   position:fixed;z-index:2147483001;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -484,13 +484,13 @@ const HUB_CSS = String.raw`
   background:#fff;color:#111827;box-shadow:0 28px 90px rgba(17,24,39,.24);
 }
 .tp-account-delete-modal h3{margin:0;font-size:18px;letter-spacing:-.03em}
-.tp-account-delete-modal p{margin:7px 0 0;color:#626b76;font-size:9.5px;line-height:1.5}
-.tp-account-delete-warning{margin-top:10px;padding:10px;border:1px solid #ead8d8;border-radius:12px;background:#fff8f8;color:#7d3434;font-size:8.5px;line-height:1.45}
-.tp-account-delete-label{display:block;margin-top:12px;color:#4b5563;font-size:8px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
-.tp-account-delete-input{width:100%;min-height:40px;margin-top:6px;padding:0 11px;border:1px solid #d7dde2;border-radius:11px;background:#fff;color:#111827;font:800 11px system-ui;outline:none}
+.tp-account-delete-modal p{margin:7px 0 0;color:#626b76;font-size:12.5px;line-height:1.5}
+.tp-account-delete-warning{margin-top:10px;padding:10px;border:1px solid #ead8d8;border-radius:12px;background:#fff8f8;color:#7d3434;font-size:12px;line-height:1.45}
+.tp-account-delete-label{display:block;margin-top:12px;color:#4b5563;font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.tp-account-delete-input{width:100%;min-height:40px;margin-top:6px;padding:0 11px;border:1px solid #d7dde2;border-radius:11px;background:#fff;color:#111827;font:800 13px Inter,system-ui;outline:none}
 .tp-account-delete-input:focus{border-color:#111827;box-shadow:0 0 0 2px rgba(17,24,39,.08)}
 .tp-account-delete-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.tp-account-delete-actions button{min-height:40px;border-radius:12px;font:850 9px system-ui;cursor:pointer}
+.tp-account-delete-actions button{min-height:40px;border-radius:12px;font:850 12.5px Inter,system-ui;cursor:pointer}
 .tp-account-delete-cancel{border:1px solid #dfe4e8;background:#f6f7f8;color:#111827}
 .tp-account-delete-confirm{border:1px solid #8d2f2f;background:#8d2f2f;color:#fff}
 .tp-account-delete-confirm:disabled{opacity:.42;cursor:not-allowed}

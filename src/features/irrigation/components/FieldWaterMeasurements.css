@@ -36,7 +36,7 @@
   display: block;
   margin-top: 16px;
   color: #39434e;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: .08em;
 }
@@ -138,7 +138,7 @@
 
 .tp-field-water-measurements-list span {
   color: #4b5563;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tp-field-water-measurements-list article p {

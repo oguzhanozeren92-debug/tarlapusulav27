@@ -76,7 +76,7 @@ const CSS = String.raw`
 
 .tp-observation-history-kicker{
   color:#86efac;
-  font-size:7px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.09em;
   text-transform:uppercase;
@@ -92,7 +92,7 @@ const CSS = String.raw`
 .tp-observation-history-head p{
   margin:5px 0 0;
   color:rgba(211,225,214,.58);
-  font-size:8.5px;
+  font-size:12px;
   line-height:1.4;
 }
 
@@ -134,7 +134,7 @@ const CSS = String.raw`
 .tp-observation-history-stat small{
   display:block;
   color:rgba(159,178,164,.48);
-  font-size:6.5px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.04em;
   text-transform:uppercase;
@@ -145,7 +145,7 @@ const CSS = String.raw`
   margin-top:4px;
   overflow:hidden;
   color:rgba(232,240,234,.90);
-  font-size:9px;
+  font-size:12.5px;
   font-weight:850;
   text-overflow:ellipsis;
   white-space:nowrap;
@@ -177,7 +177,7 @@ const CSS = String.raw`
 .tp-observation-history-latest small{
   display:block;
   color:rgba(158,178,163,.54);
-  font-size:6.5px;
+  font-size:12px;
   font-weight:850;
   letter-spacing:.05em;
   text-transform:uppercase;
@@ -187,13 +187,13 @@ const CSS = String.raw`
   display:block;
   margin-top:3px;
   color:#e9f3eb;
-  font-size:9.5px;
+  font-size:12.5px;
 }
 
 .tp-observation-history-latest p{
   margin:4px 0 0;
   color:rgba(207,220,210,.62);
-  font-size:8px;
+  font-size:12px;
   line-height:1.4;
 }
 
@@ -213,7 +213,7 @@ const CSS = String.raw`
 
 .tp-observation-history-ai-head strong{
   color:rgba(235,242,237,.90);
-  font-size:7.5px;
+  font-size:12px;
   font-weight:900;
 }
 
@@ -225,14 +225,14 @@ const CSS = String.raw`
   border:1px solid rgba(105,139,114,.11);
   border-radius:999px;
   color:rgba(189,205,193,.62);
-  font-size:6px;
+  font-size:12px;
   font-weight:850;
 }
 
 .tp-observation-history-ai-change{
   margin:6px 0 0!important;
   color:rgba(221,232,223,.73)!important;
-  font-size:8px!important;
+  font-size:12px!important;
   line-height:1.42!important;
 }
 
@@ -248,7 +248,7 @@ const CSS = String.raw`
   position:relative;
   padding-left:10px;
   color:rgba(194,209,197,.58);
-  font-size:7px;
+  font-size:12px;
   line-height:1.38;
 }
 
@@ -265,14 +265,14 @@ const CSS = String.raw`
   border-radius:9px;
   background:rgba(105,139,114,.03);
   color:rgba(209,223,212,.64)!important;
-  font-size:7.2px!important;
+  font-size:12px!important;
   line-height:1.4!important;
 }
 
 .tp-observation-history-title{
   margin:12px 0 7px;
   color:rgba(231,239,233,.88);
-  font-size:9px;
+  font-size:12.5px;
   font-weight:900;
 }
 
@@ -313,7 +313,7 @@ const CSS = String.raw`
   display:grid;
   place-items:center;
   color:rgba(182,198,186,.40);
-  font-size:7px;
+  font-size:12px;
   text-align:center;
 }
 
@@ -323,7 +323,7 @@ const CSS = String.raw`
 
 .tp-observation-history-date{
   color:#eef5ef;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:850;
 }
 
@@ -343,14 +343,14 @@ const CSS = String.raw`
   border-radius:999px;
   background:rgba(105,139,114,.025);
   color:rgba(196,211,199,.62);
-  font-size:6.5px;
+  font-size:12px;
   font-weight:800;
 }
 
 .tp-observation-history-note{
   margin:6px 0 0;
   color:rgba(193,207,196,.54);
-  font-size:7.5px;
+  font-size:12px;
   line-height:1.38;
 }
 
@@ -364,7 +364,7 @@ const CSS = String.raw`
 
 .tp-observation-history-comparison strong{
   display:block;
-  font-size:7.5px;
+  font-size:12px;
 }
 
 .tp-observation-history-comparison.improving strong{
@@ -387,7 +387,7 @@ const CSS = String.raw`
   display:block;
   margin-top:3px;
   color:rgba(190,205,194,.52);
-  font-size:6.7px;
+  font-size:12px;
   line-height:1.35;
 }
 
@@ -401,7 +401,7 @@ const CSS = String.raw`
   border:1px dashed rgba(105,139,114,.11);
   border-radius:12px;
   color:rgba(198,212,201,.58);
-  font-size:8.5px;
+  font-size:12px;
   text-align:center;
 }
 
@@ -420,7 +420,7 @@ const CSS = String.raw`
   min-height:34px;
   padding:0 11px;
   border-radius:10px;
-  font-size:8px;
+  font-size:12px;
   font-weight:850;
   cursor:pointer;
 }

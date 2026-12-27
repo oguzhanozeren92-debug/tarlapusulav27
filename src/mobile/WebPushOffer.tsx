@@ -61,7 +61,7 @@ export default function WebPushOffer() {
         İzin verirsen uydu, hava ve Pusula uyarılarını bu tarayıcıda anında alırsın.
       </p>
       {error && (
-        <p role="alert" style={{ color: '#a12d36', fontSize: 12 }}>
+        <p role="alert" style={{ color: '#a12d36', fontSize: 13 }}>
           {error}
         </p>
       )}

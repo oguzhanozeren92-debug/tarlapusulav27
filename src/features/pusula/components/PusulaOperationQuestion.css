@@ -4,7 +4,7 @@ html body .tp-operation-question { display:flex; gap:12px; margin:0 16px 14px; p
 .tp-operation-question-logo img:first-child { filter:grayscale(1); }
 .tp-operation-question-needle { animation:tp-operation-needle 4s ease-in-out infinite; }
 .tp-operation-question-copy { flex:1; min-width:0; }
-html body .tp-operation-question small { display:block; font-size:11px; line-height:1.5; color:#56616e!important; overflow-wrap:anywhere; }
+html body .tp-operation-question small { display:block; font-size:13px; line-height:1.5; color:#56616e!important; overflow-wrap:anywhere; }
 html body .tp-operation-question strong { display:block; margin:7px 0; color:#242a31!important; font-size:18px; }
 html body .tp-operation-question p { font-size:14px; line-height:1.55; color:#424b56!important; }
 .tp-operation-question-actions { display:flex; gap:8px; }

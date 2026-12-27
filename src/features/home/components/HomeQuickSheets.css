@@ -99,7 +99,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 
 .tp-home-quick-sheet-head small {
   color: #697586;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .tp-home-quick-sheet-head h2 {
@@ -175,7 +175,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 
 .tp-home-quick-item small {
   color: #697586;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -187,7 +187,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 
 .tp-home-quick-description {
   color: #56616e;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -258,7 +258,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 .tp-home-quick-notification p {
   margin: 2px 0 0;
   color: #56616e;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.35;
 }
 
@@ -332,7 +332,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 
 .tp-home-quick-task-head > span {
   color: #697586;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -349,7 +349,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   border-radius: 999px;
   background: #171b1f !important;
   color: #fff !important;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -.01em;
@@ -368,7 +368,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   border-radius: 9px;
   background: #171b1f;
   color: #fff;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 850;
   cursor: pointer;
 }
@@ -401,7 +401,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   border-radius: 999px !important;
   background: #20252b !important;
   color: #ffffff !important;
-  font-size: 10px !important;
+  font-size: 12.5px !important;
   font-weight: 900 !important;
   line-height: 1 !important;
   letter-spacing: -.01em !important;
@@ -458,7 +458,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   border-radius: 10px !important;
   background: #20252b !important;
   color: #ffffff !important;
-  font-size: 10px !important;
+  font-size: 12.5px !important;
   font-weight: 850 !important;
   line-height: 1 !important;
   box-shadow: none !important;
@@ -529,7 +529,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 .tp-home-quick-task-menu-option strong {
   color: #20252b !important;
   -webkit-text-fill-color: #20252b !important;
-  font-size: 9px !important;
+  font-size: 12.5px !important;
   font-weight: 850 !important;
   line-height: 1.1 !important;
   white-space: nowrap;
@@ -565,7 +565,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   }
 
   .tp-home-quick-task-menu-option strong {
-    font-size: 8.5px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -641,7 +641,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   min-width: 0 !important;
   overflow: hidden !important;
   color: #20252b !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;
   text-overflow: ellipsis !important;
@@ -668,7 +668,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   min-height: 24px !important;
   min-width: 42px !important;
   padding: 0 7px !important;
-  font-size: 9px !important;
+  font-size: 12.5px !important;
 }
 
 .tp-home-quick-task-menu-button {
@@ -693,7 +693,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 .tp-home-quick-notification-detail p {
   margin: 0 !important;
   color: #56616e !important;
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.38 !important;
 }
 
@@ -702,7 +702,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   margin-top: 7px !important;
   padding: 0 9px !important;
   border-radius: 8px !important;
-  font-size: 9.5px !important;
+  font-size: 12.5px !important;
 }
 
 .tp-home-quick-task-menu {
@@ -713,7 +713,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   min-height: 40px !important;
   margin-top: 10px !important;
   padding: 8px 11px !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 
 /* Bildirim kutusu: okundu + sola kaydırarak gizleme */
@@ -726,7 +726,7 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
 }
 .tp-home-notification-tools > span {
   color: #68727d;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 750;
 }
 .tp-home-notification-tools > button {
@@ -740,14 +740,14 @@ html body .tp-v1 .tp-map-first-shell .tp-map-stage {
   background: #f6f7f8;
   color: #252b31;
   font: inherit;
-  font-size: 9.5px;
+  font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
 }
 .tp-home-notification-tools > small {
   grid-column: 1 / -1;
   color: #8a929a;
-  font-size: 8.5px;
+  font-size: 12px;
 }
 .tp-home-quick-list > .tp-notification-swipe { border-radius: 12px; }
 .tp-home-quick-list > .tp-notification-swipe + .tp-notification-swipe { margin-top: 6px; }
@@ -821,7 +821,7 @@ html body .tp-home-quick-sheet .tp-home-notification-tools button svg{
   min-height:42px;
   margin-top:8px;
   border-radius:12px;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 /* ---- Bildirim kartları v2: ikon, kategori, tek satır özet ---- */
@@ -873,7 +873,7 @@ html body .tp-home-quick-sheet .tp-home-notification-tools button svg{
 .tp-notif-text { display: grid; gap: 1px; min-width: 0; }
 .tp-notif-text small {
   color: var(--notif-fg, #6b7280);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 850;
   letter-spacing: .07em;
 }

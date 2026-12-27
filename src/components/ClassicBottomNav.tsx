@@ -94,8 +94,8 @@ const CLASSIC_BOTTOM_NAV_CSS = String.raw`
   color: #ffffff !important;
 
   font:
-    500 9px/1.05
-    system-ui,
+    500 12.5px/1.05
+    Inter,system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
@@ -243,7 +243,7 @@ button:focus-visible
   .tp-classic-bottom-nav button {
     min-height: 57px;
 
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .tp-classic-bottom-icon {
@@ -273,7 +273,7 @@ button:focus-visible
   }
 
   .tp-classic-bottom-nav button {
-    font-size: 7.4px;
+    font-size: 12px;
   }
 
   .tp-classic-bottom-icon {

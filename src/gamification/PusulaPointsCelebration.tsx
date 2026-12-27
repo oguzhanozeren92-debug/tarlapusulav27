@@ -113,7 +113,7 @@ const CSS = String.raw`
   gap:5px;
   margin-bottom:2px;
   color:#d7dce1;
-  font-size:8px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.16em;
   text-transform:uppercase;
@@ -142,7 +142,7 @@ const CSS = String.raw`
 .tp-point-celebration__points small{
   margin-left:5px;
   color:#d2d7dc;
-  font-size:10px;
+  font-size:12.5px;
   font-weight:850;
   letter-spacing:.05em;
 }
@@ -160,12 +160,12 @@ const CSS = String.raw`
   justify-content:space-between;
   gap:10px;
   color:#c5cbd1;
-  font-size:9px;
+  font-size:12.5px;
 }
 
 .tp-point-celebration__progress-row strong{
   color:#fff;
-  font-size:9px;
+  font-size:12.5px;
   white-space:nowrap;
 }
 
@@ -198,7 +198,7 @@ const CSS = String.raw`
 
 .tp-point-celebration__milestone small{
   display:block;
-  font-size:7px;
+  font-size:12px;
   font-weight:900;
   letter-spacing:.14em;
 }

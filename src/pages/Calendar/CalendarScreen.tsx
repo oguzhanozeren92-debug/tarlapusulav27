@@ -42,7 +42,7 @@ const CALENDAR_COMPACT_STYLES = String.raw`
 }
 
 .tp-calendar-hero>div:first-child>span{
-  font-size:7px!important;
+  font-size:12px!important;
   letter-spacing:.65px!important;
 }
 
@@ -55,7 +55,7 @@ const CALENDAR_COMPACT_STYLES = String.raw`
 
 .tp-calendar-hero p{
   margin:0!important;
-  font-size:8px!important;
+  font-size:12px!important;
   line-height:1.25!important;
 }
 
@@ -74,7 +74,7 @@ const CALENDAR_COMPACT_STYLES = String.raw`
 }
 
 .tp-calendar-summary span{
-  font-size:6px!important;
+  font-size:12px!important;
   line-height:1!important;
 }
 
@@ -90,7 +90,7 @@ const CALENDAR_COMPACT_STYLES = String.raw`
   border-radius:9px;
   background:#f7f8f9;
   color:#273039;
-  font-size:8px;
+  font-size:12px;
   font-weight:700;
   line-height:1.35;
 }
@@ -157,7 +157,7 @@ const CALENDAR_COMPACT_STYLES = String.raw`
 }
 
 .tp-calendar-mode-copy strong{
-  font-size:10px;
+  font-size:12.5px;
   font-weight:900;
   line-height:1;
   letter-spacing:-.01em;
@@ -166,7 +166,7 @@ const CALENDAR_COMPACT_STYLES = String.raw`
 .tp-calendar-mode-copy small{
   overflow:hidden;
   color:#7c858d;
-  font-size:6.8px;
+  font-size:12px;
   font-weight:700;
   line-height:1.15;
   white-space:nowrap;
@@ -204,11 +204,11 @@ const CALENDAR_COMPACT_STYLES = String.raw`
   }
 
   .tp-calendar-summary strong{
-    font-size:12px!important;
+    font-size:13px!important;
   }
 
   .tp-calendar-summary span{
-    font-size:5.6px!important;
+    font-size:12px!important;
   }
 
   .tp-calendar-mode-switch{
@@ -230,11 +230,11 @@ const CALENDAR_COMPACT_STYLES = String.raw`
   }
 
   .tp-calendar-mode-copy strong{
-    font-size:9px!important;
+    font-size:12.5px!important;
   }
 
   .tp-calendar-mode-copy small{
-    font-size:6px!important;
+    font-size:12px!important;
   }
 }
 `;
@@ -319,7 +319,7 @@ html body #root .tp-calendar-page .tp-calendar-mode-switch .tp-calendar-mode-cop
   max-width:100%!important;
   color:#19232e!important;
   -webkit-text-fill-color:#19232e!important;
-  font-size:clamp(11px,3vw,15px)!important;
+  font-size:clamp(14px,3.8vw,16px)!important;
   font-weight:850!important;
   line-height:1.15!important;
   white-space:nowrap!important;
@@ -333,7 +333,7 @@ html body #root .tp-calendar-page .tp-calendar-mode-switch .tp-calendar-mode-cop
   margin:0!important;
   color:#6c7781!important;
   -webkit-text-fill-color:#6c7781!important;
-  font-size:clamp(8px,2.05vw,10px)!important;
+  font-size:12px!important;
   font-weight:600!important;
   line-height:1.23!important;
   white-space:normal!important;

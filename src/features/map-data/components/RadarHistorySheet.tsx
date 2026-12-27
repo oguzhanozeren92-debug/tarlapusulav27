@@ -70,7 +70,7 @@ const CSS = `
   align-items:center;
   gap:6px;
   color:#4b5563;
-  font-size:9.5px;
+  font-size:12.5px;
   font-weight:900;
   letter-spacing:.08em;
   text-transform:uppercase;
@@ -84,7 +84,7 @@ const CSS = `
 .tp-radar-history-head p{
   margin:1px 0 0;
   color:#6b7280;
-  font-size:10.5px;
+  font-size:13px;
   line-height:1.35;
 }
 .tp-radar-history-close{
@@ -115,7 +115,7 @@ const CSS = `
   border:1px solid #e5e7eb;
   border-radius:15px;
   background:#fff;
-  font-size:11px;
+  font-size:13px;
   color:#6b7280;
 }
 .tp-radar-history-error{
@@ -134,8 +134,8 @@ const CSS = `
   gap:10px;
   padding:0 2px;
 }
-.tp-radar-date-head strong{font-size:11px;color:#1f2937}
-.tp-radar-date-head span{font-size:9px;color:#9ca3af}
+.tp-radar-date-head strong{font-size:13px;color:#1f2937}
+.tp-radar-date-head span{font-size:12.5px;color:#9ca3af}
 .tp-radar-date-strip{
   display:flex;
   gap:7px;
@@ -166,8 +166,8 @@ const CSS = `
 .tp-radar-date-card.current{
   background:#f3f4f6;
 }
-.tp-radar-date-card strong{font-size:10px;line-height:1.1}
-.tp-radar-date-card small{font-size:8px;color:#8b929b}
+.tp-radar-date-card strong{font-size:12.5px;line-height:1.1}
+.tp-radar-date-card small{font-size:12px;color:#8b929b}
 .tp-radar-date-check{
   position:absolute;
   right:6px;
@@ -201,13 +201,13 @@ const CSS = `
 }
 .tp-radar-map-card-head div{display:grid;gap:1px}
 .tp-radar-map-card-head b{
-  font-size:9px;
+  font-size:12.5px;
   letter-spacing:.06em;
   color:#6b7280;
   text-transform:uppercase;
 }
-.tp-radar-map-card-head strong{font-size:11.5px;color:#111827}
-.tp-radar-map-card-head span{font-size:9px;color:#8b929b}
+.tp-radar-map-card-head strong{font-size:13px;color:#111827}
+.tp-radar-map-card-head span{font-size:12.5px;color:#8b929b}
 .tp-radar-map-image{
   position:relative;
   width:100%;
@@ -260,7 +260,7 @@ const CSS = `
   padding:20px;
   text-align:center;
   color:#9ca3af;
-  font-size:10px;
+  font-size:12.5px;
   line-height:1.45;
 }
 .tp-radar-map-metric{
@@ -270,7 +270,7 @@ const CSS = `
   gap:10px;
   padding:9px 11px 10px;
 }
-.tp-radar-map-metric span{font-size:9px;color:#8b929b}
+.tp-radar-map-metric span{font-size:12.5px;color:#8b929b}
 .tp-radar-map-metric strong{font-size:14px;color:#111827}
 .tp-radar-summary{
   display:grid;
@@ -286,7 +286,7 @@ const CSS = `
   justify-content:space-between;
   gap:10px;
 }
-.tp-radar-summary-head strong{font-size:11.5px;color:#111827}
+.tp-radar-summary-head strong{font-size:13px;color:#111827}
 .tp-radar-trend-badge{
   display:inline-flex;
   align-items:center;
@@ -296,7 +296,7 @@ const CSS = `
   border-radius:999px;
   background:#f8f9fa;
   color:#374151;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:850;
   white-space:nowrap;
 }
@@ -320,16 +320,16 @@ const CSS = `
   color:#fff;
 }
 .tp-radar-change-copy{display:grid;gap:2px;min-width:0}
-.tp-radar-change-copy small{font-size:8px;color:#8b929b;text-transform:uppercase;letter-spacing:.05em}
+.tp-radar-change-copy small{font-size:12px;color:#8b929b;text-transform:uppercase;letter-spacing:.05em}
 .tp-radar-change-copy strong{font-size:17px;line-height:1.05;color:#111827}
-.tp-radar-change-copy span{font-size:9px;color:#6b7280;line-height:1.35}
+.tp-radar-change-copy span{font-size:12.5px;color:#6b7280;line-height:1.35}
 .tp-radar-change-status{
   padding:5px 8px;
   border:1px solid #dfe3e8;
   border-radius:999px;
   background:#fff;
   color:#374151;
-  font-size:9px;
+  font-size:12.5px;
   font-weight:850;
   white-space:nowrap;
 }
@@ -345,12 +345,12 @@ const CSS = `
   border-radius:11px;
   background:#f7f8f9;
 }
-.tp-radar-delta-item small{font-size:8px;color:#8b929b;text-transform:uppercase}
-.tp-radar-delta-item strong{font-size:12px;color:#111827}
+.tp-radar-delta-item small{font-size:12px;color:#8b929b;text-transform:uppercase}
+.tp-radar-delta-item strong{font-size:13px;color:#111827}
 .tp-radar-summary p{
   margin:0;
   color:#5f6670;
-  font-size:10px;
+  font-size:12.5px;
   line-height:1.45;
 }
 .tp-radar-farmer-note{
@@ -363,23 +363,23 @@ const CSS = `
 }
 .tp-radar-farmer-note strong{
   color:#111827;
-  font-size:11px;
+  font-size:13px;
 }
 .tp-radar-farmer-note p{
   color:#3f4650;
-  font-size:10.5px;
+  font-size:13px;
   line-height:1.5;
 }
 .tp-radar-farmer-note span{
   display:block;
   padding-top:2px;
   color:#6b7280;
-  font-size:9.5px;
+  font-size:12.5px;
   line-height:1.45;
 }
 .tp-radar-caution{
   color:#7c6b42!important;
-  font-size:9px!important;
+  font-size:12.5px!important;
 }
 .tp-radar-reset{
   min-height:34px;
@@ -387,7 +387,7 @@ const CSS = `
   border-radius:11px;
   background:#fff;
   color:#374151;
-  font-size:9.5px;
+  font-size:12.5px;
   font-weight:800;
   display:flex;
   align-items:center;
@@ -400,7 +400,7 @@ const CSS = `
   margin:0;
   text-align:center;
   color:#9ca3af;
-  font-size:8.5px;
+  font-size:12px;
   line-height:1.4;
 }
 @media(max-width:560px){
@@ -416,13 +416,13 @@ const CSS = `
   .tp-radar-map-card-head{padding:8px 8px 7px}
   .tp-radar-map-image{aspect-ratio:1/1}
   .tp-radar-map-metric{padding:8px}
-  .tp-radar-map-metric strong{font-size:12px}
+  .tp-radar-map-metric strong{font-size:13px}
   .tp-radar-change-hero{grid-template-columns:auto minmax(0,1fr);gap:8px;padding:9px}
   .tp-radar-change-status{grid-column:2;justify-self:start}
   .tp-radar-change-copy strong{font-size:15px}
   .tp-radar-delta-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   .tp-radar-delta-item{padding:7px 6px}
-  .tp-radar-delta-item strong{font-size:10.5px}
+  .tp-radar-delta-item strong{font-size:13px}
 }
 `;
 

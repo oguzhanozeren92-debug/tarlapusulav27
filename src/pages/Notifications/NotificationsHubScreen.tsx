@@ -53,6 +53,14 @@ function relativeTime(value?: string | null) {
   return `${Math.max(1, Math.floor(delta / 86_400_000))} gün`;
 }
 
+function notificationTone(item: StoredInboxNotification) {
+  const source = String(item.source ?? '').toLocaleLowerCase('tr-TR');
+  if (source.includes('risk') || item.severity === 'danger' || item.severity === 'critical') return 'risk';
+  if (source.includes('satellite') || source.includes('pusula')) return 'plant';
+  if (source.includes('nutrition') || source.includes('soil')) return 'soil';
+  return 'info';
+}
+
 function notificationIcon(item: StoredInboxNotification) {
   const source = String(item.source ?? '').toLocaleLowerCase('tr-TR');
   if (source.includes('risk') || item.severity === 'danger' || item.severity === 'critical') {
@@ -261,9 +269,9 @@ export default function NotificationsHubScreen({
       <section className="tp-notifications-shell">
         <header className="tp-notifications-header">
           <div>
-            <span className="tp-notifications-kicker">BİLDİRİM MERKEZİ</span>
-            <h1>Bildirimler</h1>
-            <p>Uyarılar ve gelişmeler burada. Görevler ayrı Görevlerim alanında yönetilir.</p>
+            <small>Bildirimler</small>
+            <h1>{unreadCount > 0 ? `${unreadCount} yeni bildirim` : 'Hepsi okundu'}</h1>
+            <p>Uyarılar ve gelişmeler burada.</p>
           </div>
 
           <div className="tp-notifications-header-actions">
@@ -297,17 +305,15 @@ export default function NotificationsHubScreen({
         <section className="tp-notification-feed">
           <div className="tp-notification-feed-head">
             <div>
-              <span>GÜNCEL GELİŞMELER</span>
               <h2>{fieldId ? activeField?.name || 'Seçili tarla' : 'Tüm bildirimler'}</h2>
-              <small>Sola kaydır → bu ekrandan gizle. Kayıt veritabanından silinmez.</small>
+              <small>Gizlemek için sola kaydır.</small>
             </div>
 
             <div className="tp-notification-feed-actions">
-              {unreadCount > 0 && <span>{unreadCount} okunmamış</span>}
-              {visibleNotifications.length > 0 && (
+              {unreadCount > 0 && (
                 <button type="button" onClick={() => void markAllRead()}>
                   <CheckCheck size={15} />
-                  Tümünü okundu işaretle
+                  Hepsini okundu yap
                 </button>
               )}
             </div>
@@ -346,13 +352,13 @@ export default function NotificationsHubScreen({
                       onClick={() => void openNotification(item)}
                       disabled={pdfOpening && item.target === 'pusulapdf'}
                     >
-                      <span className="tp-notification-item-icon">
+                      <span className={`tp-notification-item-icon is-${notificationTone(item)}`}>
                         {notificationIcon(item)}
                       </span>
 
                       <span className="tp-notification-item-copy">
                         <small>
-                          BİLDİRİM{item.fieldName ? ` · ${item.fieldName}` : ''}
+                          {item.fieldName || 'TarlaPusula'}
                         </small>
                         <strong>{item.title || 'Tarla güncellemesi'}</strong>
                         <em>{item.message || item.detail || 'Detayı görmek için aç.'}</em>

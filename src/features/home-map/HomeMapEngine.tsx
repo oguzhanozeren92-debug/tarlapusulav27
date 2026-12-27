@@ -6143,7 +6143,7 @@ export function HomeInlineLayerMap({
         const core = document.createElement('span');
         core.textContent = '●';
         Object.assign(core.style, {
-          fontSize: '9px',
+          fontSize: '12.5px',
           lineHeight: '1',
           transform: 'translateY(-.5px)',
         });
@@ -6998,18 +6998,18 @@ export function HomeInlineLayerMap({
             'border-radius:999px',
             'background:#fff',
             'color:#8f1111',
-            'font:900 7px/1 Inter,system-ui,sans-serif',
+            'font:900 12px/1 Inter,system-ui,sans-serif',
             'letter-spacing:.05em',
           ].join(';');
 
           title.style.cssText = [
-            'font:850 9px/1.1 Inter,system-ui,sans-serif',
+            'font:850 12.5px/1.1 Inter,system-ui,sans-serif',
             'white-space:nowrap',
             'color:#fff',
           ].join(';');
 
           detailText.style.cssText = [
-            'font:780 8px/1.25 Inter,system-ui,sans-serif',
+            'font:780 12px/1.25 Inter,system-ui,sans-serif',
             'color:#fff',
             'opacity:1',
             'white-space:normal',
@@ -8909,7 +8909,7 @@ export function HomeInlineLayerMap({
             <small
               style={{
                 color: '#86efac',
-                fontSize: 6.3,
+                fontSize: 12,
                 fontWeight: 900,
                 lineHeight: 1,
                 letterSpacing: '.08em',
@@ -8923,7 +8923,7 @@ export function HomeInlineLayerMap({
                 marginTop: 3,
                 overflow: 'hidden',
                 color: 'rgba(237,244,238,.92)',
-                fontSize: 8.7,
+                fontSize: 12,
                 fontWeight: 820,
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -8969,7 +8969,7 @@ export function HomeInlineLayerMap({
               borderRadius: 999,
               background: 'rgba(6,182,212,.045)',
               color: '#a5f3fc',
-              fontSize: 6.8,
+              fontSize: 12,
               fontWeight: 850,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -8988,7 +8988,7 @@ export function HomeInlineLayerMap({
               borderRadius: 999,
               background: 'rgba(34,197,94,.04)',
               color: '#bbf7d0',
-              fontSize: 6.8,
+              fontSize: 12,
               fontWeight: 850,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -9007,7 +9007,7 @@ export function HomeInlineLayerMap({
               borderRadius: 999,
               background: 'rgba(239,68,68,.04)',
               color: '#fecaca',
-              fontSize: 6.8,
+              fontSize: 12,
               fontWeight: 850,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -9093,7 +9093,7 @@ export function HomeInlineLayerMap({
                     : pusulaFocusUi.tone === 'attention'
                       ? '#fcd34d'
                       : '#86efac',
-                fontSize: 6.5,
+                fontSize: 12,
                 fontWeight: 900,
                 lineHeight: 1,
                 letterSpacing: '.08em',
@@ -9107,7 +9107,7 @@ export function HomeInlineLayerMap({
                 marginTop: 3,
                 overflow: 'hidden',
                 color: 'rgba(237,244,238,.92)',
-                fontSize: 9,
+                fontSize: 12.5,
                 fontWeight: 800,
                 lineHeight: 1,
                 textOverflow: 'ellipsis',
@@ -9145,7 +9145,7 @@ export function HomeInlineLayerMap({
                 style={{
                   minWidth: 34,
                   color: '#dbe8dd',
-                  fontSize: 8.5,
+                  fontSize: 12,
                   textAlign: 'center',
                 }}
               >
@@ -9182,7 +9182,7 @@ export function HomeInlineLayerMap({
                   borderRadius: 8,
                   background: 'rgba(255,255,255,.02)',
                   color: 'rgba(211,226,215,.72)',
-                  fontSize: 7,
+                  fontSize: 12,
                   fontWeight: 800,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -9215,7 +9215,7 @@ export function HomeInlineLayerMap({
                 borderRadius: 999,
                 background: 'rgba(34,197,94,.045)',
                 color: '#bbf7d0',
-                fontSize: 7,
+                fontSize: 12,
                 fontWeight: 850,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
@@ -9247,7 +9247,7 @@ export function HomeInlineLayerMap({
                 borderRadius: 999,
                 background: 'rgba(239,68,68,.065)',
                 color: '#fecaca',
-                fontSize: 7,
+                fontSize: 12,
                 fontWeight: 850,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
@@ -9267,7 +9267,7 @@ export function HomeInlineLayerMap({
               borderRadius: 8,
               background: 'rgba(255,255,255,.025)',
               color: 'rgba(215,229,218,.78)',
-              fontSize: 7,
+              fontSize: 12,
               fontWeight: 850,
               cursor: 'pointer',
               whiteSpace: 'nowrap',

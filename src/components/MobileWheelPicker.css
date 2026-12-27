@@ -18,7 +18,7 @@
 .tp-picker-options button.selected { border-color: #aeb7c1; background: #eef1f4; }
 .tp-picker-options button span:first-child { display: grid; gap: 3px; }
 .tp-picker-options button strong { color: #20252b; font-size: 14px; font-weight: 680; }
-.tp-picker-options button small { color: #56616e; font-size: 12px; }
+.tp-picker-options button small { color: #56616e; font-size: 13px; }
 .tp-picker-check { color: #303942; font-size: 18px; }
 .tp-picker-empty { margin: 18px 0; color: #56616e; font-size: 14px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .tp-picker-sheet { animation: none; } }
