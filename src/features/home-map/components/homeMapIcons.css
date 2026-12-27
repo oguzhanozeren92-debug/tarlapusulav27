@@ -1,0 +1,19 @@
+/* Harita ve üst çubuk simgeleri: Inter ile uyumlu yuvarlak uçlu kalın çizgi, her işe ayrı renk ve yumuşak zemin.
+   ":not(#_)" eski siyah simge kurallarını aşmak içindir. */
+html body .tp-map-first-shell:not(#_) .tp-map-control-rail .tp-map-control-btn svg, html body .tp-map-first-shell:not(#_) .tp-mf-layer-trigger svg, html body .tp-map-first-shell:not(#_) .tp-mf-operation-toolbar svg, html body .tp-map-first-shell:not(#_) .tp-mf-quick-notifications svg, html body .tp-map-first-shell:not(#_) .tp-map-add-field-btn svg {
+  box-sizing: border-box !important; width: 31px !important; height: 31px !important; padding: 5px !important; overflow: visible;
+  border-radius: 10px !important; background: var(--ic-bg) !important; color: var(--ic) !important;
+  stroke: var(--ic) !important; stroke-width: 2.3 !important; stroke-linecap: round !important; stroke-linejoin: round !important; filter: none !important;
+}
+html body .tp-map-first-shell:not(#_) svg { --ic: #33413a; --ic-bg: #edf1ef; }
+html body .tp-map-first-shell:not(#_) .tp-mf-operation-toolbar svg { --ic: #a65b00; --ic-bg: #ffe9bf; width: 35px !important; height: 35px !important; border-radius: 12px !important; }
+html body .tp-map-first-shell:not(#_) .tp-mf-quick-notifications svg { --ic: #c0392b; --ic-bg: #fde3df; width: 34px !important; height: 34px !important; border-radius: 12px !important; }
+html body .tp-map-first-shell:not(#_) .tp-map-add-field-btn svg { --ic: #14713f; --ic-bg: #d9f3e2; width: 34px !important; height: 34px !important; border-radius: 12px !important; stroke-width: 2.8 !important; }
+html body .tp-map-first-shell:not(#_) .tp-mf-layer-trigger svg { --ic: #0b7a6f; --ic-bg: #d3f2ec; }
+html body .tp-map-first-shell:not(#_) .tp-map-tracking-control svg { --ic: #6a3fc0; --ic-bg: #eae1fb; }
+html body .tp-map-first-shell:not(#_) .tp-map-zone-draw-control svg { --ic: #b8560b; --ic-bg: #ffe5cf; }
+html body .tp-map-first-shell:not(#_) .tp-map-satellite-history-control svg { --ic: #1b62b8; --ic-bg: #dbe9fc; }
+html body .tp-map-first-shell:not(#_) .tp-home-map-info svg { --ic: #a03672; --ic-bg: #fbe0ef; }
+html body .tp-map-first-shell:not(#_) .tp-map-control-rail .tp-map-control-btn svg.tp-ic-zoom { stroke-width: 2.8 !important; }
+/* İki tonlu görünüm: kapalı şekillerin içi aynı rengin açığı. */
+html body .tp-map-first-shell:not(#_) .tp-map-zone-draw-control svg path, html body .tp-map-first-shell:not(#_) .tp-mf-layer-trigger svg .is-top, html body .tp-map-first-shell:not(#_) .tp-mf-quick-notifications svg path:last-child { fill: var(--ic) !important; fill-opacity: .24 !important; }

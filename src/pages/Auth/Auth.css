@@ -1070,3 +1070,63 @@
     line-height: normal;
   }
 }
+
+/* Samimi giriş: gün batımında başak tarlası, altta sade kart. (Unsplash 1530464684439) */
+.tp-authv2.tp-warm { background: #3b1f18 var(--tp-warm-photo) center top / cover no-repeat; }
+.tp-authv2.tp-warm::before { background: linear-gradient(180deg, rgba(25, 14, 14, .50) 0%, rgba(25, 14, 14, .22) 38%, rgba(20, 10, 8, .72) 100%); }
+.tp-warm .tp-authv2-inner { display: flex; flex-direction: column; padding: max(30px, calc(env(safe-area-inset-top) + 18px)) 16px calc(20px + env(safe-area-inset-bottom)); }
+.tp-warm-brand { flex: 1 0 auto; padding: 0 6px 24px; }
+.tp-warm-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 23px; font-weight: 500; letter-spacing: -.03em; }
+.tp-warm-logo b { font-weight: 850; }
+.tp-warm-brand h1 { margin: clamp(28px, 11vh, 118px) 0 8px; color: #fff; font-size: 42px; font-weight: 850; line-height: 1.05; letter-spacing: -.035em; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+.tp-warm-brand p { max-width: 310px; margin: 0; color: #fff; font-size: 18px; line-height: 1.42; text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
+.tp-warm .tp-authv2-panel.tp-ui-card { width: 100%; padding: 18px; border: 0; border-radius: 26px; background: #fff; box-shadow: 0 18px 50px rgba(20, 8, 4, .35); }
+.tp-warm .tp-authv2-panel::before, .tp-warm .tp-authv2-panel::after { display: none; }
+.tp-warm-social { display: grid; gap: 10px; }
+.tp-warm-social button, .tp-warm-mail { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: center; gap: 11px; border: 1.5px solid #d6dade; border-radius: 16px; background: #fff; color: #171a1f; font: 750 16.5px/1 var(--tp-font-sans); cursor: pointer; }
+.tp-warm-social button.is-apple { border-color: #0b0d0f; background: #0b0d0f; color: #fff; }
+.tp-warm-social button:disabled { opacity: .6; }
+.tp-warm-social svg { width: 22px; height: 22px; }
+.tp-warm-mail { margin-top: 10px; border-color: transparent; background: #f1f3f5; }
+.tp-warm-mail svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tp-warm-note { margin: 14px 4px 0; color: #4b545e; font-size: 14px; line-height: 1.45; text-align: center; }
+.tp-warm-free { margin: 14px 0 0; color: #fff; font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.tp-warm-back { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.tp-warm-back button { display: grid; width: 40px; height: 40px; place-items: center; padding: 0 0 4px; border: 0; border-radius: 13px; background: #f1f3f5; color: #171a1f; font-size: 28px; line-height: 1; cursor: pointer; }
+.tp-warm h2 { margin: 0; color: #171a1f; font-size: 21px; font-weight: 850; letter-spacing: -.025em; }
+.tp-warm .tp-authv2-footer { margin-top: 14px; }
+.tp-warm .tp-authv2-verification-panel { text-align: center; }
+.tp-warm .tp-authv2-verification-panel h2 { margin-bottom: 10px; }
+.tp-warm .tp-authv2-verification-panel p { margin-top: 0; }
+
+/* Havalı: drone görüntüsü, ışıklı parsel, koyu cam kart (Unsplash 1777058019279) */
+.tp-authv2.tp-warm.is-drone { background-color: #06120c; }
+.tp-authv2.tp-warm.is-drone::before { background: linear-gradient(180deg, rgba(3, 14, 9, .72) 0%, rgba(3, 14, 9, .34) 34%, rgba(3, 14, 9, .5) 60%, rgba(3, 12, 8, .94) 100%); }
+.tp-warm-parcel { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; }
+.tp-warm-parcel path { fill: rgba(74, 222, 128, .10); stroke: #6ff2a0; stroke-width: 7; stroke-linejoin: round; filter: drop-shadow(0 0 16px #3ee67f); animation: tpWarmParcel 3.6s ease-in-out infinite; }
+@keyframes tpWarmParcel { 50% { fill: rgba(74, 222, 128, .24); } }
+@media (prefers-reduced-motion: reduce) { .tp-warm-parcel path { animation: none; } }
+.tp-warm.is-drone .tp-warm-brand h1 { max-width: 320px; margin-top: clamp(20px, 5vh, 52px); font-size: 37px; }
+.tp-warm.is-drone .tp-authv2-panel.tp-ui-card { border: 1px solid rgba(255, 255, 255, .16); background: rgba(9, 22, 15, .84); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.tp-warm.is-drone .tp-warm-social button.is-google { border-color: #fff; }
+.tp-warm.is-drone .tp-warm-social button.is-apple { border-color: rgba(255, 255, 255, .34); background: #000; }
+.tp-warm.is-drone :is(.tp-warm-mail, .tp-warm-back button) { background: rgba(255, 255, 255, .13); color: #fff; }
+.tp-warm.is-drone :is(h2, .tp-warm-note, .tp-authv2-footer span, .tp-authv2-group label, .tp-authv2-forgot, .tp-authv2-verification-panel p, .tp-authv2-verification-panel > strong, .tp-authv2-verification-icon) { color: #f2f7f3; }
+.tp-warm.is-drone .tp-authv2-primary.tp-ui-button { background: #35c46f; color: #04140b; }
+
+/* Tatlı: badem çiçeği, açık ve ferah (Unsplash 1645725044549) */
+.tp-authv2.tp-warm.is-badem { background-color: #fbf3f2; }
+.tp-authv2.tp-warm.is-badem::before { background: linear-gradient(180deg, rgba(255, 250, 249, .66) 0%, rgba(255, 249, 248, .44) 36%, rgba(253, 243, 242, .12) 60%, rgba(250, 234, 234, .92) 100%); }
+.tp-warm.is-badem .tp-warm-logo { color: #2c1a20; }
+.tp-warm.is-badem .tp-warm-brand :is(h1, p) { color: #2c1a20; text-shadow: none; }
+.tp-warm.is-badem .tp-warm-brand h1 { font-size: 46px; }
+.tp-warm.is-badem .tp-warm-free { color: #4d2f38; text-shadow: none; }
+.tp-warm.is-badem .tp-authv2-panel.tp-ui-card { border-radius: 32px; box-shadow: 0 16px 44px rgba(150, 82, 98, .22); }
+.tp-warm.is-badem :is(.tp-warm-social button, .tp-warm-mail) { border-radius: 999px; }
+.tp-warm.is-badem :is(.tp-warm-mail, .tp-warm-back button) { background: #fbe6ea; color: #6d2438; }
+.tp-warm.is-badem .tp-authv2-primary.tp-ui-button { border-radius: 999px; background: #b13c5b; color: #fff; }
+.tp-warm.is-drone .tp-authv2-footer .tp-ui-button { border-color: rgba(255, 255, 255, .4); background: transparent !important; color: #fff !important; }
+@media (max-width: 640px) {
+  .tp-authv2.tp-warm.is-drone { background-size: auto 126svh; background-position: 66.5% -25svh; }
+  .tp-warm.is-drone .tp-warm-parcel { inset: -25svh auto auto 66.5%; width: auto; height: 126svh; aspect-ratio: 2 / 3; transform: translateX(-66.5%); }
+}

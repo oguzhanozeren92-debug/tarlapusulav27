@@ -8,6 +8,7 @@ import ProducerMarketScreen from './components/ProducerMarketScreen';
 import PestGuideScreen from './components/PestGuideScreen';
 import AdminPageBuilder from './pages/Admin/AdminPageBuilder';
 import AuthScreens from './pages/Auth/AuthScreens';
+import NoFieldHome from './pages/Home/NoFieldHome';
 import HomeScreen from './pages/Home/HomeScreen';
 import NativeLocalReminderOffer from './mobile/NativeLocalReminderOffer';
 import WebPushOffer from './mobile/WebPushOffer';
@@ -145,6 +146,8 @@ export default function App() {
     authMessage,
     setAuthMessage,
     verificationEmail,
+    startsWithoutField,
+    setStartsWithoutField,
     handleEmailRegister,
     handleEmailLogin,
   } = useAuthOnboardingController({ setScreen });
@@ -205,9 +208,9 @@ export default function App() {
         ? 'home'
         : screen;
 
-      // Anket kaldırıldı: yeni kullanıcı önizlemesi doğrudan tarla ekleme formunu açar.
+      // Yeni kullanıcı önce tarlasız ana ekranı görür.
       setAuthMessage('');
-      setScreen('addField');
+      setScreen('home');
       return;
     }
 
@@ -223,6 +226,7 @@ export default function App() {
   }, []);
 
   const {
+    fieldsLoaded,
     fieldGateNotice,
     realFields,
     setRealFields,
@@ -293,6 +297,9 @@ export default function App() {
   useEffect(() => {
     fieldCountRef.current = realFields.length;
   }, [realFields]);
+  useEffect(() => {
+    if (screen === 'addField' || realFields.length) setStartsWithoutField(false);
+  }, [screen, realFields.length]);
 
   // Kayıtlı parsel sınırı olan gerçek tarlaların AgStack GeoID eşlemesini
   // ekran seçimine bağlı kalmadan arka planda tamamla. Edge Function aynı
@@ -1644,6 +1651,13 @@ export default function App() {
         setScreen={setScreen}
         setSideMenuOpen={setSideMenuOpen}
       />
+    );
+  }
+
+  if (isNewUserPreview || (!realFields.length && (fieldsLoaded || startsWithoutField))) {
+    return withGlobalDrawer(
+      <NoFieldHome onAddField={openAddField} setScreen={setScreen} onOpenMenu={() => setSideMenuOpen(true)} />,
+      false,
     );
   }
 

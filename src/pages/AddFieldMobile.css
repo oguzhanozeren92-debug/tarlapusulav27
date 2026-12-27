@@ -1001,3 +1001,5 @@ html body .tp-chat-field.tp-chat-field.tp-chat-field .tp-chat-shell.tp-chat-shel
   color: #111214 !important;
   -webkit-text-fill-color: #111214 !important;
 }
+
+.tp-field-later { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 0; background: transparent; color: #4b545e; font: 700 15px/1.2 inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

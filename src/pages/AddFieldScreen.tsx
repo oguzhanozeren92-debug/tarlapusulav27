@@ -589,6 +589,7 @@ export default function AddFieldScreen(props: AddFieldScreenProps) {
                 <div className="tp-note" style={{marginTop:7}}>
                   İl, ilçe ve köy/mahalleyi seç. Harita o bölgeden açılır; sınırı otomatik aratabilir, konumdan bulabilir veya kendin çizebilirsin.
                 </div>
+                <button type="button" className="tp-field-later" onClick={() => setScreen('home')}>Şimdi değil, sonra eklerim</button>
               </div>
             </div>
           )}

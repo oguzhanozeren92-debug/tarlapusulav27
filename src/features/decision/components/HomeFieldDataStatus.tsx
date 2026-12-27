@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Info } from 'lucide-react';
 import './HomeFieldDataStatus.css';
 
 type DataStatus = 'ready' | 'loading' | 'missing' | 'error';
@@ -53,7 +54,7 @@ export default function HomeFieldDataStatus({
         onReveal?.();
       }}
     >
-      {mapCorner ? <span aria-hidden="true">i</span> : <>
+      {mapCorner ? <Info size={22} strokeWidth={2.4} aria-hidden="true" /> : <>
         <span className="tp-home-data-status-heading">
           <small>Tarla verileri</small>
           <strong>{fieldName ? `${readyCount}/${items.length} kaynak hazır` : 'Tarla ekle'}</strong>

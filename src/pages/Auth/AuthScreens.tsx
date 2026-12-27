@@ -1,6 +1,7 @@
 import {
   useEffect,
   useState,
+  type CSSProperties,
   type Dispatch,
   type FormEvent,
   type SetStateAction,
@@ -20,9 +21,13 @@ import {
   type SocialAuthAvailability,
   type SocialAuthProvider,
 } from '../../features/auth/services/authProviderAvailability.service';
+import basak from '../../assets/giris/basak.webp';
+import drone from '../../assets/giris/drone.webp';
+import badem from '../../assets/giris/badem.webp';
 import './Auth.css';
 
 type AuthScreensProps = {
+  look?: LoginLook;
   screen: Screen;
   setScreen: Dispatch<SetStateAction<Screen>>;
   cmsRuntimeCss: string;
@@ -103,84 +108,42 @@ function EyeIcon({ off = false }: { off?: boolean }) {
   );
 }
 
-function SatelliteIcon() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="20" y="17" width="9" height="9" rx="1.3" transform="rotate(45 20 17)" />
-      <path d="M13 12L20 19M28 27L35 34M9 16L5 20L12 27L16 23M32 25L36 21L43 28L39 32" />
-      <path d="M18 31C15 34 15 38 18 41M14 28C9 33 9 40 14 45" />
-    </svg>
-  );
+/** Giriş ekranının üç görünümü. Kullanılan tek satırdan seçilir. */
+export type LoginLook = 'basak' | 'drone' | 'badem';
+export const LOGIN_LOOK: LoginLook = 'basak';
+const LOOKS: Record<LoginLook, { photo: string; title: string; text: string }> = {
+  basak: { photo: basak, title: 'Hoş geldin', text: 'Tarlana birlikte bakalım. Zamanı gelince ben haber veririm.' },
+  drone: { photo: drone, title: 'Tarlan elinin altında', text: 'Uydudan izlerim, zamanı gelince haber veririm.' },
+  badem: { photo: badem, title: 'Merhaba', text: 'Bugün tarlada ne var, gel birlikte bakalım.' },
+};
+
+/** Sunucunun İngilizce hata metinleri çiftçiye Türkçe gösterilir. */
+export function friendlyAuthMessage(message: string): string {
+  if (/invalid login credentials/i.test(message)) return 'E-posta ya da şifre yanlış. Bir daha dener misin?';
+  if (/email not confirmed/i.test(message)) return 'E-postanı henüz onaylamamışsın. Gelen kutundaki bağlantıya dokun, sonra tekrar gir.';
+  if (/already registered|already been registered/i.test(message)) return 'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.';
+  if (/password should|weak password/i.test(message)) return 'Şifren en az 8 karakter olsun.';
+  if (/rate limit|too many|only request this after/i.test(message)) return 'Çok sık denedin. Birkaç dakika sonra tekrar dene.';
+  if (/failed to fetch|load failed|network/i.test(message)) return 'İnternete ulaşamadım. Bağlantını kontrol edip tekrar dene.';
+  if (/invalid.*email|email.*invalid/i.test(message)) return 'E-posta adresini kontrol et.';
+  return message;
 }
 
-function AiIcon() {
+function BrandHeader({ title, text }: { title: string; text: string }) {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M20 9C15 9 11 13 11 18V30C11 35 15 39 20 39C22.3 39 24.4 38.2 26 36.8C27.6 38.2 29.7 39 32 39C37 39 41 35 41 30C41 27.8 40.2 25.8 38.8 24.2C40.2 22.6 41 20.6 41 18C41 13 37 9 32 9C29.7 9 27.6 9.8 26 11.2C24.4 9.8 22.3 9 20 9Z" />
-      <path d="M26 11V37M17 17H22M17 24H22M17 31H22M30 17H36M30 24H36M30 31H36" />
-    </svg>
-  );
-}
-
-function WeatherIcon() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M14 30H34C38.4 30 42 26.4 42 22C42 17.7 38.6 14.2 34.3 14C32.6 9.9 28.7 7 24 7C17.8 7 12.8 11.7 12.2 17.7C8.7 18.5 6 21.7 6 25.5C6 28 7.2 30.2 9 31.6" />
-      <path d="M15 35L12 41M24 35L21 41M33 35L30 41" />
-    </svg>
-  );
-}
-
-function BrandHeader() {
-  return (
-    <header className="tp-authv2-brand">
-      <PusulaMark
-        size={64}
-        animated
-        className="tp-authv2-brand-mark"
-        label="TarlaPusula pusulası"
-      />
-
-      <div className="tp-authv2-wordmark" aria-label="TarlaPusula">
-        <span>Tarla</span>
-        <strong>Pusula</strong>
-        <i className="tp-authv2-wordmark-shine" aria-hidden="true" />
+    <header className="tp-warm-brand">
+      <div className="tp-warm-logo" aria-label="TarlaPusula">
+        <PusulaMark size={46} animated label="" />
+        <span>Tarla<b>Pusula</b></span>
       </div>
-
-      <p>
-        Tarlanı takip eder,
-        <br />
-        zamanı gelince seni yönlendirir.
-      </p>
+      <h1>{title}</h1>
+      <p>{text}</p>
     </header>
   );
 }
 
-function FeatureCards() {
-  return (
-    <section className="tp-authv2-features">
-      <Card flat className="tp-authv2-feature">
-        <span className="tp-authv2-feature-icon"><SatelliteIcon /></span>
-        <strong>Tarlayı Uydudan Takip Etme</strong>
-        <span className="tp-authv2-feature-chevron" aria-hidden="true">›</span>
-      </Card>
-
-      <Card flat className="tp-authv2-feature">
-        <span className="tp-authv2-feature-icon"><AiIcon /></span>
-        <strong>Yapay Zeka Entegrasyonu</strong>
-        <span className="tp-authv2-feature-chevron" aria-hidden="true">›</span>
-      </Card>
-
-      <Card flat className="tp-authv2-feature">
-        <span className="tp-authv2-feature-icon"><WeatherIcon /></span>
-        <strong>Hava Durumu ve Uyarılar</strong>
-        <span className="tp-authv2-feature-chevron" aria-hidden="true">›</span>
-      </Card>
-    </section>
-  );
-}
-
 export default function AuthScreens({
+  look = LOGIN_LOOK,
   screen,
   setScreen,
   cmsRuntimeCss,
@@ -199,8 +162,8 @@ export default function AuthScreens({
 }: AuthScreensProps) {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [resendNote, setResendNote] = useState('');
   const [recoveryStep, setRecoveryStep] = useState<'email' | 'code' | 'password' | null>(null);
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
@@ -277,12 +240,12 @@ export default function AuthScreens({
 
   const openLogin = () => {
     setAuthMessage('');
+    setEmailOpen(false);
     setScreen('emailLogin');
   };
 
   const openRegister = () => {
     setAuthMessage('');
-    setConfirmPassword('');
     setScreen('emailRegister');
   };
 
@@ -393,6 +356,7 @@ export default function AuthScreens({
       setRecoveryPassword('');
       setRecoveryPasswordConfirm('');
       setRecoveryComplete(true);
+      setEmailOpen(true);
     } catch (error) {
       console.error('Yeni şifre kaydedilemedi:', error);
       setRecoveryMessage('Yeni şifre kaydedilemedi. Tekrar dene.');
@@ -452,6 +416,24 @@ export default function AuthScreens({
     }
   };
 
+  const resendVerification = async () => {
+    setResendNote('Gönderiyorum…');
+    const { error } = await supabase.auth.resend({ type: 'signup', email: verificationEmail || email.trim().toLowerCase() });
+    setResendNote(error ? friendlyAuthMessage(error.message) : 'Tekrar gönderdim. Gelen kutuna ve spam klasörüne bak.');
+  };
+
+  const socialButtons = (
+    <div className="tp-warm-social" aria-label="Hızlı giriş">
+      {(['google', 'apple'] as const).filter((provider) => socialAvailability?.[provider] !== false).map((provider) => (
+        <button key={provider} type="button" className={`is-${provider}`} disabled={socialLoading !== null} onClick={() => void handleSocialLogin(provider)}>
+          {provider === 'google' ? <GoogleIcon /> : <AppleIcon />}
+          {socialLoading === provider ? 'Açılıyor…' : `${socialAuthProviderLabel(provider)} ile devam et`}
+        </button>
+      ))}
+    </div>
+  );
+  const messageBox = authMessage ? <div className="tp-authv2-message" role="alert">{friendlyAuthMessage(authMessage)}</div> : null;
+
   const onSubmitLogin = (e: FormEvent<HTMLFormElement>) => {
     try {
       window.localStorage.setItem(
@@ -470,12 +452,22 @@ export default function AuthScreens({
       <>
         <style>{cmsRuntimeCss}</style>
 
-        <main className="tp-authv2">
+        <main className={`tp-authv2 tp-warm is-${look}`} style={{ '--tp-warm-photo': `url(${LOOKS[look].photo})` } as CSSProperties}>
+          {look === 'drone' ? <svg className="tp-warm-parcel" viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M352 692 803 706 803 1212 350 1200 347 1000 372 880Z" /></svg> : null}
           <div className="tp-authv2-inner">
-            <BrandHeader />
+            <BrandHeader title={LOOKS[look].title} text={LOOKS[look].text} />
 
             <Card className="tp-authv2-panel">
-              <h1>Giriş Yap</h1>
+              {!emailOpen ? (
+                <>
+                  {socialButtons}
+                  {messageBox}
+                  <button type="button" className="tp-warm-mail" onClick={() => { setAuthMessage(''); setEmailOpen(true); }}><MailIcon /> E-posta ile gir</button>
+                  <p className="tp-warm-note">İlk kez mi geldin? Google ya da Apple’a dokunman yeter, hesabın kendiliğinden açılır.</p>
+                </>
+              ) : (
+              <>
+              <div className="tp-warm-back"><button type="button" onClick={() => { setAuthMessage(''); setEmailOpen(false); }} aria-label="Geri">‹</button><h2>E-posta ile gir</h2></div>
 
               {recoveryComplete && (
                 <div className="tp-authv2-success">
@@ -485,14 +477,14 @@ export default function AuthScreens({
 
               <form onSubmit={onSubmitLogin}>
                 <div className="tp-authv2-group">
-                  <label htmlFor="tp-login-email">Kullanıcı adı / E-posta</label>
+                  <label htmlFor="tp-login-email">E-posta</label>
                   <div className="tp-authv2-input">
                     <span className="tp-authv2-input-icon"><UserIcon /></span>
                     <input
                       id="tp-login-email"
                       type="email"
                       value={email}
-                      placeholder="Kullanıcı adı / E-posta"
+                      placeholder="ornek@mail.com"
                       autoComplete="email"
                       onChange={(e) => {
                         setEmail(e.target.value);
@@ -567,9 +559,7 @@ export default function AuthScreens({
                   </span>
                 </label>
 
-                {authMessage && (
-                  <div className="tp-authv2-message">{authMessage}</div>
-                )}
+                {messageBox}
 
                 <Button
                   type="submit"
@@ -578,56 +568,17 @@ export default function AuthScreens({
                   className="tp-authv2-primary"
                   disabled={authLoading}
                 >
-                  {authLoading ? 'Giriş Yapılıyor...' : 'Giriş Yap'}
+                  {authLoading ? 'Giriyorum…' : 'Giriş yap'}
                 </Button>
               </form>
 
-              <div className="tp-authv2-social-login" aria-label="Sosyal giriş seçenekleri">
-                <span className="tp-authv2-social-label">veya</span>
-                <div className="tp-authv2-social-icons">
-                  {(['google', 'apple'] as const).map((provider) => {
-                    const available = socialAvailability?.[provider] === true;
-                    const statusKnown = socialAvailability !== null;
-                    const statusText = !statusKnown
-                      ? (socialStatusError ? 'Giriş sağlayıcısı doğrulanamadı' : 'Giriş yöntemi kontrol ediliyor')
-                      : available
-                        ? `${socialAuthProviderLabel(provider)} ile devam et`
-                        : `${socialAuthProviderLabel(provider)} girişi henüz etkinleştirilmedi`;
-                    return (
-                      <button
-                        key={provider}
-                        type="button"
-                        className={`tp-authv2-social-button${provider === 'apple' ? ' tp-authv2-social-button--apple' : ''}${statusKnown && !available ? ' tp-authv2-social-button--unavailable' : ''}`}
-                        aria-label={statusText}
-                        title={statusText}
-                        disabled={socialLoading !== null}
-                        onClick={() => void handleSocialLogin(provider)}
-                      >
-                        {provider === 'google' ? <GoogleIcon /> : <AppleIcon />}
-                      </button>
-                    );
-                  })}
-                </div>
-                {socialStatusError && (
-                  <small className="tp-authv2-social-unavailable-note">
-                    Sosyal giriş durumu alınamadı. Bağlantını kontrol et.
-                  </small>
-                )}
-                {socialAvailability &&
-                  (!socialAvailability.google || !socialAvailability.apple) && (
-                    <small className="tp-authv2-social-unavailable-note">
-                      {[
-                        !socialAvailability.google ? 'Google' : null,
-                        !socialAvailability.apple ? 'Apple' : null,
-                      ].filter(Boolean).join(' ve ')} girişi henüz etkinleştirilmedi.
-                    </small>
-                  )}
-              </div>
+              </>
+              )}
 
               <div className="tp-authv2-footer">
-                <span>Hesabın yok mu?</span>
+                <span>E-postayla hesap açmak için</span>
                 <Button type="button" variant="secondary" size="sm" onClick={openRegister}>
-                  Ücretsiz Üye Ol
+                  Üye ol
                 </Button>
               </div>
             </Card>
@@ -802,7 +753,7 @@ export default function AuthScreens({
               </div>
             )}
 
-            <FeatureCards />
+            <p className="tp-warm-free">Ücretsiz. Tarlanı istediğin zaman eklersin.</p>
           </div>
         </main>
       </>
@@ -810,36 +761,28 @@ export default function AuthScreens({
   }
 
   if (visibleScreen === 'emailRegister') {
-    const onSubmitRegister = (e: FormEvent<HTMLFormElement>) => {
-      if (password !== confirmPassword) {
-        e.preventDefault();
-        setAuthMessage('Şifreler birbiriyle eşleşmiyor.');
-        return;
-      }
-      handleEmailRegister(e);
-    };
-
     return (
       <>
         <style>{cmsRuntimeCss}</style>
 
-        <main className="tp-authv2">
+        <main className={`tp-authv2 tp-warm is-${look}`} style={{ '--tp-warm-photo': `url(${LOOKS[look].photo})` } as CSSProperties}>
+          {look === 'drone' ? <svg className="tp-warm-parcel" viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M352 692 803 706 803 1212 350 1200 347 1000 372 880Z" /></svg> : null}
           <div className="tp-authv2-inner tp-authv2-register-inner">
-            <BrandHeader />
+            <BrandHeader title="Tanışalım" text="Bir dakikanı alır, ücretsizdir." />
 
             <Card className="tp-authv2-panel tp-authv2-register-panel">
-              <h1>Ücretsiz Kaydolun</h1>
+              <div className="tp-warm-back"><button type="button" onClick={openLogin} aria-label="Geri">‹</button><h2>Hesap aç</h2></div>
 
-              <form onSubmit={onSubmitRegister}>
+              <form onSubmit={handleEmailRegister}>
                 <div className="tp-authv2-group">
-                  <label htmlFor="tp-register-name">Ad Soyad</label>
+                  <label htmlFor="tp-register-name">Adın</label>
                   <div className="tp-authv2-input">
                     <span className="tp-authv2-input-icon"><UserIcon /></span>
                     <input
                       id="tp-register-name"
                       type="text"
                       value={username}
-                      placeholder="Ad Soyad"
+                      placeholder="Sana nasıl seslenelim?"
                       autoComplete="name"
                       onChange={(e) => {
                         setUsername(e.target.value);
@@ -851,14 +794,14 @@ export default function AuthScreens({
                 </div>
 
                 <div className="tp-authv2-group">
-                  <label htmlFor="tp-register-email">Email</label>
+                  <label htmlFor="tp-register-email">E-posta</label>
                   <div className="tp-authv2-input">
                     <span className="tp-authv2-input-icon"><MailIcon /></span>
                     <input
                       id="tp-register-email"
                       type="email"
                       value={email}
-                      placeholder="Email"
+                      placeholder="ornek@mail.com"
                       autoComplete="email"
                       onChange={(e) => {
                         setEmail(e.target.value);
@@ -877,7 +820,7 @@ export default function AuthScreens({
                       id="tp-register-password"
                       type={showRegisterPassword ? 'text' : 'password'}
                       value={password}
-                      placeholder="Şifre"
+                      placeholder="En az 8 karakter"
                       autoComplete="new-password"
                       minLength={8}
                       onChange={(e) => {
@@ -897,37 +840,7 @@ export default function AuthScreens({
                   </div>
                 </div>
 
-                <div className="tp-authv2-group">
-                  <label htmlFor="tp-register-confirm">Tekrar Şifre</label>
-                  <div className="tp-authv2-input">
-                    <span className="tp-authv2-input-icon"><LockIcon /></span>
-                    <input
-                      id="tp-register-confirm"
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      value={confirmPassword}
-                      placeholder="Tekrar Şifre"
-                      autoComplete="new-password"
-                      minLength={8}
-                      onChange={(e) => {
-                        setConfirmPassword(e.target.value);
-                        setAuthMessage('');
-                      }}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="tp-authv2-eye"
-                      onClick={() => setShowConfirmPassword((v) => !v)}
-                      aria-label={showConfirmPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
-                    >
-                      <EyeIcon off={showConfirmPassword} />
-                    </button>
-                  </div>
-                </div>
-
-                {authMessage && (
-                  <div className="tp-authv2-message">{authMessage}</div>
-                )}
+                {messageBox}
 
                 <Button
                   type="submit"
@@ -936,13 +849,13 @@ export default function AuthScreens({
                   className="tp-authv2-primary tp-authv2-register-primary"
                   disabled={authLoading}
                 >
-                  {authLoading ? 'Kayıt Oluşturuluyor...' : 'Kayıt Ol'}
+                  {authLoading ? 'Hesabını açıyorum…' : 'Hesabımı aç'}
                 </Button>
               </form>
 
               <div className="tp-authv2-footer">
                 <span>Zaten hesabın var mı?</span>
-                <Button type="button" variant="secondary" size="sm" onClick={openLogin}>Oturum Aç</Button>
+                <Button type="button" variant="secondary" size="sm" onClick={openLogin}>Giriş yap</Button>
               </div>
             </Card>
           </div>
@@ -956,14 +869,15 @@ export default function AuthScreens({
       <>
         <style>{cmsRuntimeCss}</style>
 
-        <main className="tp-authv2">
+        <main className={`tp-authv2 tp-warm is-${look}`} style={{ '--tp-warm-photo': `url(${LOOKS[look].photo})` } as CSSProperties}>
+          {look === 'drone' ? <svg className="tp-warm-parcel" viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M352 692 803 706 803 1212 350 1200 347 1000 372 880Z" /></svg> : null}
           <div className="tp-authv2-inner tp-authv2-verification-inner">
-            <BrandHeader />
+            <BrandHeader title="Az kaldı" text="E-postana bir bağlantı gönderdim." />
 
             <Card className="tp-authv2-panel tp-authv2-verification-panel">
               <div className="tp-authv2-verification-icon"><MailIcon /></div>
-              <h1>E-postanı doğrula</h1>
-              <p>Hesabını etkinleştirmek için gönderdiğimiz doğrulama bağlantısına tıkla.</p>
+              <h2>E-postana bak</h2>
+              <p>Gelen bağlantıya dokun, sonra buraya dönüp giriş yap. Göremezsen spam klasörüne de bak.</p>
               <strong>{verificationEmail || email}</strong>
 
               <Button
@@ -974,11 +888,14 @@ export default function AuthScreens({
                 onClick={() => {
                   setPassword('');
                   setAuthMessage('');
+                  setEmailOpen(true);
                   setScreen('emailLogin');
                 }}
               >
-                Giriş Ekranına Git
+                Onayladım, giriş yap
               </Button>
+              <button type="button" className="tp-warm-mail" onClick={() => void resendVerification()}>Bağlantı gelmedi, tekrar gönder</button>
+              {resendNote ? <p role="status">{resendNote}</p> : null}
             </Card>
           </div>
         </main>

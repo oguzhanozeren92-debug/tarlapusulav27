@@ -40,6 +40,7 @@ export function useFieldRegistryController({
   const [realFields, setRealFields] = useState<Field[]>([]);
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [, setFieldsLoading] = useState(false);
+  const [fieldsLoaded, setFieldsLoaded] = useState(false);
 
   const [fieldFormLoading, setFieldFormLoading] = useState(false);
   const [fieldFormMessage, setFieldFormMessage] = useState('');
@@ -149,6 +150,7 @@ export function useFieldRegistryController({
     try {
       const normalized = await fetchUserFields();
       setRealFields(normalized);
+      setFieldsLoaded(true);
     } catch (error) {
       console.error('Tarlalar yüklenemedi:', error);
     } finally {
@@ -555,6 +557,7 @@ export function useFieldRegistryController({
         bearing: fieldBearing,
       });
 
+      setFieldsLoaded(false); // yeni tarla listeye gelene kadar "tarlan yok" ekranı açılmasın
       resetFieldForm();
       if (onFieldCreated?.()) return;
       setScreen('home');
@@ -587,6 +590,7 @@ export function useFieldRegistryController({
     );
 
   return {
+    fieldsLoaded,
     fieldGateNotice,
     realFields,
     setRealFields,

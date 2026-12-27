@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { Tractor } from 'lucide-react';
 import HomeMapSection from './HomeMapSection';
+import './homeMapIcons.css';
 import {
   HOME_CLIMATE_DEPTH_LABELS,
   HOME_CLIMATE_LAYER_LABELS,
@@ -3539,8 +3541,8 @@ body.tp-map-body-fullscreen .tp-map-stage .tp-map-portrait-close{
 function LayerIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m12 3-8.5 4.5L12 12l8.5-4.5L12 3Z" strokeWidth="1.7" />
-      <path d="m4 12 8 4.2 8-4.2M4 16.3l8 4.2 8-4.2" strokeWidth="1.7" />
+      <path className="is-top" d="m12 3-8.5 4.5L12 12l8.5-4.5L12 3Z" />
+      <path d="m4 12 8 4.2 8-4.2M4 16.3l8 4.2 8-4.2" />
     </svg>
   );
 }
@@ -4051,7 +4053,7 @@ export default function HomeMapSectionMapFirst(
                 : 'Önce bir tarla ekle'
             }
           >
-            <span aria-hidden="true">🚜</span>
+            <Tractor size={22} strokeWidth={2.2} aria-hidden="true" />
           </button>,
           fieldToolbar,
         )

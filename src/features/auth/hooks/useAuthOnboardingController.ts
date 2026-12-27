@@ -25,6 +25,8 @@ export function useAuthOnboardingController({
   const [authLoading, setAuthLoading] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
   const [verificationEmail, setVerificationEmail] = useState('');
+  /** Girişte sunucu 0 tarla dediyse ana ekran, tarla listesi gelmeden tarlasız karşılama ile açılır. */
+  const [startsWithoutField, setStartsWithoutField] = useState(false);
 
   const routeAfterAuth = async (userId: string, onboardingCompleted: boolean) => {
     // Sayı okunamazsa eski kullanıcıyı yanlışlıkla tarla ekrana atmayalım.
@@ -43,11 +45,12 @@ export function useAuthOnboardingController({
     setAuthMessage('');
 
     // Başlangıç anketi tamamen kaldırıldı (Aralık 2026).
-    // Tarlası yoksa tarla ekleme, varsa doğrudan ana sayfa.
+    // Herkes ana sayfaya gelir. Tarlası olmayan formla karşılanmaz; önce uygulamayı görür, tarlayı isteyince ekler.
     if (!onboardingCompleted) {
       void supabase.from('profiles').update({ onboarding_completed: true }).eq('id', userId);
     }
-    setScreen(fieldCount === 0 ? 'addField' : 'home');
+    setStartsWithoutField(fieldCount === 0);
+    setScreen('home');
   };
 
   useEffect(() => {
@@ -285,6 +288,8 @@ export function useAuthOnboardingController({
     authMessage,
     setAuthMessage,
     verificationEmail,
+    startsWithoutField,
+    setStartsWithoutField,
     handleEmailRegister,
     handleEmailLogin,
   };

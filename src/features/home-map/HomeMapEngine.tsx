@@ -9482,7 +9482,7 @@ export function HomeInlineLayerMap({
           aria-label="Yakınlaştır"
           title="Yakınlaştır"
         >
-          <Plus size={24} strokeWidth={2.1} />
+          <Plus className="tp-ic-zoom" size={24} strokeWidth={2.1} />
         </button>
 
         <button
@@ -9492,7 +9492,7 @@ export function HomeInlineLayerMap({
           aria-label="Uzaklaştır"
           title="Uzaklaştır"
         >
-          <Minus size={24} strokeWidth={2.1} />
+          <Minus className="tp-ic-zoom" size={24} strokeWidth={2.1} />
         </button>
 
         {orchardZoneBaseEligible ? (
