@@ -16,6 +16,8 @@ export type EarthSearchScene = {
   nirUrl: string | null
   sclUrl: string | null
   thumbnailUrl: string | null
+  boaOffsetApplied?: boolean | null
+  processingBaseline?: string | null
 }
 
 const EARTH_SEARCH_URL = 'https://earth-search.aws.element84.com/v1/search'
@@ -127,6 +129,8 @@ export async function findSentinel2Scenes(options: {
       nirUrl: assetHref(assets, ['nir', 'nir08', 'B08']),
       sclUrl: assetHref(assets, ['scl', 'SCL']),
       thumbnailUrl: assetHref(assets, ['thumbnail', 'visual']),
+      boaOffsetApplied: item.properties?.['earthsearch:boa_offset_applied'] ?? null,
+      processingBaseline: item.properties?.['s2:processing_baseline'] ?? null,
     }
   })
 }

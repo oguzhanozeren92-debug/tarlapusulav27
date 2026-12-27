@@ -39,7 +39,27 @@ function timeoutPromise(ms: number): Promise<never> {
   });
 }
 
-export async function analyzeFieldSatellite(
+/**
+ * Önce sunucu (Copernicus). Kotası dolmuş, yanıt vermiyor ya da eski kayıt dönüyorsa
+ * aynı uydunun kotasız açık arşivi okunur. İkisinden yenisi gösterilir.
+ */
+export async function analyzeFieldSatellite(geometry: any): Promise<SatelliteHealthResult> {
+  let primary: (SatelliteHealthResult & { stale?: boolean }) | null = null;
+  let failure: unknown = null;
+  try { primary = await analyzeWithServer(geometry); } catch (error) { failure = error; }
+  if (primary?.ndviImage && !primary.stale) return primary;
+  if (geometry?.geometry) {
+    try {
+      const { openSatelliteAnalysis } = await import('./openSentinel');
+      const open = await openSatelliteAnalysis(geometry);
+      if (open && String(open.latestImageDate) >= String(primary?.ndviImage ? primary.latestImageDate ?? '' : '')) return open;
+    } catch (error) { console.warn('Açık uydu arşivi okunamadı:', error); }
+  }
+  if (primary) return primary;
+  throw failure;
+}
+
+async function analyzeWithServer(
   geometry: any,
 ): Promise<SatelliteHealthResult> {
   if (!supabase) {

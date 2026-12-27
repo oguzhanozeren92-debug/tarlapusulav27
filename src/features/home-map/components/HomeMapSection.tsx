@@ -171,7 +171,8 @@ export default function HomeMapSection({
             aria-haspopup="dialog"
             title="Tarla Durumu"
           >
-            <Gauge size={19} strokeWidth={1.9} aria-hidden="true" />
+            <Gauge size={20} strokeWidth={2.3} aria-hidden="true" />
+            <b>Durum</b>
           </button>
 
           <button

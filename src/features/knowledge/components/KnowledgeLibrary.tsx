@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../../supabaseClient';
 import { isRelevantGuideImage } from '../services/guideImageRelevance';
+import { GUIDE_COVERS } from '../services/guideCovers';
+import { TOPIC_ORDER, pickedCover, placeGuide } from '../services/guideTopics';
 import './KnowledgeLibrary.css';
 
 type GuideData = {
@@ -68,6 +70,11 @@ type KnowledgeImage = {
  sort_order:number|null;
 };
 type KnowledgeCard = {
+  topicId: string;
+  topicName: string;
+  subName: string;
+  cover: string;
+  topicCover: string;
  images:KnowledgeImage[];
   id: string;
   category: string;
@@ -157,10 +164,19 @@ const toCard = (row: KnowledgeRow, allImages: KnowledgeImage[]): KnowledgeCard =
       topic: row.structured_body?.guide_card?.topic || row.structured_body?.topic,
     })
   ).sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || (a.sort_order ?? 50) - (b.sort_order ?? 50));
+  const category = row.category || row.structured_body?.topic || 'Genel Bilgi';
+  const { topic, sub } = placeGuide({ title: row.title, category });
+  const picked = pickedCover(row.title);
   return {
     id: row.id,
     images: relevantImages,
-    category: row.category || row.structured_body?.topic || 'Genel Bilgi',
+    topicId: topic.id,
+    topicName: topic.name,
+    subName: sub.name,
+    // Elle seçilen kapak → kartın onaylı görseli → alt başlığın fotoğrafı
+    cover: picked ? GUIDE_COVERS[picked] : relevantImages[0]?.public_url || GUIDE_COVERS[sub.cover],
+    topicCover: GUIDE_COVERS[topic.cover],
+    category,
     title: row.title,
     summary: guide?.quick_answer || row.excerpt || row.body || 'Bilgi hazırlanıyor.',
     fullBody: String(row.body || '').trim(),
@@ -194,6 +210,7 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
   const [images, setImages] = useState<KnowledgeImage[]>([]);
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSub, setSelectedSub] = useState<string | null>(null);
   const [selectedCard, setSelectedCard] = useState<KnowledgeCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -260,25 +277,16 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
       });
   }, [rows, images, normalizedFieldCrops]);
 
-  const categoryGroups = useMemo(() => {
-    const map = new Map<string, KnowledgeCard[]>();
-    cards.forEach((card) => {
-      const bucket = map.get(card.category) ?? [];
-      bucket.push(card);
-      map.set(card.category, bucket);
-    });
-
-    return [...map.entries()]
-      .map(([name, items]) => ({
-        name,
-        items,
-        mine: items.filter((item) => matchesFieldCrop(item, normalizedFieldCrops)).length,
-      }))
-      .sort((a, b) => {
-        if (a.mine !== b.mine) return b.mine - a.mine;
-        return a.name.localeCompare(b.name, 'tr');
-      });
-  }, [cards, normalizedFieldCrops]);
+  const topicGroups = useMemo(() => TOPIC_ORDER.flatMap((id) => {
+    const items = cards.filter((card) => card.topicId === id);
+    if (!items.length) return [];
+    return [{
+      id, name: items[0].topicName, cover: items[0].topicCover, items,
+      subs: [...new Set(items.map((card) => card.subName))],
+      mine: items.filter((item) => matchesFieldCrop(item, normalizedFieldCrops)).length,
+    }];
+  }), [cards, normalizedFieldCrops]);
+  const activeTopic = topicGroups.find((group) => group.id === selectedCategory) ?? null;
 
   const needle = normalize(query);
 
@@ -286,15 +294,15 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
     if (!needle) return [];
     return cards.filter((card) =>
       normalize(
-        `${card.title} ${card.summary} ${card.highlights.join(' ')} ${card.details.join(' ')} ${card.category} ${card.crops.join(' ')}`,
+        `${card.title} ${card.summary} ${card.highlights.join(' ')} ${card.details.join(' ')} ${card.category} ${card.topicName} ${card.subName} ${card.crops.join(' ')}`,
       ).includes(needle),
     );
   }, [cards, needle]);
 
   const categoryCards = useMemo(() => {
     if (!selectedCategory) return [];
-    return cards.filter((card) => card.category === selectedCategory);
-  }, [cards, selectedCategory]);
+    return cards.filter((card) => card.topicId === selectedCategory && (!selectedSub || card.subName === selectedSub));
+  }, [cards, selectedCategory, selectedSub]);
 
   const shownCards = needle ? searchedCards : categoryCards;
   const cardListMode = Boolean(needle || selectedCategory);
@@ -307,12 +315,12 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
         <div>
           <p className="tp-knowledge-eyebrow">BİLGİ REHBERİ</p>
           <h1 id="knowledge-heading">
-            {selectedCategory && !needle ? selectedCategory : 'Bir konu seç'}
+            {activeTopic && !needle ? activeTopic.name : 'Bir konu seç'}
           </h1>
           <p>
             {selectedCategory && !needle
-              ? 'Admin onaylı bilgi kartlarından birini aç.'
-              : 'Kısa konu kartlarından seçim yap; yalnız onaylanmış bilgiler gösterilir.'}
+              ? 'Okumak istediğin karta dokun.'
+              : 'Önce konuyu, sonra kartı seç. Yalnız onaylanmış bilgiler var.'}
           </p>
         </div>
 
@@ -331,7 +339,7 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
         <button
           type="button"
           className="tp-knowledge-back"
-          onClick={() => setSelectedCategory(null)}
+          onClick={() => { setSelectedCategory(null); setSelectedSub(null); }}
         >
           <ArrowLeft size={15} />
           Konulara dön
@@ -366,23 +374,18 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
             <span>{cards.length} onaylı kart</span>
           </div>
 
-          <div className="tp-knowledge-topic-grid" role="list">
-            {categoryGroups.map((group) => (
+          <div className="tp-knowledge-topic-grid">
+            {topicGroups.map((group) => (
               <button
-                key={group.name}
+                key={group.id}
                 type="button"
-                role="listitem"
-                className="tp-knowledge-topic-card"
-                onClick={() => setSelectedCategory(group.name)}
+                className="tp-kg-topic"
+                onClick={() => { setSelectedCategory(group.id); setSelectedSub(null); }}
               >
-                <span className="tp-knowledge-topic-card__count">{group.items.length}</span>
+                <img src={group.cover} alt="" loading="lazy" draggable={false} />
+                <span>{group.items.length} kart</span>
                 <strong>{group.name}</strong>
-                <small>
-                  {group.mine
-                    ? `${group.mine} kart senin ürünlerinle ilgili`
-                    : 'Bilgi kartlarını aç'}
-                </small>
-                <b aria-hidden="true">›</b>
+                <small>{group.mine ? `${group.mine} kart senin ürününle ilgili` : group.subs.slice(0, 3).join(', ')}</small>
               </button>
             ))}
           </div>
@@ -391,36 +394,31 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
 
       {!loading && cardListMode ? (
         <>
+          {activeTopic && !needle && activeTopic.subs.length > 1 ? (
+            <div className="tp-kg-subs" role="group" aria-label="Alt başlıklar">
+              {[null, ...activeTopic.subs].map((name) => (
+                <button key={name ?? 'hepsi'} type="button" className={selectedSub === name ? 'is-on' : undefined} aria-pressed={selectedSub === name} onClick={() => setSelectedSub(name)}>
+                  {name ?? 'Hepsi'}<i>{name ? activeTopic.items.filter((c) => c.subName === name).length : activeTopic.items.length}</i>
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div className="tp-knowledge-section-title">
-            <strong>{needle ? 'Arama sonuçları' : selectedCategory}</strong>
+            <strong>{needle ? 'Arama sonuçları' : selectedSub ?? 'Tüm kartlar'}</strong>
             <span>{shownCards.length} kart</span>
           </div>
 
-          <div className="tp-knowledge-card-grid">
+          <div className="tp-kg-cards">
             {shownCards.map((card) => {
               const mine = matchesFieldCrop(card, normalizedFieldCrops);
               return (
-                <button
-                  key={card.id}
-                  type="button"
-                  className="tp-knowledge-info-card"
-                  onClick={() => setSelectedCard(card)}
-                >
-                  <div className="tp-knowledge-info-card__top">
-                    <span>{card.category}</span>
-                    {mine ? <em>Senin ürünün</em> : null}
-                  </div>
-
-                  {card.images[0]?.public_url ? (
-                    <img className="tp-knowledge-info-card__image" src={card.images[0].public_url}
-                      alt={card.images[0].caption || card.title} loading="lazy" />
-                  ) : null}
-                  <strong>{card.title}</strong>
-                  <p>{card.summary}</p>
-
-                  <div className="tp-knowledge-info-card__foot">
-                    <small>{card.sourceName}</small>
-                    <b aria-hidden="true">›</b>
+                <button key={card.id} type="button" className="tp-kg-card" onClick={() => setSelectedCard(card)}>
+                  <img src={card.cover} alt="" loading="lazy" draggable={false}
+                    onError={(event) => { if (event.currentTarget.src !== new URL(card.topicCover, location.href).href) event.currentTarget.src = card.topicCover; }} />
+                  <div>
+                    <small>{needle ? card.topicName : card.subName}{mine ? <em>Senin ürünün</em> : null}</small>
+                    <strong>{card.title}</strong>
+                    <p>{card.summary}</p>
                   </div>
                 </button>
               );
@@ -454,7 +452,7 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
           >
             <div className="tp-knowledge-detail-sheet__head">
               <div>
-                <span>{selectedCard.category}</span>
+                <span>{selectedCard.topicName} · {selectedCard.subName}</span>
                 <small>Admin onaylı bilgi kartı</small>
               </div>
               <button type="button" onClick={closeDetail} aria-label="Kapat">
@@ -462,6 +460,7 @@ export default function KnowledgeLibrary({ fieldCrops = [] }: KnowledgeLibraryPr
               </button>
             </div>
 
+            <img className="tp-kg-cover" src={selectedCard.cover} alt="" />
             <h2>{selectedCard.title}</h2>
             {selectedCard.summary ? (
               <p className="tp-knowledge-detail-sheet__summary">{selectedCard.summary}</p>

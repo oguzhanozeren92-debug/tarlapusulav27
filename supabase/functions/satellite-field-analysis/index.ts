@@ -140,6 +140,16 @@ const calculateBBox = (geometry: ParcelGeometry) => {
   ];
 };
 
+const statisticsSize = (geometry: ParcelGeometry) => {
+  const box = calculateBBox(geometry);
+  if (!box) return { width: 256, height: 256 };
+  const metres = (deg: number, scale: number) => Math.round(clamp((Math.abs(deg) * 111320 * scale) / 10, 32, 512));
+  return {
+    width: metres(box[2] - box[0], Math.cos((((box[1] + box[3]) / 2) * Math.PI) / 180)),
+    height: metres(box[3] - box[1], 1),
+  };
+};
+
 const makeBounds = (geometry: ParcelGeometry) => ({
   geometry: {
     type: geometry.geometry.type,
@@ -356,8 +366,9 @@ const fetchImage = async (
         ],
       },
       output: {
-        width: 768,
-        height: 768,
+        // 768 px, 10 m'lik uyduda ek ayrıntı getirmeden 4 kat kota harcıyordu.
+        width: 384,
+        height: 384,
         responses: [
           {
             identifier: 'default',
@@ -409,9 +420,8 @@ const fetchStatistics = async (
         aggregationInterval: { of: 'P1D' },
         // CRS84 koordinatlarında sayısal resx/resy derece olarak yorumlanabildiği için
         // bazı parsellerde Sentinel Hub 1500 m/pixel sınırını aşıyordu.
-        // Sabit örnek matrisi kullanarak her parselde güvenli ve tutarlı çözünürlük üret.
-        width: 512,
-        height: 512,
+        // Örnek sayısı parselin 10 m'lik gerçek uydu hücresi kadardır; fazlası yalnız kota harcar.
+        ...statisticsSize(geometry),
         evalscript: INDEX_STATS_SCRIPT,
       },
     }),

@@ -243,6 +243,16 @@ export async function fetchFieldNdviTimeSeries(
       },
     );
 
+  if (error || !data?.success) {
+    // Copernicus kotası doluyken aynı uydunun açık arşivinden birkaç kare okunur.
+    try {
+      const { openNdviSeries, OPEN_SOURCE } = await import('../../../lib/openSentinel');
+      const open = await openNdviSeries(parcelGeometry, daysBack, maxCloudCoverage);
+      if (open) return { success: true, source: OPEN_SOURCE, ...open, generatedAt: new Date().toISOString(),
+        message: open.trend.quality === 'insufficient' ? 'NDVI gözlemi var ancak güvenilir trend yönü için veri yetersiz.' : undefined };
+    } catch (openError) { console.warn('Açık uydu serisi okunamadı:', openError); }
+  }
+
   if (error) {
     throw error;
   }

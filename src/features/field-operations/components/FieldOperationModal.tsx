@@ -142,7 +142,7 @@ const CSS = String.raw`
 .tp-field-operation-history-state.error{color:#fca5a5;border-color:rgba(239,68,68,.16)}
 
 @media(max-width:480px){.tp-field-operation-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tp-field-operation-row{grid-template-columns:1fr}.tp-planting-details-grid{grid-template-columns:1fr}}
-html body .tp-field-operation-sheet{background:#fff!important;border-color:#cbd0d6!important;filter:grayscale(1);box-shadow:0 20px 70px #0003!important}
+html body .tp-field-operation-sheet{background:#fff!important;border-color:#cbd0d6!important;box-shadow:0 20px 70px #0003!important}
 html body .tp-field-operation-sheet :is(h3,strong,span,p,label,small,div){color:#242a31!important}
 html body .tp-field-operation-sheet :is(.tp-field-operation-kicker,.tp-field-operation-cost-note,.tp-irrigation-mode small,.tp-planting-details-head small,.tp-planting-details-note){color:#56616e!important;font-size:12px!important;line-height:1.5!important}
 html body .tp-field-operation-sheet h3{font-size:22px!important;line-height:1.3!important}
@@ -174,6 +174,29 @@ html body .tp-field-operation-history-copy strong{font-size:14px!important;color
 html body .tp-field-operation-history-copy small{font-size:12px!important;color:#65707d!important}
 html body .tp-field-operation-history-date{font-size:11px!important;color:#4b5563!important;border-color:#d7dce2!important}
 html body .tp-field-operation-history-state{font-size:13px!important;color:#65707d!important;border-color:#cbd0d6!important}
+/* İşlem türleri: her işin kendi rengi. Tarih kutusu iPhone'da kendi genişliğini dayatıp taşıyordu. */
+.tp-field-operation-type,.tp-field-operation-history-icon{--op:#4b5563;--op-bg:#eef1f4;--op-line:#d9dfe5}
+[data-op="Sürme"]{--op:#9a5b1e;--op-bg:#f8ecdd;--op-line:#ecd5b8}
+[data-op="İkileme"]{--op:#a8480f;--op-bg:#fdeadd;--op-line:#f6cfb4}
+[data-op="Ekim / Dikim"]{--op:#1d7a3c;--op-bg:#e3f5e7;--op-line:#c0e5c9}
+[data-op="Gübreleme"]{--op:#6a3fc0;--op-bg:#efe9fc;--op-line:#d9cbf6}
+[data-op="İlaçlama"]{--op:#a86400;--op-bg:#fdf1d3;--op-line:#f3dda0}
+[data-op="Sulama"]{--op:#1665b8;--op-bg:#e2effd;--op-line:#bedaf8}
+[data-op="Çapalama"]{--op:#7b5230;--op-bg:#f3e9df;--op-line:#e2cfbd}
+[data-op="Budama"]{--op:#b5283a;--op-bg:#fde6e8;--op-line:#f7c4ca}
+[data-op="Hasat"]{--op:#8a6a00;--op-bg:#fbf3cc;--op-line:#ecdc93}
+[data-op="Saha Kontrolü"]{--op:#0f766e;--op-bg:#dff4f2;--op-line:#b8e3df}
+html body .tp-field-operation-sheet .tp-field-operation-type{min-height:78px!important;padding:8px 4px!important;gap:6px;border:1.5px solid var(--op-line)!important;border-radius:16px;background:var(--op-bg)!important}
+html body .tp-field-operation-sheet .tp-field-operation-type span:first-child{color:var(--op)!important;font-size:27px;font-weight:900}
+html body .tp-field-operation-sheet .tp-field-operation-type span:last-child{color:var(--op)!important;font-size:13px;font-weight:800}
+html body .tp-field-operation-sheet .tp-field-operation-type.active{border-color:var(--op)!important;background:var(--op)!important}
+html body .tp-field-operation-sheet .tp-field-operation-type.active span:last-child,html body .tp-field-operation-sheet .tp-field-operation-type:is([data-op="İkileme"],[data-op="Diğer"]).active span:first-child{color:#fff!important}
+html body .tp-field-operation-history-icon[data-op]{border-color:var(--op-line)!important;background:var(--op-bg)!important}
+html body .tp-field-operation-sheet input[type="date"]{display:block;min-width:0!important;max-width:100%!important;-webkit-appearance:none;appearance:none;line-height:44px}
+html body .tp-field-operation-sheet input[type="date"]::-webkit-date-and-time-value{text-align:left}
+html body .tp-field-operation-row,html body .tp-field-operation-field{grid-template-columns:minmax(0,1fr)}
+@media(min-width:481px){html body .tp-field-operation-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+html body .tp-field-operation-body{overflow-x:hidden}
 `;
 
 function localDate(offsetDays = 0) {
@@ -573,6 +596,8 @@ export default function FieldOperationModal({
                   key={option.type}
                   type="button"
                   className={`tp-field-operation-type ${type === option.type ? 'active' : ''}`}
+                  data-op={option.type}
+                  aria-pressed={type === option.type}
                   onClick={() => setType(option.type)}
                 >
                   <span>{option.icon}</span>
@@ -843,7 +868,7 @@ export default function FieldOperationModal({
                 <div className="tp-field-operation-history-list">
                   {savedOperations.map((operation) => (
                     <article className="tp-field-operation-history-card" key={operation.id}>
-                      <span className="tp-field-operation-history-icon" aria-hidden="true">
+                      <span className="tp-field-operation-history-icon" data-op={operation.type} aria-hidden="true">
                         {operationIcon(operation.type)}
                       </span>
                       <div className="tp-field-operation-history-copy">

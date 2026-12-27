@@ -38,6 +38,19 @@ async function requestAnalysis(geometry: unknown, options: Record<string, unknow
   return data;
 }
 
+const OPEN_HISTORY = new Map<string, Promise<SatelliteHealthResult | null>>();
+/** Copernicus kotası doluyken aynı günün görüntüsü açık Sentinel-2 arşivinden. */
+function openHistorical(geometry: unknown, date: string): Promise<SatelliteHealthResult | null> {
+  const key = `${date}|${JSON.stringify(geometry)}`;
+  let job = OPEN_HISTORY.get(key);
+  if (!job) {
+    job = import('../../../lib/openSentinel').then((m) => m.openSatelliteAnalysis(normalizeParcelGeometry(geometry), date)).catch(() => { OPEN_HISTORY.delete(key); return null; });
+    OPEN_HISTORY.set(key, job);
+    if (OPEN_HISTORY.size > 24) OPEN_HISTORY.delete(OPEN_HISTORY.keys().next().value!);
+  }
+  return job;
+}
+
 async function requestSceneList(geometry: unknown) {
   if (!supabase) throw new Error('Uydu servisine bağlanılamadı.');
   const { data, error } = await supabase.functions.invoke('satellite-scene-list', {
@@ -58,12 +71,19 @@ export async function listSatelliteDates(geometry: unknown): Promise<string[]> {
     // Eski deployment'larla uyumluluk için analiz endpoint'ini yedek olarak dene.
   }
 
-  const data = await requestAnalysis(geometry, {
-    listScenes: true,
-    daysBack: 180,
-    maxCloudCoverage: 35,
-  });
-  return normalizeDates(data.dates);
+  try {
+    const data = await requestAnalysis(geometry, {
+      listScenes: true,
+      daysBack: 180,
+      maxCloudCoverage: 35,
+    });
+    return normalizeDates(data.dates);
+  } catch (error) {
+    // Copernicus kotası doluysa aynı uydunun açık arşivinden listele.
+    const dates = await import('../../../lib/openSentinel').then((m) => m.openSatelliteDates(normalizeParcelGeometry(geometry))).catch(() => []);
+    if (dates.length) return dates;
+    throw error;
+  }
 }
 
 export async function fetchHistoricalSatellitePreview(geometry: unknown, date: string): Promise<string> {
@@ -73,6 +93,10 @@ export async function fetchHistoricalSatellitePreview(geometry: unknown, date: s
   const { data, error } = await supabase.functions.invoke('satellite-history-preview', {
     body: { geometry: normalizeParcelGeometry(geometry), imageDate: date, maxCloudCoverage: 35 },
   });
+  if (error || !data?.success || !data?.ndviImage) {
+    const open = await openHistorical(geometry, date);
+    if (open?.ndviImage) { cacheSatelliteHistoryPreview(date, open.ndviImage); return open.ndviImage; }
+  }
   if (error) throw new Error('Uydu önizlemesi alınamadı.');
   if (!data?.success || data.latestImageDate !== date || typeof data.ndviImage !== 'string' || !data.ndviImage) {
     throw new Error(data?.message ?? 'Bu tarihin uydu önizlemesi bulunamadı.');
@@ -122,6 +146,9 @@ export async function fetchHistoricalSatellite(geometry: unknown, date: string):
   } catch {
     // Aşağıdaki doğrulanmış preview fallback'i denenecek.
   }
+
+  const open = await openHistorical(geometry, date);
+  if (open) return open;
 
   const ndviImage = await fetchHistoricalSatellitePreview(geometry, date);
   if (!ndviImage) {
