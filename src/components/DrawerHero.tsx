@@ -2,8 +2,8 @@
 import { ChevronRight, Star, X } from 'lucide-react';
 import type { GamificationState } from '../gamification/useGamificationStore';
 import emblem from '../assets/pusula/emblem-silver.webp';
-// Tepeden çekilmiş tarlalar (Unsplash 1777058019279).
-import field from '../assets/menu/tarlalar.webp';
+// Yeşil tarlada traktör (Unsplash 1539851286640).
+import field from '../assets/menu/traktor.webp';
 import './DrawerHero.css';
 
 const LEVELS = ['Başlangıç', 'Saha Üreticisi', 'Usta Üretici'];
