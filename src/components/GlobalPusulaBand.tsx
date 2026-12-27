@@ -2599,9 +2599,9 @@ export default function GlobalPusulaBand({
           }
           .tp-3d-location-icon{width:19px!important;height:19px!important;}
           .tp-global-points-glass{
-            min-width:52px!important;
-            width:52px!important;
-            padding:0 4px!important;
+            min-width:56px!important;
+            width:auto!important;
+            padding:0 7px 0 5px!important;
             gap:2px!important;
           }
           .tp-global-points-copy small{display:none!important;}
@@ -2616,7 +2616,7 @@ export default function GlobalPusulaBand({
           .tp-global-page-left{max-width:126px!important;}
           .tp-global-page-title{max-width:76px!important;font-size:8px!important;}
           .tp-global-weather-glass{min-width:78px!important;width:78px!important;}
-          .tp-global-points-glass{min-width:49px!important;width:49px!important;}
+          .tp-global-points-glass{min-width:49px!important;}
         }
 
       `}</style>

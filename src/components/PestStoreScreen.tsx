@@ -1,11 +1,12 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
-  type CSSProperties,
 } from 'react';
+import { createPortal } from 'react-dom';
 import type { User } from '@supabase/supabase-js';
 import type { Field, Screen } from '../types';
 import {
@@ -26,6 +27,10 @@ import {
 } from '../services/pestStoreService';
 import './PestStoreScreen.css';
 import ClassicBottomNav from './ClassicBottomNav';
+import DepotHome, { type DepotSheetMode } from '../features/depot/components/DepotHome';
+import DepotSheet, { type DepotSheetResult } from '../features/depot/components/DepotSheet';
+import { depotAmount } from '../features/depot/services/depotView';
+import { createFieldOperation } from '../features/field-operations/services/fieldOperation.service';
 import StorageRiskPanel from '../features/storage-risk/components/StorageRiskPanel';
 import {
   createStorageLot,
@@ -37,11 +42,6 @@ import {
   addPoints,
   useGamificationStore,
 } from '../gamification/useGamificationStore';
-
-const DEPOT_ICON_BASE =
-  'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/depot-icons';
-
-const depotIcon = (name: string) => `${DEPOT_ICON_BASE}/${name}`;
 
 type MenuItem = {
   screen: Screen | string;
@@ -307,21 +307,10 @@ function parseLocalizedNumber(value: string) {
   return Number(clean);
 }
 
-function stockPercent(product: InventoryProduct) {
-  if (!Number.isFinite(product.totalAmount) || product.totalAmount <= 0) {
-    return 0;
-  }
-
-  return Math.max(
-    0,
-    Math.min(100, (product.remainingAmount / product.totalAmount) * 100),
-  );
-}
-
-function stockTone(percent: number) {
-  if (percent <= 10) return 'critical';
-  if (percent <= 25) return 'low';
-  return 'normal';
+/** Virgüllü yazıma izin verir; metin sayıya ancak geçerliyse döner, yoksa kayıt engellenir. */
+function AmountInput({ value, onValue }: { value: number; onValue: (value: number) => void }) {
+  const [text, setText] = useState(() => (Number.isFinite(value) ? String(value).replace('.', ',') : ''));
+  return <input inputMode="decimal" value={text} onChange={(event) => { setText(event.target.value); onValue(parseLocalizedNumber(event.target.value)); }} />;
 }
 
 function confidenceLabel(value: PesticideLabelAnalysis['confidence']) {
@@ -353,8 +342,6 @@ export default function PestStoreScreen({
     'all' | 'ilac' | 'gubre' | 'low'
   >('all');
 
-  const [stockSort, setStockSort] = useState<'name' | 'stock'>('name');
-
   const [labelFile, setLabelFile] = useState<File | null>(null);
   const [labelPreview, setLabelPreview] = useState('');
   const [analysis, setAnalysis] =
@@ -375,6 +362,7 @@ export default function PestStoreScreen({
   const [editDraft, setEditDraft] =
     useState<InventoryProductInput | null>(null);
   const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState('');
 
   const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [addDepotMode, setAddDepotMode] =
@@ -397,6 +385,15 @@ export default function PestStoreScreen({
   const [harvestMessage, setHarvestMessage] = useState('');
   const [importingHarvestFieldId, setImportingHarvestFieldId] =
     useState<string | null>(null);
+
+  const [sheet, setSheet] = useState<{ mode: DepotSheetMode; product: InventoryProduct } | null>(null);
+  const [sheetBusy, setSheetBusy] = useState(false);
+  const [sheetError, setSheetError] = useState('');
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const closeSheet = useCallback(() => setSheet(null), []);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const resultRef = useRef<HTMLDivElement | null>(null);
   const scanInputRef = useRef<HTMLInputElement | null>(null);
@@ -473,29 +470,6 @@ export default function PestStoreScreen({
       if (labelPreview) URL.revokeObjectURL(labelPreview);
     };
   }, [labelPreview]);
-
-  const filteredProducts = useMemo(() => {
-    const query = normalizeText(search.trim());
-
-    return products.filter((product) => {
-      const percent = stockPercent(product);
-
-      if (filter === 'ilac' && product.category !== 'ilac') return false;
-      if (filter === 'gubre' && product.category !== 'gubre') return false;
-      if (filter === 'low' && percent > 25) return false;
-
-      if (!query) return true;
-
-      return normalizeText(
-        [
-          product.productName,
-          product.activeIngredients ?? '',
-          product.registrationNumber ?? '',
-          product.manufacturer ?? '',
-        ].join(' '),
-      ).includes(query);
-    });
-  }, [filter, products, search]);
 
   // Global üst banttaki TEK Pusula'ya depo durumunu aktar.
   // Burada ikinci bir Pusula logosu render edilmez.
@@ -1105,6 +1079,7 @@ export default function PestStoreScreen({
   };
 
   const openEdit = (product: InventoryProduct) => {
+    setEditError('');
     setEditingProduct(product);
     setEditDraft({
       productName: product.productName,
@@ -1131,18 +1106,19 @@ export default function PestStoreScreen({
     if (!editingProduct || !editDraft || !resolvedUser) return;
 
     if (
+      !Number.isFinite(editDraft.totalAmount) ||
+      !Number.isFinite(editDraft.remainingAmount) ||
       editDraft.totalAmount <= 0 ||
       editDraft.remainingAmount < 0 ||
       editDraft.remainingAmount > editDraft.totalAmount
     ) {
-      setInventoryMessage(
-        'Stok miktarlarını kontrol et. Kalan miktar toplam miktardan büyük olamaz.',
-      );
+      setEditError('Miktarları kontrol et. Kalan, toplamdan büyük olamaz.');
       return;
     }
 
     try {
       setEditSaving(true);
+      setEditError('');
 
       if (editingProduct.id.startsWith('local-')) {
         const updated: InventoryProduct = {
@@ -1160,14 +1136,11 @@ export default function PestStoreScreen({
         upsertProductState(updated);
       }
 
-      setInventoryMessage('Ürün bilgileri güncellendi.');
-      closeEdit();
+      showToast('Ürün güncellendi.');
+      setEditingProduct(null);
+      setEditDraft(null);
     } catch (error) {
-      setInventoryMessage(
-        error instanceof Error
-          ? error.message
-          : 'Ürün güncellenemedi.',
-      );
+      setEditError(error instanceof Error ? error.message : 'Ürün güncellenemedi.');
     } finally {
       setEditSaving(false);
     }
@@ -1191,7 +1164,8 @@ export default function PestStoreScreen({
         return next;
       });
 
-      setInventoryMessage('Ürün depodan silindi.');
+      setInventoryMessage('');
+      showToast(`${product.productName} silindi.`);
     } catch (error) {
       setInventoryMessage(
         error instanceof Error ? error.message : 'Ürün silinemedi.',
@@ -1200,90 +1174,81 @@ export default function PestStoreScreen({
   };
 
 
-  const totalProducts = products.length;
-  const lowStockProducts = products.filter(
-    (product) => stockPercent(product) <= 25,
-  ).length;
-
-  const linkedFieldIds = new Set(
-    products.flatMap((product) =>
-      Array.isArray((product as any).fieldIds)
-        ? (product as any).fieldIds.map((value: unknown) => String(value))
-        : [],
-    ),
+  const depotFields = useMemo(
+    () => realFields.map((field) => ({ id: String(field.id), name: field.name || 'Tarla', crop: field.crop || '' })),
+    [realFields],
   );
 
-  const pesticideCount = products.filter(
-    (product) => product.category === 'ilac',
-  ).length;
-
-  const fertilizerCount = products.filter(
-    (product) => product.category === 'gubre',
-  ).length;
-
-  const dashboardProducts = [...filteredProducts].sort((a, b) => {
-    if (stockSort === 'stock') {
-      return stockPercent(a) - stockPercent(b);
+  // Stok ya da tarla bağını günceller; ürünün diğer bilgilerine dokunmaz.
+  const saveProductPatch = async (product: InventoryProduct, patch: Partial<InventoryProductInput>) => {
+    const { id, userId: _user, createdAt: _created, updatedAt: _updated, ...input } = product;
+    const next = { ...input, ...patch };
+    if (id.startsWith('local-')) {
+      upsertProductState({ ...product, ...patch, updatedAt: new Date().toISOString() });
+      return;
     }
+    if (!resolvedUser) throw new Error('Kaydetmek için giriş yapmalısın.');
+    upsertProductState(await updateInventoryProduct(resolvedUser.id, id, next));
+  };
 
-    return String(a.productName || '').localeCompare(
-      String(b.productName || ''),
-      'tr',
-    );
-  });
+  const showToast = (text: string, undo?: () => void) => {
+    window.clearTimeout(toastTimer.current);
+    setToast({ text, undo });
+    toastTimer.current = window.setTimeout(() => setToast(null), 7000);
+  };
 
-  // Depo ekranında Pusula tek bir aktif tarlayı değil kullanıcının TÜM gerçek
-  // tarlalarını ve depodaki TÜM ürünleri birlikte değerlendirir.
-  const fieldProductCoverage = realFields.map((field) => {
-    const fieldId = String(field.id);
-    const linkedProducts = products.filter((product) =>
-      product.fieldIds?.some((id) => String(id) === fieldId),
-    );
+  const handleSheetSave = async (result: DepotSheetResult) => {
+    if (!sheet || sheetBusy) return;
+    // Pencere açıkken liste yenilenmiş olabilir; en güncel kaydı kullan.
+    const product = products.find((item) => item.id === sheet.product.id) ?? sheet.product;
+    setSheetBusy(true);
+    setSheetError('');
+    try {
+      if (result.mode === 'fields') {
+        await saveProductPatch(product, { fieldIds: result.fieldIds });
+        showToast('Tarlalar kaydedildi.');
+      } else if (result.mode === 'add') {
+        await saveProductPatch(product, { remainingAmount: result.remainingAmount, totalAmount: result.totalAmount });
+        showToast(`${depotAmount(result.amount)} ${product.unit} eklendi.`, () => void undoStock(product));
+      } else {
+        await saveProductPatch(product, { remainingAmount: result.remainingAmount });
+        const used = `${depotAmount(result.amount)} ${product.unit} stoktan düştü`;
+        if (!result.fieldId) {
+          showToast(`${used}.`, () => void undoStock(product));
+        } else {
+          try {
+            await createFieldOperation({
+              fieldId: result.fieldId,
+              type: product.category === 'ilac' ? 'İlaçlama' : 'Gübreleme',
+              date: result.date,
+              productName: product.productName,
+              quantity: result.amount,
+              unit: product.unit,
+              notes: 'Depom ekranından kaydedildi.',
+            });
+            showToast(`${used}, Tarla Defteri’ne yazıldı.`);
+          } catch {
+            // Stok düştü; aynı miktar ikinci kez düşülmesin diye pencere kapanır.
+            showToast(`${used} ama Tarla Defteri’ne yazılamadı. Defterden elle ekle.`);
+          }
+        }
+      }
+      setSheet(null);
+    } catch (error) {
+      setSheetError(error instanceof Error ? error.message : 'Kaydedilemedi, tekrar dene.');
+    } finally {
+      setSheetBusy(false);
+    }
+  };
 
-    return {
-      id: fieldId,
-      name: field.name,
-      crop: field.crop,
-      productCount: linkedProducts.length,
-      lowStockCount: linkedProducts.filter(
-        (product) => stockPercent(product) <= 25,
-      ).length,
-    };
-  });
-
-  const fieldsWithProducts = fieldProductCoverage.filter(
-    (field) => field.productCount > 0,
-  );
-
-  const fieldsWithoutProducts = fieldProductCoverage.filter(
-    (field) => field.productCount === 0,
-  );
-
-  const multiFieldProducts = products.filter(
-    (product) => (product.fieldIds?.length ?? 0) > 1,
-  ).length;
-
-  const fieldMatchGap = Math.max(0, totalProducts - products.filter((product) => product.fieldIds.length > 0).length);
-  const stockHealthScore = totalProducts
-    ? Math.max(35, Math.min(100, 100 - lowStockProducts * 18 - fieldMatchGap * 5))
-    : 0;
-  const stockHealthLabel =
-    stockHealthScore >= 85
-      ? 'İyi'
-      : stockHealthScore >= 65
-        ? 'Dikkat'
-        : 'Kontrol gerekli';
-
-  const pusulaDashboardText =
-    totalProducts === 0
-      ? realFields.length > 0
-        ? `${realFields.length} tarlanı birlikte değerlendirebilirim. İlk ürünü etiketini taratarak depoya ekle.`
-        : 'Depon henüz boş. İlk ürünü etiketini taratarak ekleyebilirsin.'
-      : realFields.length === 0
-        ? `Deponda ${totalProducts} ürün var. Tarla eklediğinde ürünleri hangi arazilerde geçerli olduklarına göre eşleştirebilirim.`
-        : lowStockProducts > 0
-          ? `${realFields.length} tarlan ve ${totalProducts} depo ürünün birlikte değerlendirildi. ${lowStockProducts} ürünün stoğu azalıyor; ${multiFieldProducts} ürün birden fazla tarlayla ilişkili.`
-          : `${realFields.length} tarlan ve ${totalProducts} depo ürünün birlikte değerlendirildi. ${fieldsWithProducts.length} tarlada ürün eşleşmesi var; stokların şu an dengeli.`;
+  const undoStock = async (before: InventoryProduct) => {
+    try {
+      await saveProductPatch(before, {});
+      showToast('Geri alındı.');
+    } catch {
+      showToast('Geri alınamadı, ürünü düzenleyerek düzelt.');
+    }
+  };
 
   const openScanner = () => {
     setAddSheetOpen(false);
@@ -1346,207 +1311,23 @@ export default function PestStoreScreen({
       >
         <main className="tp-peststore-main">
           
-          <section className="tp-depot-v4-head">
-            <div className="tp-depot-v4-title">
-              <span>DEPO YÖNETİMİ</span>
-              <h1>Depom</h1>
-              <p>
-                {totalProducts} girdi ürünü · {realFields.length} kayıtlı tarla
-              </p>
-            </div>
-
-            <div className="tp-depot-v4-head-actions">
-              <button type="button" onClick={() => openAddSheet()}>
-                <span><Icon name="plus" size={22} /></span>
-                <small>Ürün Ekle</small>
-              </button>
-              <button type="button" onClick={openScanner}>
-                <span><Icon name="scan" size={21} /></span>
-                <small>Tara</small>
-              </button>
-            </div>
-          </section>
-
-          <section className="tp-depot-v4-metrics" aria-label="Depo özeti">
-            <button type="button" onClick={() => setFilter('all')}>
-              <strong>{totalProducts}</strong>
-              <span>Ürün</span>
-            </button>
-            <button type="button" onClick={() => setFilter('ilac')}>
-              <strong>{pesticideCount}</strong>
-              <span>İlaç</span>
-            </button>
-            <button
-              type="button"
-              className={lowStockProducts ? 'attention' : ''}
-              onClick={() => setFilter('low')}
-            >
-              <strong>{lowStockProducts}</strong>
-              <span>Azalan stok</span>
-            </button>
-            <button type="button">
-              <strong>{linkedFieldIds.size}</strong>
-              <span>Bağlı tarla</span>
-            </button>
-          </section>
-
-          <section className="tp-depot-v4-pusula" data-pusula-depot-target>
-            <div className="tp-depot-v4-pusula-icon">
-              <Icon name="brand" size={20} />
-            </div>
-            <div>
-              <span>PUSULA</span>
-              <strong>{pusulaDashboardText}</strong>
-            </div>
-            <button
-              type="button"
-              aria-label="Pusula depo önerilerini aç"
-              onClick={() =>
-                window.dispatchEvent(
-                  new CustomEvent('tp:pusula-depot-open', {
-                    detail: {
-                      inventoryCount: totalProducts,
-                      lowStockCount: lowStockProducts,
-                      totalFieldCount: realFields.length,
-                      linkedFieldCount: fieldsWithProducts.length,
-                      unlinkedFieldCount: fieldsWithoutProducts.length,
-                      multiFieldProductCount: multiFieldProducts,
-                      fieldCoverage: fieldProductCoverage,
-                      mode: 'all-fields-inventory',
-                    },
-                  }),
-                )
-              }
-            >
-              <Icon name="chevron" size={18} />
-            </button>
-          </section>
-
-          {totalProducts === 0 ? (
-            <section className="tp-depot-v4-empty-card">
-              <img
-                src={depotIcon('warehouse.webp')}
-                alt="Depo"
-                crossOrigin="anonymous"
-              />
-              <div className="tp-depot-v4-empty-copy">
-                <span>DEPON HAZIR</span>
-                <h2>İlk ürününü ekle</h2>
-                <p>
-                  Etiketi tarat, bilgileri kendin gir veya kayıtlı hasadını
-                  depoya aktar. TarlaPusula stok ve depolama riskini birlikte
-                  takip etsin.
-                </p>
-              </div>
-              <div className="tp-depot-v4-empty-actions">
-                <button type="button" className="primary" onClick={openScanner}>
-                  <Icon name="camera" size={18} />
-                  Etiketi Tara
-                </button>
-                <button type="button" onClick={() => openAddSheet('manual')}>
-                  <Icon name="edit" size={18} />
-                  Elle Ürün Ekle
-                </button>
-                <button type="button" onClick={openHarvestImport}>
-                  <Icon name="leaf" size={18} />
-                  Hasattan Getir
-                </button>
-              </div>
-              {realFields.length > 0 && (
-                <small className="tp-depot-v4-field-hint">
-                  {realFields.length} tarlan, ekleyeceğin ürünlerle eşleştirilebilir.
-                </small>
-              )}
-            </section>
-          ) : (
-            <section className="tp-depot-v4-health-card">
-              <div className="tp-depot-v4-health-score">
-                <span>DEPO SAĞLIĞI</span>
-                <div className="tp-depot-v4-score-row">
-                  <div
-                    className="tp-depot-v4-score-ring"
-                    style={{ '--score': `${stockHealthScore * 3.6}deg` } as CSSProperties}
-                  >
-                    <strong>{stockHealthScore}</strong>
-                    <small>/ 100</small>
-                  </div>
-                  <div>
-                    <h2>{stockHealthLabel}</h2>
-                    <p>{totalProducts - lowStockProducts} ürün normal stokta</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="tp-depot-v4-health-list">
-                <div>
-                  <span className="dot good" />
-                  <small>Stok durumu</small>
-                  <strong>{lowStockProducts ? `${lowStockProducts} ürün azalıyor` : 'Normal'}</strong>
-                </div>
-                <div>
-                  <span className={`dot ${fieldsWithoutProducts.length ? 'warning' : 'good'}`} />
-                  <small>Tarla eşleşmesi</small>
-                  <strong>{fieldsWithProducts.length}/{realFields.length || 0}</strong>
-                </div>
-                <div>
-                  <span className="dot neutral" />
-                  <small>İlaç / gübre</small>
-                  <strong>{pesticideCount} / {fertilizerCount}</strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="tp-depot-v4-health-detail"
-                onClick={() =>
-                  document
-                    .querySelector('.tp-peststore-stock-panel')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-              >
-                Stokları Gör <Icon name="chevron" size={15} />
-              </button>
-            </section>
-          )}
-
-          <StorageRiskPanel fields={realFields} />
-
-          <section className="tp-depot-v4-inventory-head">
-            <div>
-              <span>GİRDİ STOKLARI</span>
-              <h2>Ürünlerim</h2>
-            </div>
-            <button type="button" onClick={() => openAddSheet()}>
-              <Icon name="plus" size={17} /> Ürün Ekle
-            </button>
-          </section>
-
-          <section className="tp-depot-tabs tp-depot-v4-tabs">
-            <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Tümü</button>
-            <button type="button" className={filter === 'gubre' ? 'active' : ''} onClick={() => setFilter('gubre')}>Gübre</button>
-            <button type="button" className={filter === 'ilac' ? 'active' : ''} onClick={() => setFilter('ilac')}>İlaç</button>
-            <button type="button" className={filter === 'low' ? 'active' : ''} onClick={() => setFilter('low')}>Azalan</button>
-          </section>
-
-          <section className="tp-depot-toolbar tp-depot-v4-toolbar">
-            <label>
-              <Icon name="search" size={15} />
-              <input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Ürün ara..."
-              />
-            </label>
-            <button type="button" onClick={() => setFilter(filter === 'low' ? 'all' : 'low')}>
-              <Icon name="filter" size={15} /> Filtrele
-            </button>
-            <button
-              type="button"
-              onClick={() => setStockSort((current) => current === 'name' ? 'stock' : 'name')}
-            >
-              ↕ Sırala
-            </button>
-          </section>
+          <DepotHome
+            products={products}
+            fields={depotFields}
+            loading={loadingProducts}
+            message={inventoryMessage}
+            filter={filter}
+            search={search}
+            onFilter={setFilter}
+            onSearch={setSearch}
+            onScan={openScanner}
+            onManual={() => openAddSheet('manual')}
+            onHarvest={openHarvestImport}
+            onSheet={(mode, product) => { setSheetError(''); setSheet({ mode, product }); }}
+            onEdit={openEdit}
+            onDelete={(product) => void handleDelete(product)}
+            onField={(fieldId) => onNavigateToField?.(fieldId)}
+          />
 
           <section className="tp-peststore-top-grid tp-depot-v4-grid">
             <article
@@ -1557,8 +1338,8 @@ export default function PestStoreScreen({
               <div className="tp-peststore-card-head">
                 <span><Icon name="camera" size={19} /></span>
                 <div>
-                  <small>AI ETİKET OKUMA</small>
-                  <h2>Ürün Etiketi Tarama</h2>
+                  <small>Bilgileri otomatik dolduralım</small>
+                  <h2>Etiketi tara</h2>
                 </div>
                 <button
                   type="button"
@@ -1585,8 +1366,8 @@ export default function PestStoreScreen({
                 ) : (
                   <span><Icon name="scan" size={26} /></span>
                 )}
-                <strong>{labelFile?.name ?? 'İlaç veya gübre etiketinin net fotoğrafını yükle'}</strong>
-                <p>Ürün adı, ruhsat/tescil no, etken madde ve dozaj tablosu mümkün olduğunca net görünmeli.</p>
+                <strong>{labelFile?.name ?? 'Fotoğraf seç ya da çek'}</strong>
+                <p>Ürün adı ve yazılar net görünsün.</p>
               </label>
 
               <button
@@ -1596,108 +1377,12 @@ export default function PestStoreScreen({
                 onClick={() => void handleAnalyze()}
               >
                 {analysisLoading ? (
-                  <><span className="tp-peststore-spinner" /> Etiket analiz ediliyor...</>
+                  <><span className="tp-peststore-spinner" /> Etiket okunuyor…</>
                 ) : (
-                  <><Icon name="scan" size={16} /> Etiketi Tara & Analiz Et</>
+                  <><Icon name="scan" size={16} /> Etiketi oku</>
                 )}
               </button>
               {analysisMessage && <div className="tp-peststore-inline-message">{analysisMessage}</div>}
-            </article>
-
-            <article className="tp-peststore-card tp-peststore-stock-panel">
-              {inventoryMessage && (
-                <div className="tp-peststore-inline-message">{inventoryMessage}</div>
-              )}
-
-              {loadingProducts && products.length === 0 ? (
-                <div className="tp-peststore-empty">
-                  <span className="tp-peststore-spinner light" />
-                  <strong>Depo yükleniyor...</strong>
-                </div>
-              ) : filteredProducts.length === 0 ? (
-                <div className="tp-peststore-empty tp-depot-v4-list-empty">
-                  <Icon name="package" size={24} />
-                  <strong>{products.length ? 'Bu filtrede ürün bulunamadı.' : 'Henüz girdi ürünü yok.'}</strong>
-                  <p>Etiket taratabilir veya ürün bilgilerini elle ekleyebilirsin.</p>
-                  {!products.length && (
-                    <button type="button" onClick={() => openAddSheet()}>İlk ürünü ekle</button>
-                  )}
-                </div>
-              ) : (
-                <div className="tp-peststore-stock-list">
-                  {dashboardProducts.map((product) => {
-                    const percent = stockPercent(product);
-                    const tone = stockTone(percent);
-                    return (
-                      <article className="tp-peststore-stock-item" key={product.id}>
-                        <div className="tp-peststore-stock-title">
-                          <div className="tp-peststore-product-main">
-                            <div className="tp-peststore-product-visual" aria-hidden="true">
-                              <img
-                                src={depotIcon(product.category === 'ilac' ? 'pesticide.webp' : 'fertilizer.webp')}
-                                alt=""
-                                crossOrigin="anonymous"
-                              />
-                              <span className={`stock-visual-level ${tone}`}>
-                                <i style={{ height: `${percent}%` }} />
-                              </span>
-                            </div>
-                            <div>
-                              <span className={`tp-peststore-kind ${product.category}`}>
-                                {product.category === 'ilac' ? 'İLAÇ' : 'GÜBRE'}
-                              </span>
-                              <strong>{product.productName}</strong>
-                              <small>{product.activeIngredients || product.manufacturer || 'Ürün bilgisi'}</small>
-                            </div>
-                          </div>
-                          <div className="tp-peststore-stock-actions">
-                            <button type="button" onClick={() => openEdit(product)} aria-label="Ürünü düzenle">
-                              <Icon name="edit" size={14} />
-                            </button>
-                            <button type="button" onClick={() => void handleDelete(product)} aria-label="Ürünü sil">
-                              <Icon name="trash" size={14} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="tp-peststore-stock-numbers">
-                          <strong>{formatAmount(product.remainingAmount)} {product.unit}</strong>
-                          <span>/ {formatAmount(product.totalAmount)} {product.unit}</span>
-                          <i className={tone}>
-                            {tone === 'critical' ? 'Kritik stok' : tone === 'low' ? 'Azalıyor' : `%${Math.round(percent)}`}
-                          </i>
-                        </div>
-                        <div className="tp-peststore-progress">
-                          <span className={tone} style={{ width: `${percent}%` }} />
-                        </div>
-                        <div className="tp-peststore-field-relevance">
-                          <span>TARLA</span>
-                          <strong>
-                            {product.fieldIds.length > 1
-                              ? `${product.fieldIds.length} tarlayla eşleşiyor`
-                              : product.fieldIds.length === 1
-                                ? '1 tarlayla eşleşiyor'
-                                : 'Henüz eşleşmedi'}
-                          </strong>
-                        </div>
-                        {product.fieldIds.length > 0 && (
-                          <div className="tp-peststore-field-chips">
-                            {product.fieldIds.map((fieldId) => {
-                              const field = realFields.find((item) => String(item.id) === fieldId);
-                              if (!field) return null;
-                              return (
-                                <button key={fieldId} type="button" onClick={() => onNavigateToField?.(fieldId)}>
-                                  {field.name} · {field.crop}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
             </article>
           </section>
 
@@ -2403,6 +2088,8 @@ export default function PestStoreScreen({
               </article>
             </section>
           )}
+
+          <StorageRiskPanel fields={realFields} onImport={openHarvestImport} />
         </main>
       </div>
 
@@ -2518,7 +2205,7 @@ export default function PestStoreScreen({
             {addDepotMode === 'harvest' && (
               <div className="tp-depot-v4-harvest-list">
                 <p className="tp-depot-v4-harvest-info">
-                  Burada yalnız TarlaPusula'da gerçek hasat tarihi kaydı bulunan tarlalar gösterilir.
+                  Hasat kaydı girdiğin tarlalar burada çıkar.
                 </p>
                 {harvestLoading ? (
                   <div className="tp-depot-v4-harvest-loading"><span className="tp-peststore-spinner" /> Hasatlar okunuyor...</div>
@@ -2558,6 +2245,26 @@ export default function PestStoreScreen({
             )}
           </section>
         </div>
+      )}
+
+      {sheet && (
+        <DepotSheet
+          key={`${sheet.mode}-${sheet.product.id}`}
+          mode={sheet.mode}
+          product={products.find((item) => item.id === sheet.product.id) ?? sheet.product}
+          fields={depotFields}
+          busy={sheetBusy}
+          error={sheetError}
+          onClose={closeSheet}
+          onSave={(result) => void handleSheetSave(result)}
+        />
+      )}
+      {toast && createPortal(
+        <div className="tp-dps-toast" role="status">
+          <span>{toast.text}</span>
+          {toast.undo && <button type="button" onClick={() => { const undo = toast.undo; setToast(null); undo?.(); }}>Geri al</button>}
+        </div>,
+        document.body,
       )}
 
       <ClassicBottomNav
@@ -2645,30 +2352,12 @@ export default function PestStoreScreen({
 
               <label>
                 <span>Toplam miktar</span>
-                <input
-                  inputMode="decimal"
-                  value={editDraft.totalAmount}
-                  onChange={(event) =>
-                    setEditDraft({
-                      ...editDraft,
-                      totalAmount: Number(event.target.value),
-                    })
-                  }
-                />
+                <AmountInput value={editDraft.totalAmount} onValue={(value) => setEditDraft({ ...editDraft, totalAmount: value })} />
               </label>
 
               <label>
                 <span>Kalan miktar</span>
-                <input
-                  inputMode="decimal"
-                  value={editDraft.remainingAmount}
-                  onChange={(event) =>
-                    setEditDraft({
-                      ...editDraft,
-                      remainingAmount: Number(event.target.value),
-                    })
-                  }
-                />
+                <AmountInput value={editDraft.remainingAmount} onValue={(value) => setEditDraft({ ...editDraft, remainingAmount: value })} />
               </label>
 
               <label className="wide">
@@ -2699,7 +2388,7 @@ export default function PestStoreScreen({
             </div>
 
             <div className="tp-peststore-fields-select compact">
-              <span>TARLALAR</span>
+              <span>Tarlalar</span>
               <div>
                 {realFields.map((field) => {
                   const fieldId = String(field.id);
@@ -2734,6 +2423,7 @@ export default function PestStoreScreen({
               </div>
             </div>
 
+            {editError && <p className="tp-dps-error" role="alert">{editError}</p>}
             <div className="tp-peststore-modal-actions">
               <button type="button" onClick={closeEdit}>
                 Vazgeç

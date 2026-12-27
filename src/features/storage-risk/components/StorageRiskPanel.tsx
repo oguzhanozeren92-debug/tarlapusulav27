@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Wheat } from 'lucide-react';
 import type { Field } from '../../../types';
 import {
   addStorageObservation,
@@ -27,14 +28,7 @@ function riskLabel(level: StorageRiskLevel) {
   return 'Ölçüm gerekli';
 }
 
-function riskTone(level: StorageRiskLevel) {
-  if (level === 'high') return 'danger';
-  if (level === 'attention') return 'warning';
-  if (level === 'low') return 'good';
-  return 'neutral';
-}
-
-export default function StorageRiskPanel({ fields }: { fields: Field[] }) {
+export default function StorageRiskPanel({ fields, onImport }: { fields: Field[]; onImport?: () => void }) {
   const [snapshot, setSnapshot] = useState<StorageRiskSnapshot | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -79,41 +73,6 @@ export default function StorageRiskPanel({ fields }: { fields: Field[] }) {
       setSelectedLot(lots[0].lot.id);
     }
   }, [selectedLot, lots]);
-
-  const summary = useMemo(() => {
-    if (!snapshot || snapshot.status === 'no_lots') {
-      return {
-        label: 'Henüz hasat ürünü yok',
-        detail: 'Kayıtlı hasadı aktar veya yeni parti ekle.',
-      };
-    }
-
-    if (snapshot.riskLevel === 'high') {
-      return {
-        label: `${snapshot.highRiskLotCount} parti kontrol istiyor`,
-        detail: 'Nem ve sıcaklık kayıtlarını aynı gün doğrula.',
-      };
-    }
-
-    if (snapshot.riskLevel === 'attention') {
-      return {
-        label: `${snapshot.attentionLotCount} partide dikkat`,
-        detail: 'Ölçümleri daha yakın aralıkla takip et.',
-      };
-    }
-
-    if (snapshot.riskLevel === 'low') {
-      return {
-        label: 'Depolama koşulları normal',
-        detail: `${snapshot.lotCount} aktif parti izleniyor.`,
-      };
-    }
-
-    return {
-      label: 'Ölçüm gerekli',
-      detail: 'Ürün nemi veya depo sıcaklık/nem kaydı ekle.',
-    };
-  }, [snapshot]);
 
   const handleCreateLot = async () => {
     if (!crop.trim()) return;
@@ -168,32 +127,60 @@ export default function StorageRiskPanel({ fields }: { fields: Field[] }) {
     }
   };
 
+  const high = snapshot?.highRiskLotCount ?? 0;
+  const watch = snapshot?.attentionLotCount ?? 0;
+
   return (
-    <section className="tp-storage-risk-v4" data-required-plan="premium" data-plan-feature="Depo / Mikotoksin Riski">
-      <div className="tp-storage-risk-v4-head">
+    <section className="tp-hs" data-required-plan="premium" data-plan-feature="Depo / Mikotoksin Riski">
+      <div className="tp-hs-head">
+        <span><Wheat size={25} aria-hidden="true" /></span>
         <div>
-          <span>HASAT ÜRÜNLERİ</span>
-          <h2>Depolama güvenliği</h2>
-          <p>Nem, sıcaklık ve depolama süresini birlikte takip eder.</p>
-        </div>
-        <div className={`tp-storage-risk-v4-status ${riskTone(snapshot?.riskLevel ?? 'unknown')}`}>
-          <i />
-          {riskLabel(snapshot?.riskLevel ?? 'unknown')}
+          <h2>Hasat deposu</h2>
+          <p>{!lots.length ? 'Hasadını ekle, nem ve küf riskini takip edelim.' : high ? `${high} parti kontrol istiyor` : watch ? `${watch} partide dikkat` : `${lots.length} parti depoda`}</p>
         </div>
       </div>
 
-      <div className="tp-storage-risk-v4-summary">
-        <div>
-          <strong>{summary.label}</strong>
-          <span>{summary.detail}</span>
-        </div>
-        <button type="button" onClick={() => setShowAddLot((value) => !value)}>
-          {showAddLot ? 'Kapat' : '+ Parti ekle'}
-        </button>
+      {lots.map((item) => {
+        const moistureNow = item.latestObservation?.productMoisturePct ?? item.lot.productMoisturePct;
+        const measuring = showMeasurement && selectedLot === item.lot.id;
+        return (
+          <article className={`tp-hs-lot is-${item.riskLevel}`} key={item.lot.id}>
+            <div><b>{item.lot.crop}</b><em>{riskLabel(item.riskLevel)}</em></div>
+            <dl>
+              <div><dt>Miktar</dt><dd>{item.lot.quantityKg != null ? `${new Intl.NumberFormat('tr-TR').format(item.lot.quantityKg)} kg` : '—'}</dd></div>
+              <div><dt>Ürün nemi</dt><dd>{moistureNow != null ? `%${moistureNow.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}` : 'Ölçülmedi'}</dd></div>
+              <div><dt>Depoda</dt><dd>{item.durationDays} gün</dd></div>
+            </dl>
+            <p>{item.action}</p>
+            <button type="button" aria-expanded={measuring} onClick={() => { setSelectedLot(item.lot.id); setShowMeasurement(!measuring); }}>{measuring ? 'Vazgeç' : 'Ölçüm ekle'}</button>
+            {measuring && (
+              <div className="tp-hs-form">
+                <label>
+                  <span>Sıcaklık (°C)</span>
+                  <input inputMode="decimal" value={temperature} onChange={(event) => setTemperature(event.target.value)} />
+                </label>
+                <label>
+                  <span>Bağıl nem (%)</span>
+                  <input inputMode="decimal" value={humidity} onChange={(event) => setHumidity(event.target.value)} />
+                </label>
+                <label>
+                  <span>Ürün nemi (%)</span>
+                  <input inputMode="decimal" value={obsMoisture} onChange={(event) => setObsMoisture(event.target.value)} />
+                </label>
+                <button type="button" disabled={busy || !selectedLot} onClick={() => void handleAddObservation()}>{busy ? 'Kaydediliyor…' : 'Ölçümü kaydet'}</button>
+              </div>
+            )}
+          </article>
+        );
+      })}
+
+      <div className="tp-hs-do">
+        {onImport && <button type="button" className={lots.length ? undefined : 'is-main'} onClick={onImport}>Hasattan getir</button>}
+        <button type="button" aria-expanded={showAddLot} onClick={() => setShowAddLot((value) => !value)}>{showAddLot ? 'Vazgeç' : 'Elle ekle'}</button>
       </div>
 
       {showAddLot && (
-        <div className="tp-storage-risk-v4-form">
+        <div className="tp-hs-form">
           <label className="wide">
             <span>Ürün</span>
             <input
@@ -227,96 +214,12 @@ export default function StorageRiskPanel({ fields }: { fields: Field[] }) {
             <span>İlk ürün nemi (%)</span>
             <input inputMode="decimal" placeholder="Örn. 13,2" value={moisture} onChange={(event) => setMoisture(event.target.value)} />
           </label>
-          <button type="button" className="primary" disabled={busy || !crop.trim()} onClick={() => void handleCreateLot()}>
-            {busy ? 'Kaydediliyor...' : 'Partiyi Kaydet'}
-          </button>
+          <button type="button" disabled={busy || !crop.trim()} onClick={() => void handleCreateLot()}>{busy ? 'Kaydediliyor…' : 'Depoya ekle'}</button>
         </div>
       )}
 
-      {lots.length > 0 ? (
-        <div className="tp-storage-risk-v4-lots">
-          {lots.map((item) => (
-            <article key={item.lot.id}>
-              <div className="tp-storage-risk-v4-lot-top">
-                <div>
-                  <small>{item.lot.fieldId ? 'TARLAYA BAĞLI' : 'DEPO PARTİSİ'}</small>
-                  <strong>{item.lot.crop}</strong>
-                </div>
-                <span className={riskTone(item.riskLevel)}>{riskLabel(item.riskLevel)}</span>
-              </div>
-
-              <div className="tp-storage-risk-v4-lot-metrics">
-                <div>
-                  <small>Miktar</small>
-                  <strong>{item.lot.quantityKg != null ? `${new Intl.NumberFormat('tr-TR').format(item.lot.quantityKg)} kg` : '—'}</strong>
-                </div>
-                <div>
-                  <small>Ürün nemi</small>
-                  <strong>
-                    {(item.latestObservation?.productMoisturePct ?? item.lot.productMoisturePct) != null
-                      ? `%${(item.latestObservation?.productMoisturePct ?? item.lot.productMoisturePct)?.toFixed(1)}`
-                      : 'Ölçülmedi'}
-                  </strong>
-                </div>
-                <div>
-                  <small>Depoda</small>
-                  <strong>{item.durationDays} gün</strong>
-                </div>
-              </div>
-
-              <p>{item.action}</p>
-            </article>
-          ))}
-
-          <button
-            type="button"
-            className="tp-storage-risk-v4-measure-toggle"
-            onClick={() => setShowMeasurement((value) => !value)}
-          >
-            {showMeasurement ? 'Ölçüm formunu kapat' : '+ Yeni ölçüm ekle'}
-          </button>
-        </div>
-      ) : (
-        <div className="tp-storage-risk-v4-empty">
-          <strong>Hasat ürünü depolama kaydı yok</strong>
-          <span>“Hasattan Getir” ile kayıtlı hasadın buraya otomatik aktarılabilir.</span>
-        </div>
-      )}
-
-      {showMeasurement && lots.length > 0 && (
-        <div className="tp-storage-risk-v4-form measurement">
-          <label className="wide">
-            <span>Parti</span>
-            <select value={selectedLot} onChange={(event) => setSelectedLot(event.target.value)}>
-              {lots.map((item) => (
-                <option key={item.lot.id} value={item.lot.id}>
-                  {item.lot.crop} · {item.lot.storedAt}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Sıcaklık (°C)</span>
-            <input inputMode="decimal" value={temperature} onChange={(event) => setTemperature(event.target.value)} />
-          </label>
-          <label>
-            <span>Bağıl nem (%)</span>
-            <input inputMode="decimal" value={humidity} onChange={(event) => setHumidity(event.target.value)} />
-          </label>
-          <label>
-            <span>Ürün nemi (%)</span>
-            <input inputMode="decimal" value={obsMoisture} onChange={(event) => setObsMoisture(event.target.value)} />
-          </label>
-          <button type="button" className="primary" disabled={busy || !selectedLot} onClick={() => void handleAddObservation()}>
-            {busy ? 'Kaydediliyor...' : 'Ölçümü Kaydet'}
-          </button>
-        </div>
-      )}
-
-      {message && <p className="tp-storage-risk-v4-message">{message}</p>}
-      <p className="tp-storage-risk-v4-footnote">
-        Çevresel tarama mikotoksin teşhisi değildir; şüpheli üründe laboratuvar doğrulaması gerekir.
-      </p>
+      {message && <p className="tp-hs-note" role="status">{message}</p>}
+      <p className="tp-hs-note">Bu takip küf ya da toksin teşhisi değildir. Şüphelendiğin üründe laboratuvar analizi yaptır.</p>
     </section>
   );
 }
