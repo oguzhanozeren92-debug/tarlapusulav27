@@ -11,6 +11,8 @@ import {
   Snowflake,
   Wind,
   AlertTriangle,
+  Bug,
+  CloudRain,
   BarChart3,
   BookOpenCheck,
   ChevronRight,
@@ -51,6 +53,7 @@ import FruitLoadRadarPanel from '../../orchard-fruit-load/components/FruitLoadRa
 import HarvestReadinessPanel from '../../orchard-harvest-readiness/components/HarvestReadinessPanel';
 import OrchardQualityPanel from '../../orchard-quality/components/OrchardQualityPanel';
 import { useFieldTopicResults } from '../../field-results/useFieldTopicResults';
+import AnnualTopicPanel from '../../field-results/AnnualTopicPanel';
 import SoilProfileChart from './SoilProfileChart';
 import { IrrigationAgronomyCards, RiskAgronomyCards, SummaryAgronomyCards, useAgronomyActivities } from './FieldAgronomyCards';
 import type { FieldSeason } from '../../../types';
@@ -161,7 +164,11 @@ function watchTileParity(node: HTMLElement | null) {
 function FoldIcon({ text }: { text: string }) {
   const t = text.toLocaleLowerCase('tr-TR');
   const Icon =
-    /soğuk|dinlenme|don/.test(t) ? Snowflake
+    /^don tehlike|soğuk|dinlenme|don/.test(t) ? Snowflake
+    : /yağış|yağmur/.test(t) ? CloudRain
+    : /azot|gübre/.test(t) ? FlaskConical
+    : /hastalık/.test(t) ? Bug
+    : /ekim zaman/.test(t) ? Tractor
     : /çiçeklen|hava|tozlaş/.test(t) ? Wind
     : /bahçe|takip alan|harita/.test(t) ? MapPin
     : /meyve/.test(t) ? Apple
@@ -929,7 +936,7 @@ export default function FieldStatusCenter({
 
   const fieldName = String(field?.name ?? 'Tarlan').trim() || 'Tarlan';
   const cropName = String(field?.crop ?? '').trim();
-  const topics = useFieldTopicResults(field, open && String(field?.cropCycle ?? field?.crop_cycle ?? 'annual') === 'perennial');
+  const topics = useFieldTopicResults(field, open);
   const cropCycle = String(field?.cropCycle ?? field?.crop_cycle ?? 'annual') === 'perennial'
     ? 'perennial'
     : 'annual';
@@ -2392,6 +2399,14 @@ export default function FieldStatusCenter({
 
                 </div>
               </details>
+
+              {field && !field.demo && (field.cropCycle ?? 'annual') !== 'perennial' ? (
+                topics.annual.length ? topics.annual.map((topic) => (
+                  <PlantTopicFold key={topic.key} tone={topic.tone} result={topic.line} kicker={topic.kicker} title={topic.title} hint="">
+                    <AnnualTopicPanel topic={topic} />
+                  </PlantTopicFold>
+                )) : topics.loading ? <p className="tp-field-status-demo-note">Hava, yağış ve toprak verileri hazırlanıyor…</p> : null
+              ) : null}
 
               {field && !field.demo && (field.cropCycle ?? 'annual') === 'perennial' ? (
                 <>

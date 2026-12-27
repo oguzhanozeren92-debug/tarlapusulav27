@@ -642,6 +642,8 @@ body .soil-page :is(.soil-hero,.soil-card,.soil-ai,.soil-history,
     background: #a9b08c url('../assets/home/sisli-sabah.webp') center center / cover no-repeat;
   }
   html body .tp-v1 .tp-v1-header {
+    border-bottom: 0 !important;
+    box-shadow: none !important;
     background: transparent !important;
   }
   html body .tp-v1 .tp-v1-header::before,

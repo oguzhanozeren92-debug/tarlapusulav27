@@ -2,7 +2,12 @@
 // birbirine bağlanır; aynı sonuç hem Tarla Durumu başlıklarında hem Pusula logosunda görünür.
 // Sayı yalnız gerçek kayıttan ya da hesaptan gelir; veri yoksa sonuç üretilmez.
 
+import { annualItems, type AnnualFacts } from './annualResults';
+import type { ResultDay, ResultItem } from './resultTypes';
+
 export type FieldFacts = {
+  /** Tek yıllık ürün; doluysa aşağıdaki bahçe alanları boştur. */
+  annual?: AnnualFacts | null;
   chill: { hours: number; required: number | null } | null;
   /** Yalnız son haftalarda girilmiş ağaç gözlemleri sayılır; eski sezonun kaydı bugünü anlatmaz. */
   trees: {
@@ -16,8 +21,7 @@ export type FieldFacts = {
 };
 
 export type TopicKey = 'chill' | 'bloom' | 'zones' | 'fruit' | 'harvest' | 'quality';
-export type ResultDay = { date: string; tmin: number | null; rain: number | null; workable: boolean };
-export type ResultItem = { id: string; priority: number; tone: 'danger' | 'warning' | 'info'; title: string; action: string; when?: string };
+export type { ResultDay, ResultItem } from './resultTypes';
 
 const LOAD = { none: 'Meyve yok', low: 'Yük düşük', medium: 'Yük orta', high: 'Yük yüksek', very_high: 'Yük çok yüksek' } as const;
 const WEATHER = { good: 'hava uygun', watch: 'hava sınırlı', poor: 'hava uygun değil' } as const;
@@ -61,6 +65,10 @@ export function topicResults(f: FieldFacts): Partial<Record<TopicKey, string>> {
 
 /** Verileri birbirine bağlayıp Pusula'nın söyleyeceği net sonuçları üretir (önem sırasıyla). */
 export function resultItems(f: FieldFacts, days: ResultDay[], today: Date, dayName: (iso: string) => string): ResultItem[] {
+  if (f.annual) {
+    const start = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    return annualItems(f.annual, days.filter((d) => d.date >= start).slice(0, 7), today, dayName);
+  }
   const out: ResultItem[] = [];
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const month = today.getMonth() + 1;

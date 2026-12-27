@@ -10,9 +10,14 @@ import { buildOrchardQualitySummary } from '../orchard-quality/services/orchardQ
 import { listOrchardTrackingZones, ORCHARD_TRACKING_ZONES_CHANGED_EVENT } from '../orchard-tracking-zones/services/orchardTrackingZone.service';
 import { loadFieldYieldHarvestQualitySnapshot } from '../yield-quality/services/fieldYieldHarvestQuality.service';
 import { clearFieldFacts, FIELD_FACTS_CHANGED, readFieldFacts, writeFieldFacts } from './fieldFactsStore';
+import { annualKindOf } from './annualCrops';
+import { collectAnnualFacts } from './annualFacts.service';
 import type { FieldFacts } from './fieldResults';
 
-export type FieldFactsRef = { fieldId: string | null; crop: string | null; latitude: number | null; longitude: number | null };
+export type FieldFactsRef = {
+  fieldId: string | null; crop: string | null; latitude: number | null; longitude: number | null;
+  city?: string | null; irrigation?: 'irrigated' | 'rainfed' | 'partial' | null;
+};
 
 /** Çiçek ve stres gözlemi bu kadar günden eskiyse bugünün durumu sayılmaz. */
 const FRESH_DAYS = 30;
@@ -21,12 +26,16 @@ const DORMANT = /dorman|kış dinlen|post.?harvest|hasat sonrası|yaprak döküm
 const inflight = new Map<string, Promise<FieldFacts | null>>();
 const ok = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === 'fulfilled' ? r.value : null);
 
-/** Yalnız çok yıllık, hasat penceresi bilinen ürünlerde çalışır; diğerlerinde istek atmaz. */
+/** Tanınan bahçe ve tarla ürünlerinde çalışır; diğerlerinde istek atmaz. */
 export function hasFieldResults(crop: string | null | undefined) {
-  return Boolean(crop && (isChillRelevantCrop(crop) || nextHarvestWindow(crop, new Date())));
+  return Boolean(crop && (annualKindOf(crop) || isChillRelevantCrop(crop) || nextHarvestWindow(crop, new Date())));
 }
 
 async function collect(ref: FieldFactsRef & { fieldId: string; crop: string }): Promise<FieldFacts | null> {
+  if (annualKindOf(ref.crop)) {
+    const annual = await collectAnnualFacts(ref);
+    return annual ? { annual, chill: null, trees: null, pollination: null, harvest: null, quality: null, zoneCount: null } : null;
+  }
   const field = { id: ref.fieldId, crop: ref.crop, cropCycle: 'perennial', latitude: ref.latitude, longitude: ref.longitude } as unknown as Field;
   const pilot = isOrchardTreePilotCrop(ref.crop);
   const [chillR, treesR, yieldR, zonesR] = await Promise.allSettled([
