@@ -85,7 +85,7 @@ export function sprayTask(data: HourlySprayForecast | null | undefined, now: num
   const range = (w: { from: number; to: number }) => `${formatForecastHour(w.from, data.timezone)}–${formatForecastHour(w.to, data.timezone)}`;
 
   const today = buildHourlySprayPlan(data, now).windows[0];
-  if (today) return { tone: 'ok', value: range(today), sub: `Bugün uygun · rüzgâr en çok ${Math.round(today.maxWindKmh)} km/sa` };
+  if (today) return { tone: 'ok', value: range(today), sub: `Bugün · rüzgâr en çok ${Math.round(today.maxWindKmh)}` };
 
   const todayKey = localForecastDay(now, data.timezone);
   const start = data.hours.find((h) => h.time > now && localForecastDay(h.time, data.timezone) !== todayKey)?.time;

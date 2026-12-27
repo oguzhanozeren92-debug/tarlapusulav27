@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import {
   ArrowUp, ChevronDown, ChevronRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, Moon,
-  RefreshCw, Snowflake, SprayCan, Sun, Umbrella, Wind, type LucideIcon,
+  RefreshCw, Snowflake, SprayCan, Sun, Thermometer, Umbrella, Wind, type LucideIcon,
 } from 'lucide-react';
 import type { WeatherForecastDay } from '../../../types';
 import { formatForecastHour, localForecastDay, type HourlySprayForecast } from '../services/hourlySprayForecast';
@@ -11,7 +11,8 @@ import {
 } from '../services/fieldWeatherView';
 import './FieldWeatherBoard.css';
 
-const ART = 'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/weather';
+const ART = import.meta.glob<string>('../../../assets/weather/*.webp', { eager: true, query: '?url', import: 'default' });
+const artFor = (kind: string) => ART[`../../../assets/weather/${kind}.webp`];
 
 type Kind = 'sunny' | 'partly-cloudy' | 'cloudy' | 'light-rain' | 'heavy-rain' | 'storm' | 'snow' | 'fog' | 'night';
 function kindOf(condition: string | null | undefined, night = false): Kind {
@@ -38,6 +39,12 @@ function SkyIcon({ kind, size = 20 }: { kind: Kind; size?: number }) {
 const deg = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${Math.round(v) === 0 ? 0 : Math.round(v)}°`);
 const mm = (v: number) => `${v.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} mm`;
 
+const SOIL_ICONS: Record<string, LucideIcon> = { rain: CloudRain, et0: Sun, temp: Thermometer, moist: Droplets };
+function SoilIcon({ id }: { id: string }) {
+  const I = SOIL_ICONS[id] ?? Droplets;
+  return <span className="tp-wb-soil-ic"><I size={18} aria-hidden="true" /></span>;
+}
+
 export type SoilTile = { key: string; label: string; value: string; sub: string; onOpen: () => void };
 export type WeatherSource = { name: string; forecast: WeatherForecastDay[] };
 type Props = {
@@ -56,20 +63,22 @@ type Props = {
   soil: SoilTile[];
 };
 
-function Task({ icon: I, label, task, onOpen }: { icon: LucideIcon; label: string; task: WeatherTask; onOpen?: () => void }) {
+const TONE_TEXT = { ok: 'İyi', watch: 'Dikkat', bad: 'Riskli', info: '' } as const;
+function Task({ icon: I, label, topic, task, onOpen }: { icon: LucideIcon; label: string; topic: 'spray' | 'frost' | 'rain' | 'wind'; task: WeatherTask; onOpen?: () => void }) {
   const body = (
     <>
       <span className="tp-wb-task-ic"><I size={20} aria-hidden="true" /></span>
       <span className="tp-wb-task-tx"><small>{label}</small><b>{task.value}</b><em>{task.sub}</em></span>
-      {onOpen ? <ChevronRight size={18} aria-hidden="true" /> : <i className="tp-wb-dot" aria-hidden="true" />}
+      <span className="tp-wb-tone">{TONE_TEXT[task.tone] ? <i>{TONE_TEXT[task.tone]}</i> : null}{onOpen ? <ChevronRight size={18} aria-hidden="true" /> : null}</span>
     </>
   );
   return onOpen
-    ? <button type="button" className={`tp-wb-task is-${task.tone}`} onClick={onOpen}>{body}</button>
-    : <div className={`tp-wb-task is-${task.tone}`}>{body}</div>;
+    ? <button type="button" className={`tp-wb-task is-${task.tone} is-${topic}`} onClick={onOpen}>{body}</button>
+    : <div className={`tp-wb-task is-${task.tone} is-${topic}`}>{body}</div>;
 }
 
 const STEP = 58;
+const tempColor = (t: number) => (t >= 32 ? '#d93a2b' : t >= 24 ? '#f0731a' : t >= 16 ? '#f2a516' : t >= 8 ? '#2fa36b' : t > 0 ? '#2b8bd6' : '#4a5fd0');
 export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days, sources, hourly, now, loading, error, onRefresh, onSpray, soil }: Props) {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const zone = hourly?.timezone ?? 'Europe/Istanbul';
@@ -78,6 +87,11 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
   const todayDay = days.find((d) => d.date.slice(0, 10) === today) ?? null;
   const condition = weatherCodeText(current?.weatherCode) ?? todayDay?.condition ?? null;
   const kind = kindOf(condition, current?.isDay === false);
+  // Gün batımı/doğumu: içinde bulunulan saat ile komşusu arasında gündüz-gece değişiyorsa.
+  const near = nextHours(hourly, now, 2)[1];
+  const twilight = !!current && !!near && current.isDay !== null && near.isDay !== null && current.isDay !== near.isDay;
+  const sky = twilight && ['sunny', 'partly-cloudy', 'cloudy', 'night'].includes(kind) ? 'twilight'
+    : current?.isDay === false && kind === 'cloudy' ? 'night' : kind;
   const direction = windFrom(current?.windFromDeg);
 
   const night = nightLow(hourly, now);
@@ -115,7 +129,7 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
         </section>
       ) : (
         <>
-          <section className="tp-wb-now" aria-label="Şu anki hava">
+          <section className={`tp-wb-now is-${sky}`} aria-label="Şu anki hava">
             <div className="tp-wb-now-top">
               <div>
                 <small>{current ? 'Şu an tarlada' : 'Bugün tarlada'}</small>
@@ -123,7 +137,7 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
                 <b>{condition ?? 'Hava bilgisi bekleniyor'}</b>
                 {current?.feelsLikeC !== null && current?.feelsLikeC !== undefined ? <em>Hissedilen {deg(current.feelsLikeC)}</em> : null}
               </div>
-              <img src={`${ART}/${kind}.webp`} crossOrigin="anonymous" alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+              <img src={artFor(kind)} alt="" draggable={false} />
             </div>
             <dl>
               <div><dt>En yüksek / düşük</dt><dd>{deg(todayDay?.tempMax)} / {deg(todayDay?.tempMin)}</dd></div>
@@ -139,10 +153,10 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
           </section>
 
           <section className="tp-wb-tasks" aria-label="Bugün tarlada">
-            <Task icon={SprayCan} label="İlaçlama saati" task={sprayTask(hourly, now)} onOpen={onSpray} />
-            <Task icon={Snowflake} label="Gece don" task={frostTask(hourly, now, todayDay?.tempMin ?? null, modelMin)} />
-            <Task icon={Umbrella} label="Yağış" task={rainTask(days, today)} />
-            <Task icon={Wind} label="Rüzgâr · 12 saat" task={windTask(hourly, now)} />
+            <Task icon={SprayCan} label="İlaçlama saati" topic="spray" task={sprayTask(hourly, now)} onOpen={onSpray} />
+            <Task icon={Snowflake} label="Gece don" topic="frost" task={frostTask(hourly, now, todayDay?.tempMin ?? null, modelMin)} />
+            <Task icon={Umbrella} label="Yağış" topic="rain" task={rainTask(days, today)} />
+            <Task icon={Wind} label="Rüzgâr · 12 saat" topic="wind" task={windTask(hourly, now)} />
           </section>
 
           {hours.length ? (
@@ -156,7 +170,7 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
                       return (
                         <li key={h.time} className={flags[i] ? 'is-spray' : undefined}>
                           <small>{i === 0 ? 'Şimdi' : time === '00:00' ? 'Yarın' : time}</small>
-                          <SkyIcon kind={kindOf(weatherCodeText(h.weatherCode), h.isDay === false)} />
+                          <span className={`tp-wb-sky is-${kindOf(weatherCodeText(h.weatherCode), h.isDay === false)}`}><SkyIcon kind={kindOf(weatherCodeText(h.weatherCode), h.isDay === false)} size={22} /></span>
                           <b>{deg(h.temperatureC)}</b>
                           <span className="tp-wb-gap" />
                           <em className={(h.rainChance ?? 0) >= 25 ? 'is-wet' : undefined}>{h.rainChance === null ? '—' : `%${Math.round(h.rainChance)}`}</em>
@@ -166,7 +180,7 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
                       );
                     })}
                   </ol>
-                  {temps.length > 1 ? <svg width={hours.length * STEP} height={42} aria-hidden="true"><polyline points={line} /></svg> : null}
+                  {temps.length > 1 ? <svg width={hours.length * STEP} height={42} aria-hidden="true"><defs><linearGradient id="tpWbTemp" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="36"><stop offset="0" stopColor={tempColor(high)} /><stop offset="1" stopColor={tempColor(low)} /></linearGradient></defs><polygon points={`${STEP / 2},42 ${line} ${hours.length * STEP - STEP / 2},42`} /><polyline points={line} /></svg> : null}
                 </div>
               </div>
               <p className="tp-wb-legend"><span>% yağış ihtimali</span><span>Altındaki sayı rüzgâr, km/sa</span></p>
@@ -227,11 +241,11 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
 
       {soil.length ? (
         <section className="tp-wb-card">
-          <header><h2>Toprak ve su</h2><Droplets size={18} aria-hidden="true" /></header>
+          <header><h2>Toprak ve su</h2></header>
           <div className="tp-wb-soil">
             {soil.map((t) => (
-              <button type="button" key={t.key} onClick={t.onOpen}>
-                <small>{t.label}</small><b>{t.value}</b><em>{t.sub}</em>
+              <button type="button" key={t.key} className={`is-${t.key}`} onClick={t.onOpen}>
+                <SoilIcon id={t.key} /><small>{t.label}</small><b>{t.value}</b><em>{t.sub}</em>
               </button>
             ))}
           </div>
