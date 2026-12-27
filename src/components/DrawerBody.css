@@ -38,3 +38,6 @@ html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type
 html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(3) .tp-premium-drawer-icon { background: #fdf3dc !important; }
 html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(5) .tp-premium-drawer-icon { background: #fdf3dc !important; }
 html body .tp-premium-drawer:not(#_) .tp-premium-drawer-nav > button:nth-of-type(7) .tp-premium-drawer-icon { background: #f0ede6 !important; }
+
+/* Zemin: açık yeşilden beyaza geçiş, üstünde silik ekim sıraları. */
+html body .tp-premium-drawer:not(#_) { background: url('../assets/menu/tarla-cizgileri.svg') center top / cover no-repeat, linear-gradient(180deg, #cfe8d3 0, #cfe8d3 34%, #f4faf4 100%) !important; }
