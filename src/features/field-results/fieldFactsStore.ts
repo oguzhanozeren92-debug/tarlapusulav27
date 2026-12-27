@@ -1,6 +1,6 @@
 import type { FieldFacts } from './fieldResults';
 
-const PREFIX = 'tp_field_facts_v1:';
+const PREFIX = 'tp_field_facts_v2:';
 const HOUR = 3_600_000;
 export const FIELD_FACTS_CHANGED = 'tp:field-facts-changed';
 
@@ -10,7 +10,9 @@ function read(fieldId: string): Stored | null {
   try {
     const value = JSON.parse(window.localStorage.getItem(PREFIX + fieldId) ?? 'null') as Stored | null;
     if (!value?.facts) return null;
-    const ttl = (value.facts.trees?.flowering ?? 0) > 0 ? 3 * HOUR : 12 * HOUR;
+    // Bademde hava o an alınamadıysa sonuç yarım kalmıştır; bir saat sonra yeniden dener.
+    const partial = /badem/i.test(value.crop) && !value.facts.almondRisk;
+    const ttl = partial ? HOUR : (value.facts.trees?.flowering ?? 0) > 0 ? 3 * HOUR : 12 * HOUR;
     return Date.now() - value.at < ttl ? value : null;
   } catch { return null; }
 }

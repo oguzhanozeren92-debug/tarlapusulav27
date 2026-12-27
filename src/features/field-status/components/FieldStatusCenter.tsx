@@ -2410,6 +2410,11 @@ export default function FieldStatusCenter({
 
               {field && !field.demo && (field.cropCycle ?? 'annual') === 'perennial' ? (
                 <>
+                  {topics.risk ? (
+                    <PlantTopicFold tone={topics.risk.tone} result={topics.risk.line} kicker={topics.risk.kicker} title={topics.risk.title} hint="">
+                      <AnnualTopicPanel topic={topics.risk} />
+                    </PlantTopicFold>
+                  ) : null}
                   <PlantTopicFold tone="blue" result={topics.lines.chill} loading={topics.loading} kicker="KIŞ DİNLENMESİ" title="Ağaç yeterince soğuk gördü mü?" hint="Bu kış biriken soğuklama">
                     <OrchardChillPanel field={field} chillOnly />
                   </PlantTopicFold>

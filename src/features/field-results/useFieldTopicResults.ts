@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { almondRiskTopic } from '../disease-risk/almondRiskView';
+import { isoDay } from '../pest-calendar/services/pestWeather.service';
 import { annualTopics, type AnnualTopic } from './annualResults';
 import { topicResults, type TopicKey } from './fieldResults';
 import { hasFieldResults, loadFieldFacts, watchFieldFacts } from './fieldResults.service';
 
-type Results = { loading: boolean; lines: Partial<Record<TopicKey, string>>; annual: AnnualTopic[] };
+type Results = { loading: boolean; lines: Partial<Record<TopicKey, string>>; annual: AnnualTopic[]; risk: AnnualTopic | null };
 
-const EMPTY: Results = { loading: false, lines: {}, annual: [] };
+const EMPTY: Results = { loading: false, lines: {}, annual: [], risk: null };
 const dayName = (iso: string) => {
   const diff = Math.round((new Date(`${iso}T12:00:00`).getTime() - new Date().setHours(12, 0, 0, 0)) / 86_400_000);
   return diff === 0 ? 'Bugün' : diff === 1 ? 'Yarın' : new Intl.DateTimeFormat('tr-TR', { weekday: 'long' }).format(new Date(`${iso}T12:00:00`));
@@ -32,7 +34,7 @@ export function useFieldTopicResults(field: any, enabled: boolean): Results {
     void loadFieldFacts({
       fieldId, crop, latitude: Number.isFinite(latitude) ? latitude : null, longitude: Number.isFinite(longitude) ? longitude : null,
       city, irrigation,
-    }).then((facts) => { if (live) setState(!facts ? EMPTY : facts.annual ? { ...EMPTY, annual: annualTopics(facts.annual, new Date(), dayName) } : { ...EMPTY, lines: topicResults(facts) }); });
+    }).then((facts) => { if (live) setState(!facts ? EMPTY : facts.annual ? { ...EMPTY, annual: annualTopics(facts.annual, new Date(), dayName) } : { ...EMPTY, lines: topicResults(facts), risk: facts.almondRisk ? almondRiskTopic(facts.almondRisk, isoDay(new Date()), dayName) : null }); });
     return () => { live = false; };
   }, [active, fieldId, crop, latitude, longitude, city, irrigation, round]);
   return state;
