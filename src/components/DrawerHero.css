@@ -17,7 +17,7 @@ html body .tp-premium-drawer .tp-dh .tp-dh-x:not(#_) {
 @keyframes tpDhIn { from { opacity: 0; transform: rotate(-14deg) scale(.9); } }
 html body .tp-premium-drawer .tp-dh .tp-dh-who small { display: block; color: #c3cad1 !important; font-size: 13px; font-weight: 550; }
 html body .tp-premium-drawer .tp-dh .tp-dh-who strong {
-  display: -webkit-box; overflow: hidden; margin-top: 2px; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  display: -webkit-box; overflow: hidden; margin: -8px -12px -10px; padding: 10px 12px; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   color: #fff !important; font-size: 22px; text-shadow: 0 1px 10px #000, 0 0 3px #000c !important; font-weight: 800; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere;
 }
 html body .tp-premium-drawer .tp-dh .tp-dh-points:not(#_) {
