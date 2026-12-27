@@ -8,6 +8,8 @@ import { formatForecastHour, localForecastDay, type HourlySprayForecast } from '
 import {
   coldestModel, dayName, frostTask, hourAt, nextHours, nightLow, rainTask, sprayFlags, sprayTask, weatherCodeText, windFrom, windTask, type WeatherTask,
 } from '../services/fieldWeatherView';
+import WeatherScene from '../../../components/weather-scene/WeatherScene';
+import { skyKind, skyPhase } from '../../../components/weather-scene/skyScene';
 import './FieldWeatherBoard.css';
 
 const ART = import.meta.glob<string>('../../../assets/weather/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -59,6 +61,7 @@ type Props = {
   onRefresh: () => void;
   onSpray: () => void;
   soil: SoilTile[];
+  center: { latitude: number; longitude: number } | null;
 };
 
 const TONE_TEXT = { ok: 'İyi', watch: 'Dikkat', bad: 'Riskli', info: '' } as const;
@@ -77,18 +80,14 @@ function Task({ icon: I, label, topic, task, onOpen }: { icon: LucideIcon; label
 
 const STEP = 58;
 const tempColor = (t: number) => (t >= 32 ? '#d93a2b' : t >= 24 ? '#f0731a' : t >= 16 ? '#f2a516' : t >= 8 ? '#2fa36b' : t > 0 ? '#2b8bd6' : '#4a5fd0');
-export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days, sources, hourly, now, loading, error, onRefresh, onSpray, soil }: Props) {
+export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days, sources, hourly, now, loading, error, onRefresh, onSpray, soil, center }: Props) {
   const zone = hourly?.timezone ?? 'Europe/Istanbul';
   const today = localForecastDay(now, zone);
   const current = hourAt(hourly, now);
   const todayDay = days.find((d) => d.date.slice(0, 10) === today) ?? null;
   const condition = weatherCodeText(current?.weatherCode) ?? todayDay?.condition ?? null;
-  const kind = kindOf(condition, current?.isDay === false);
-  // Gün batımı/doğumu: içinde bulunulan saat ile komşusu arasında gündüz-gece değişiyorsa.
-  const near = nextHours(hourly, now, 2)[1];
-  const twilight = !!current && !!near && current.isDay !== null && near.isDay !== null && current.isDay !== near.isDay;
-  const sky = twilight && ['sunny', 'partly-cloudy', 'cloudy', 'night'].includes(kind) ? 'twilight'
-    : current?.isDay === false && kind === 'cloudy' ? 'night' : kind;
+  const phase = skyPhase(center, new Date(now));
+  const kind = kindOf(condition, phase === 'night');
   const direction = windFrom(current?.windFromDeg);
 
   const night = nightLow(hourly, now);
@@ -123,7 +122,8 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
         </section>
       ) : (
         <>
-          <section className={`tp-wb-now is-${sky}`} aria-label="Şu anki hava">
+          <section className="tp-wb-now" aria-label="Şu anki hava">
+            <WeatherScene kind={skyKind(condition)} phase={phase} sun={false} />
             <div className="tp-wb-now-top">
               <div>
                 <small>{current ? 'Şu an tarlada' : 'Bugün tarlada'}</small>

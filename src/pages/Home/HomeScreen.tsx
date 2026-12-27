@@ -6,6 +6,9 @@ import { onboardingStyles } from '../../styles/onboardingStyles';
 import { useGamificationStore } from '../../gamification/useGamificationStore';
 import AppDrawer from '../../components/AppDrawer';
 import PusulaPointsModal from '../../components/PusulaPointsModal';
+import WeatherScene from '../../components/weather-scene/WeatherScene';
+import { skyKind, skyPhase } from '../../components/weather-scene/skyScene';
+import { hourAt, weatherCodeText } from '../../features/weather/services/fieldWeatherView';
 import PusulaGuide, { type PusulaInsight } from '../../assets/pusula/PusulaGuide';
 import { PUSULAPDF_ALERT_KEY } from '../../features/pusula-pdf/PusulaPdfReadyBridge';
 import ClassicBottomNav from '../../components/ClassicBottomNav';
@@ -529,6 +532,13 @@ export default function HomeScreen(props: HomeScreenProps) {
     document.addEventListener('visibilitychange', update);
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', update); };
   }, [fieldKey, homeField, loadFieldHourlyWeather]);
+
+  // Ana sayfanın arkası seçili tarlanın o anki havasını gösterir.
+  const homeSkyText = weatherCodeText(hourAt(selectedHourlyWeather?.data, Date.now())?.weatherCode)
+    ?? selectedFieldWeather?.forecast?.[0]?.condition ?? weather?.forecast?.[0]?.condition ?? null;
+  const homeSkyLat = Number(homeField?.parcelCentroidLat ?? homeField?.latitude ?? NaN);
+  const homeSkyLng = Number(homeField?.parcelCentroidLng ?? homeField?.longitude ?? NaN);
+  const homeSkyCenter = Number.isFinite(homeSkyLat) && Number.isFinite(homeSkyLng) ? { latitude: homeSkyLat, longitude: homeSkyLng } : null;
 
   useEnsureHomeSatellite({
     field: homeField,
@@ -1578,6 +1588,7 @@ export default function HomeScreen(props: HomeScreenProps) {
       ) : null}
 
       <div className="tp-v1">
+        <WeatherScene className="tp-home-sky" kind={skyKind(homeSkyText)} phase={skyPhase(homeSkyCenter, new Date(hourlyClock))} still />
         <AppDrawer
           open={sideMenuOpen}
           onClose={() => setSideMenuOpen(false)}

@@ -1003,6 +1003,7 @@ export default function WeatherHubScreen(props: WeatherHubScreenProps) {
           onRefresh={refreshAll}
           onSpray={() => setSprayGuideOpen(true)}
           soil={soil}
+          center={conditionCenter}
         />
       </main>
 

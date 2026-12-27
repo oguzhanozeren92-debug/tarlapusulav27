@@ -1,0 +1,58 @@
+.tp-sky { --a: #2f7fd0; --b: #8fc3ea; --puff: #fff; --puff-low: #d3e2ef; --hill-far: #6f9c8b; --hill-mid: #4f8552; --hill: #35693a; --row: rgba(255, 255, 255, .13); position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, var(--a) 0%, var(--b) 78%); }
+.tp-sky * { position: absolute; pointer-events: none; }
+
+/* Hava */
+.tp-sky.is-clear { --a: #1668c4; --b: #7fbdf0; }
+.tp-sky.is-partly { --a: #2a72bb; --b: #94c2e4; }
+.tp-sky.is-cloudy { --a: #52677c; --b: #a3b3c0; --puff: #cdd6de; --puff-low: #8496a6; --hill-far: #7d9296; --hill-mid: #557463; --hill: #3b5e46; }
+.tp-sky.is-rain { --a: #3a5268; --b: #7f97a8; --puff: #97a8b6; --puff-low: #566a7c; --hill-far: #627d85; --hill-mid: #3f6557; --hill: #2b513f; }
+.tp-sky.is-heavy { --a: #2a3d50; --b: #647b8d; --puff: #74879a; --puff-low: #3d5062; --hill-far: #4e6872; --hill-mid: #32564c; --hill: #224536; }
+.tp-sky.is-storm { --a: #23243d; --b: #63618a; --puff: #676d8b; --puff-low: #33364f; --hill-far: #4d5470; --hill-mid: #304c4b; --hill: #203b37; }
+.tp-sky.is-snow { --a: #5b7c9c; --b: #c4d5e3; --puff: #e6edf3; --puff-low: #a3b7c8; --hill-far: #b9cbd9; --hill-mid: #d5e1ea; --hill: #eaf1f6; --row: rgba(70, 100, 130, .2); }
+.tp-sky.is-fog { --a: #75858f; --b: #bcc6cc; --hill-far: #a9b5ba; --hill-mid: #879a94; --hill: #6b8375; }
+
+/* Gün doğumu ve batımı: açık havada renkli, kapalıda yalnız ufukta hafif sıcaklık */
+.tp-sky:is(.at-dusk, .at-dawn) { background: linear-gradient(180deg, var(--a) 0%, var(--m) 48%, var(--b) 82%); --hill-far: #6b5470; --hill-mid: #45504f; --hill: #2c4136; }
+.tp-sky.at-dusk { --a: #3a3f86; --m: #a4568a; --b: #f39a56; --puff: #f7c6a6; --puff-low: #a7688f; }
+.tp-sky.at-dawn { --a: #3f6fb0; --m: #c597b4; --b: #fcc98a; --puff: #ffe1c6; --puff-low: #bb93b0; }
+.tp-sky:is(.is-cloudy, .is-rain, .is-heavy, .is-storm, .is-fog):is(.at-dusk, .at-dawn) { --a: #333d50; --m: #67697d; --b: #b98d7c; --puff: #97939f; --puff-low: #525a6c; }
+.tp-sky.is-snow:is(.at-dusk, .at-dawn) { --a: #47587a; --m: #8c8fae; --b: #dcb8ab; --puff: #c6c7d6; --puff-low: #7d86a3; --hill-far: #9aa3bd; --hill-mid: #b8c0d2; --hill: #cfd6e2; }
+
+/* Gece */
+.tp-sky.at-night { --a: #0b1338; --b: #33448a; --puff: #6d7bb0; --puff-low: #323e70; --hill-far: #28356b; --hill-mid: #1a2b48; --hill: #122236; --row: rgba(255, 255, 255, .07); }
+.tp-sky.at-night:is(.is-cloudy, .is-fog) { --a: #18202e; --b: #46546a; --puff: #5a6880; --puff-low: #2d384b; --hill-far: #35425a; --hill-mid: #202f3d; --hill: #17252d; }
+.tp-sky.at-night:is(.is-rain, .is-heavy) { --a: #101b29; --b: #35495f; --puff: #46586d; --puff-low: #223042; --hill-far: #2a3d52; --hill-mid: #1a2f39; --hill: #12242a; }
+.tp-sky.at-night.is-storm { --a: #0f1024; --b: #3a3a66; --puff: #484c72; --puff-low: #1f2140; --hill-far: #2b2f52; --hill-mid: #1a2a38; --hill: #121f2a; }
+.tp-sky.at-night.is-snow { --a: #1b2942; --b: #5a7090; --puff: #6c809c; --puff-low: #384a66; --hill-far: #51678a; --hill-mid: #6f86a5; --hill: #8aa0bb; }
+
+.tp-sky-star { width: 2px; height: 2px; border-radius: 50%; background: #fff; }
+.tp-sky-glow { top: 7%; right: 9%; width: 38%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 231, 150, .75) 0%, rgba(255, 220, 120, .25) 42%, transparent 68%); transform: translate(18%, -22%) scale(1.5); }
+.tp-sky.at-night .tp-sky-glow { background: radial-gradient(circle, rgba(196, 208, 255, .42) 0%, rgba(170, 186, 255, .14) 42%, transparent 68%); }
+.tp-sky:is(.at-dusk, .at-dawn) .tp-sky-glow { top: 40%; background: radial-gradient(circle, rgba(255, 226, 160, .85) 0%, rgba(255, 176, 100, .35) 40%, transparent 68%); }
+.tp-sky-glow.has-disc::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 34px 10px rgba(255, 226, 140, .65); }
+.tp-sky.at-night .tp-sky-glow.has-disc::after { background: #eef1ff; box-shadow: 0 0 26px 6px rgba(200, 212, 255, .4); }
+
+.tp-sky-puff { height: auto; opacity: .92; animation: tpSkyDrift 38s ease-in-out infinite alternate; }
+.tp-sky.is-partly .tp-sky-puff { opacity: .88; }
+@keyframes tpSkyDrift { from { transform: translateX(-3%); } to { transform: translateX(7%); } }
+.tp-sky-fog { left: -20%; width: 140%; height: 20%; border-radius: 50%; background: linear-gradient(180deg, transparent, rgba(240, 244, 246, .55), transparent); animation: tpSkyDrift 26s ease-in-out infinite alternate; }
+.tp-sky.at-night .tp-sky-fog { opacity: .35; }
+.tp-sky-land { right: 0; bottom: 0; left: 0; width: 100%; height: 40%; }
+.tp-sky-rain { inset: -30% -20%; opacity: .42; transform: rotate(12deg); background-image: linear-gradient(90deg, rgba(226, 240, 252, .95) 0 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(226, 240, 252, .7) 0 1.2px, transparent 1.2px); background-size: 26px 100%, 41px 100%; background-position: 0 0, 13px 0; }
+.tp-sky-rain { -webkit-mask-image: linear-gradient(180deg, transparent 0 35%, #000 70%, transparent 71%); mask-image: linear-gradient(180deg, transparent 0 35%, #000 70%, transparent 71%); -webkit-mask-size: 100% 46px; mask-size: 100% 46px; animation: tpSkyRain .6s linear infinite; }
+.tp-sky:is(.is-heavy, .is-storm) .tp-sky-rain { opacity: .62; background-size: 17px 100%, 29px 100%; animation-duration: .42s; }
+@keyframes tpSkyRain { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 0 46px; mask-position: 0 46px; } }
+.tp-sky-snow { inset: -10% 0; background-image: radial-gradient(circle, #fff 0 1.8px, transparent 2.3px), radial-gradient(circle, #fff 0 1.3px, transparent 1.8px), radial-gradient(circle, #fff 0 2.3px, transparent 2.8px); background-position: 0 0, 21px 27px, 44px 13px; background-size: 58px 62px, 47px 53px, 83px 91px; opacity: .85; animation: tpSkySnow 9s linear infinite; }
+@keyframes tpSkySnow { to { background-position: 10px 62px, 31px 80px, 54px 104px; } }
+.tp-sky-flash { inset: 0; background: radial-gradient(circle at 74% 14%, rgba(226, 220, 255, .85), transparent 46%); opacity: 0; animation: tpSkyFlash 8s linear infinite; }
+@keyframes tpSkyFlash { 0%, 91%, 94%, 100% { opacity: 0; } 92%, 95% { opacity: .75; } }
+.tp-sky.is-still * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tp-sky * { animation: none !important; } }
+
+/* Ana sayfa: gri fotoğrafın yerine tarlanın o anki gökyüzü. ":not(#_)" eski arka plan kurallarını aşmak içindir. */
+html body .tp-v1:not(#_)::before, html body .tp-v1 .tp-v1-header:not(#_)::before { display: none !important; }
+html body .tp-v1 .tp-v1-header:not(#_) { border-bottom-color: rgba(255, 255, 255, .3) !important; background: transparent !important; box-shadow: none !important; }
+html body .tp-v1:not(#_) { background: transparent !important; }
+.tp-sky.tp-home-sky { position: fixed; z-index: -1; }
+.tp-sky.tp-home-sky .tp-sky-land { height: 34%; }
+.tp-sky.tp-home-sky .tp-sky-puff { min-width: 210px; }

@@ -17,26 +17,20 @@ html body .tp-wb-field:not(#_) > button svg { color: #fff !important; }
 .tp-wb .is-busy { animation: tpWbSpin 1s linear infinite; }
 @keyframes tpWbSpin { to { transform: rotate(360deg); } }
 
-html body .tp-wb:not(#_) .tp-wb-now { overflow: hidden; padding: 18px; border: 0 !important; border-radius: 22px; background: var(--sky, linear-gradient(155deg, #345a86, #56789f)) !important; box-shadow: 0 10px 26px rgba(24, 48, 84, .2) !important; }
-html body .tp-wb:not(#_) .is-sunny { --sky: radial-gradient(circle at 88% 12%, rgba(255, 206, 84, .5), transparent 46%), linear-gradient(155deg, #0d5cbd, #2b7fd4); }
-html body .tp-wb:not(#_) .is-partly-cloudy { --sky: radial-gradient(circle at 88% 12%, rgba(255, 206, 84, .3), transparent 44%), linear-gradient(155deg, #1a5fae, #4080bd); }
-html body .tp-wb:not(#_) .is-light-rain { --sky: linear-gradient(155deg, #1b4f80, #2c7598); }
-html body .tp-wb:not(#_) .is-heavy-rain { --sky: linear-gradient(155deg, #173f6b, #2a6488); }
-html body .tp-wb:not(#_) .is-storm { --sky: linear-gradient(155deg, #2a2858, #5a4a92); }
-html body .tp-wb:not(#_) .is-snow { --sky: linear-gradient(155deg, #2f62a0, #4f7eb4); }
-html body .tp-wb:not(#_) .is-fog { --sky: linear-gradient(155deg, #495e74, #667a8f); }
-html body .tp-wb:not(#_) .is-night { --sky: radial-gradient(circle at 86% 14%, rgba(150, 160, 255, .28), transparent 46%), linear-gradient(155deg, #12183f, #343c86); }
-html body .tp-wb:not(#_) .is-twilight { --sky: linear-gradient(150deg, #3d3480 0%, #8a4283 52%, #c9563a 100%); }
+html body .tp-wb:not(#_) .tp-wb-now { overflow: hidden; padding: 18px; border: 0 !important; border-radius: 22px; background: #2a72bb !important; position: relative; isolation: isolate; box-shadow: 0 10px 26px rgba(24, 48, 84, .2) !important; }
 html body .tp-wb:not(#_) :is(header, .tp-wb-now dl) { background: transparent !important; box-shadow: none !important; }
 html body .tp-wb:not(#_) .tp-wb-card { background: #fff !important; }
 html body .tp-wb-now:not(#_) :is(small, strong, b, em, dt, dd, i, svg) { color: #fff !important; -webkit-text-fill-color: #fff; }
+/* Yazı her gökyüzünde okunsun: solda ve altta hafif koyuluk */
+.tp-wb-now > .tp-sky { z-index: -1; border-radius: inherit; }
+.tp-wb-now > .tp-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 18, 32, .5) 0%, rgba(8, 18, 32, .22) 48%, transparent 74%), linear-gradient(0deg, rgba(6, 16, 22, .5) 0%, transparent 42%); }
 .tp-wb-now-top { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 8px; }
 .tp-wb-now-top small { display: block; font-size: 13px; font-weight: 600; opacity: .92; }
 .tp-wb-now-top strong { display: block; margin: 2px 0 4px; font-size: 72px; font-weight: 800; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .tp-wb-now-top b { display: block; font-size: 18px; font-weight: 750; }
 .tp-wb-now-top em { display: block; margin-top: 2px; font-size: 13px; opacity: .92; }
 .tp-wb-now-top img { width: 132px; height: 132px; object-fit: contain; }
-.tp-wb-now dl { display: grid; grid-template-columns: 1.2fr 1.1fr .7fr; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.tp-wb-now dl { display: grid; grid-template-columns: 1.2fr 1.1fr .7fr; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .28); }
 .tp-wb-now dl > div { min-width: 0; }
 .tp-wb-now dl > div + div { padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .16); }
 .tp-wb-now dt { overflow: hidden; font-size: 11.5px; font-weight: 600; opacity: .92; text-overflow: ellipsis; white-space: nowrap; }
