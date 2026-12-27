@@ -1073,7 +1073,7 @@
 
 /* Samimi giriş: gün batımında başak tarlası, altta sade kart. (Unsplash 1530464684439) */
 .tp-authv2.tp-warm { background: #3b1f18 var(--tp-warm-photo) center top / cover no-repeat; }
-.tp-authv2.tp-warm::before { background: linear-gradient(180deg, rgba(25, 14, 14, .50) 0%, rgba(25, 14, 14, .22) 38%, rgba(20, 10, 8, .72) 100%); }
+.tp-authv2.tp-warm::before { background: linear-gradient(180deg, rgba(30, 14, 12, .58) 0%, rgba(38, 18, 14, .46) 27%, rgba(38, 18, 14, .10) 42%, rgba(20, 10, 8, .72) 100%); }
 .tp-warm .tp-authv2-inner { display: flex; flex-direction: column; padding: max(30px, calc(env(safe-area-inset-top) + 18px)) 16px calc(20px + env(safe-area-inset-bottom)); }
 .tp-warm-brand { flex: 1 0 auto; padding: 0 6px 24px; }
 .tp-warm-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 23px; font-weight: 500; letter-spacing: -.03em; }
@@ -1099,34 +1099,13 @@
 .tp-warm .tp-authv2-verification-panel h2 { margin-bottom: 10px; }
 .tp-warm .tp-authv2-verification-panel p { margin-top: 0; }
 
-/* Havalı: drone görüntüsü, ışıklı parsel, koyu cam kart (Unsplash 1777058019279) */
-.tp-authv2.tp-warm.is-drone { background-color: #06120c; }
-.tp-authv2.tp-warm.is-drone::before { background: linear-gradient(180deg, rgba(3, 14, 9, .72) 0%, rgba(3, 14, 9, .34) 34%, rgba(3, 14, 9, .5) 60%, rgba(3, 12, 8, .94) 100%); }
-.tp-warm-parcel { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; }
-.tp-warm-parcel path { fill: rgba(74, 222, 128, .10); stroke: #6ff2a0; stroke-width: 7; stroke-linejoin: round; filter: drop-shadow(0 0 16px #3ee67f); animation: tpWarmParcel 3.6s ease-in-out infinite; }
-@keyframes tpWarmParcel { 50% { fill: rgba(74, 222, 128, .24); } }
-@media (prefers-reduced-motion: reduce) { .tp-warm-parcel path { animation: none; } }
-.tp-warm.is-drone .tp-warm-brand h1 { max-width: 320px; margin-top: clamp(20px, 5vh, 52px); font-size: 37px; }
-.tp-warm.is-drone .tp-authv2-panel.tp-ui-card { border: 1px solid rgba(255, 255, 255, .16); background: rgba(9, 22, 15, .84); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.tp-warm.is-drone .tp-warm-social button.is-google { border-color: #fff; }
-.tp-warm.is-drone .tp-warm-social button.is-apple { border-color: rgba(255, 255, 255, .34); background: #000; }
-.tp-warm.is-drone :is(.tp-warm-mail, .tp-warm-back button) { background: rgba(255, 255, 255, .13); color: #fff; }
-.tp-warm.is-drone :is(h2, .tp-warm-note, .tp-authv2-footer span, .tp-authv2-group label, .tp-authv2-forgot, .tp-authv2-verification-panel p, .tp-authv2-verification-panel > strong, .tp-authv2-verification-icon) { color: #f2f7f3; }
-.tp-warm.is-drone .tp-authv2-primary.tp-ui-button { background: #35c46f; color: #04140b; }
-
-/* Tatlı: badem çiçeği, açık ve ferah (Unsplash 1645725044549) */
-.tp-authv2.tp-warm.is-badem { background-color: #fbf3f2; }
-.tp-authv2.tp-warm.is-badem::before { background: linear-gradient(180deg, rgba(255, 250, 249, .66) 0%, rgba(255, 249, 248, .44) 36%, rgba(253, 243, 242, .12) 60%, rgba(250, 234, 234, .92) 100%); }
-.tp-warm.is-badem .tp-warm-logo { color: #2c1a20; }
-.tp-warm.is-badem .tp-warm-brand :is(h1, p) { color: #2c1a20; text-shadow: none; }
-.tp-warm.is-badem .tp-warm-brand h1 { font-size: 46px; }
-.tp-warm.is-badem .tp-warm-free { color: #4d2f38; text-shadow: none; }
-.tp-warm.is-badem .tp-authv2-panel.tp-ui-card { border-radius: 32px; box-shadow: 0 16px 44px rgba(150, 82, 98, .22); }
-.tp-warm.is-badem :is(.tp-warm-social button, .tp-warm-mail) { border-radius: 999px; }
-.tp-warm.is-badem :is(.tp-warm-mail, .tp-warm-back button) { background: #fbe6ea; color: #6d2438; }
-.tp-warm.is-badem .tp-authv2-primary.tp-ui-button { border-radius: 999px; background: #b13c5b; color: #fff; }
-.tp-warm.is-drone .tp-authv2-footer .tp-ui-button { border-color: rgba(255, 255, 255, .4); background: transparent !important; color: #fff !important; }
+/* Telefonda fotoğraf büyütülüp yukarı kaydırılır: başaklar kartın üstünde görünsün. */
 @media (max-width: 640px) {
-  .tp-authv2.tp-warm.is-drone { background-size: auto 126svh; background-position: 66.5% -25svh; }
-  .tp-warm.is-drone .tp-warm-parcel { inset: -25svh auto auto 66.5%; width: auto; height: 126svh; aspect-ratio: 2 / 3; transform: translateX(-66.5%); }
+  .tp-authv2.tp-warm { background-size: auto 136svh; background-position: 58% -35svh; }
+  .tp-warm .tp-warm-brand h1 { margin-top: clamp(20px, 6vh, 60px); }
+}
+/* Tablette uygulama gövdesi dar kalır; fotoğraf ekrana sabitlenip tamamını kaplar. */
+@media (min-width: 641px) {
+  .tp-authv2.tp-warm { background: transparent; }
+  .tp-authv2.tp-warm::before { background: linear-gradient(180deg, rgba(30, 14, 12, .58) 0%, rgba(38, 18, 14, .30) 40%, rgba(20, 10, 8, .60) 100%), var(--tp-warm-photo) center 72% / cover no-repeat; }
 }

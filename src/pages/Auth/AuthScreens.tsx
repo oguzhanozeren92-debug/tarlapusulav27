@@ -22,12 +22,9 @@ import {
   type SocialAuthProvider,
 } from '../../features/auth/services/authProviderAvailability.service';
 import basak from '../../assets/giris/basak.webp';
-import drone from '../../assets/giris/drone.webp';
-import badem from '../../assets/giris/badem.webp';
 import './Auth.css';
 
 type AuthScreensProps = {
-  look?: LoginLook;
   screen: Screen;
   setScreen: Dispatch<SetStateAction<Screen>>;
   cmsRuntimeCss: string;
@@ -108,15 +105,6 @@ function EyeIcon({ off = false }: { off?: boolean }) {
   );
 }
 
-/** Giriş ekranının üç görünümü. Kullanılan tek satırdan seçilir. */
-export type LoginLook = 'basak' | 'drone' | 'badem';
-export const LOGIN_LOOK: LoginLook = 'basak';
-const LOOKS: Record<LoginLook, { photo: string; title: string; text: string }> = {
-  basak: { photo: basak, title: 'Hoş geldin', text: 'Tarlana birlikte bakalım. Zamanı gelince ben haber veririm.' },
-  drone: { photo: drone, title: 'Tarlan elinin altında', text: 'Uydudan izlerim, zamanı gelince haber veririm.' },
-  badem: { photo: badem, title: 'Merhaba', text: 'Bugün tarlada ne var, gel birlikte bakalım.' },
-};
-
 /** Sunucunun İngilizce hata metinleri çiftçiye Türkçe gösterilir. */
 export function friendlyAuthMessage(message: string): string {
   if (/invalid login credentials/i.test(message)) return 'E-posta ya da şifre yanlış. Bir daha dener misin?';
@@ -143,7 +131,6 @@ function BrandHeader({ title, text }: { title: string; text: string }) {
 }
 
 export default function AuthScreens({
-  look = LOGIN_LOOK,
   screen,
   setScreen,
   cmsRuntimeCss,
@@ -452,10 +439,9 @@ export default function AuthScreens({
       <>
         <style>{cmsRuntimeCss}</style>
 
-        <main className={`tp-authv2 tp-warm is-${look}`} style={{ '--tp-warm-photo': `url(${LOOKS[look].photo})` } as CSSProperties}>
-          {look === 'drone' ? <svg className="tp-warm-parcel" viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M352 692 803 706 803 1212 350 1200 347 1000 372 880Z" /></svg> : null}
+        <main className="tp-authv2 tp-warm" style={{ '--tp-warm-photo': `url(${basak})` } as CSSProperties}>
           <div className="tp-authv2-inner">
-            <BrandHeader title={LOOKS[look].title} text={LOOKS[look].text} />
+            <BrandHeader title="Hoş geldin" text="Tarlana birlikte bakalım. Zamanı gelince ben haber veririm." />
 
             <Card className="tp-authv2-panel">
               {!emailOpen ? (
@@ -765,8 +751,7 @@ export default function AuthScreens({
       <>
         <style>{cmsRuntimeCss}</style>
 
-        <main className={`tp-authv2 tp-warm is-${look}`} style={{ '--tp-warm-photo': `url(${LOOKS[look].photo})` } as CSSProperties}>
-          {look === 'drone' ? <svg className="tp-warm-parcel" viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M352 692 803 706 803 1212 350 1200 347 1000 372 880Z" /></svg> : null}
+        <main className="tp-authv2 tp-warm" style={{ '--tp-warm-photo': `url(${basak})` } as CSSProperties}>
           <div className="tp-authv2-inner tp-authv2-register-inner">
             <BrandHeader title="Tanışalım" text="Bir dakikanı alır, ücretsizdir." />
 
@@ -869,8 +854,7 @@ export default function AuthScreens({
       <>
         <style>{cmsRuntimeCss}</style>
 
-        <main className={`tp-authv2 tp-warm is-${look}`} style={{ '--tp-warm-photo': `url(${LOOKS[look].photo})` } as CSSProperties}>
-          {look === 'drone' ? <svg className="tp-warm-parcel" viewBox="0 0 1000 1500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M352 692 803 706 803 1212 350 1200 347 1000 372 880Z" /></svg> : null}
+        <main className="tp-authv2 tp-warm" style={{ '--tp-warm-photo': `url(${basak})` } as CSSProperties}>
           <div className="tp-authv2-inner tp-authv2-verification-inner">
             <BrandHeader title="Az kaldı" text="E-postana bir bağlantı gönderdim." />
 
