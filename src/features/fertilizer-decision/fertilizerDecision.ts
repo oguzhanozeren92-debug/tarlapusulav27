@@ -33,7 +33,8 @@ export const FERT_CALENDARS: FertCalendar[] = [
     key: 'badem', label: 'Badem', match: /badem/,
     steps: [
       { from: 10, to: 11, what: 'Hasat sonrası fosfor–potasyum', nitrogen: false, detail: 'Fosfor ve potasyum toprak analizine göre; kışın iyi yanmış ahır gübresi.' },
-      { from: 2, to: 2, what: 'Çiçek öncesi azot (1. kısım)', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
+      // UC: kökten azot alımı yaprakların ~%70'i açınca başlar; çiçek öncesi verilen azot yıkanabilir.
+      { from: 3, to: 3, what: 'Yapraklanma azotu (1. kısım)', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı; yaprakların çoğu açılınca ver, çiçekten önce verme.' },
       { from: 4, to: 5, what: 'Meyve büyümesi azotu (2. kısım)', nitrogen: true, spring: true, detail: 'Kalan azot; damla sulamayla bölerek verilebilir.' },
     ],
     stopFrom: 6, stopText: 'Haziran’dan sonra azot verilmez (olgunlaşma).',
