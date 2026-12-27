@@ -2,8 +2,8 @@
 import { ChevronRight, Star, X } from 'lucide-react';
 import type { GamificationState } from '../gamification/useGamificationStore';
 import emblem from '../assets/pusula/emblem-silver.webp';
-// NASA fotoğrafı S109E5707 (Hubble uzay teleskobu), siyah tona çevrildi; uydu ufka yaklaştırıldı.
-import satellite from '../assets/pusula/drawer-satellite.webp';
+// Tepeden çekilmiş tarlalar (Unsplash 1777058019279).
+import field from '../assets/menu/tarlalar.webp';
 import './DrawerHero.css';
 
 const LEVELS = ['Başlangıç', 'Saha Üreticisi', 'Usta Üretici'];
@@ -25,7 +25,7 @@ export default function DrawerHero({ name, points, progress, onClose, onOpenPoin
 
   return (
     <header className="tp-dh">
-      <img className="tp-dh-sky" src={satellite} alt="" aria-hidden="true" draggable={false} />
+      <img className="tp-dh-sky" src={field} alt="" aria-hidden="true" draggable={false} />
 
       <div className="tp-dh-bar">
         <span className="tp-dh-word">TarlaPusula</span>
