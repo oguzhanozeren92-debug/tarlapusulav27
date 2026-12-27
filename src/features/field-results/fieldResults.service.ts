@@ -12,7 +12,7 @@ import { loadFieldYieldHarvestQualitySnapshot } from '../yield-quality/services/
 import { clearFieldFacts, FIELD_FACTS_CHANGED, readFieldFacts, writeFieldFacts } from './fieldFactsStore';
 import { annualKindOf } from './annualCrops';
 import { collectAnnualFacts } from './annualFacts.service';
-import { evaluateAlmondRisk, type AlmondRisk } from '../disease-risk/almondRisk';
+import { evaluateCropRisk, riskCropOf, type CropRisk } from '../disease-risk/cropRisk';
 import { bloomRange } from '../frost-burn-plan/frostInsight';
 import { loadFrostInsight } from '../frost-burn-plan/frostInsight.service';
 import { isoDay, loadPestWeather } from '../pest-calendar/services/pestWeather.service';
@@ -32,21 +32,22 @@ const ok = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === 'fulfille
 
 /** Tanınan bahçe ve tarla ürünlerinde çalışır; diğerlerinde istek atmaz. */
 export function hasFieldResults(crop: string | null | undefined) {
-  return Boolean(crop && (annualKindOf(crop) || isChillRelevantCrop(crop) || nextHarvestWindow(crop, new Date())));
+  return Boolean(crop && (annualKindOf(crop) || isChillRelevantCrop(crop) || riskCropOf(crop) || nextHarvestWindow(crop, new Date())));
 }
 
-/** Hava cihazdan (Open-Meteo) gelir; çiçek tahmini yalnız şubat–nisanda sorulur. */
-async function loadAlmondRisk(ref: FieldFactsRef & { fieldId: string; crop: string }): Promise<AlmondRisk | null> {
+/** Hava cihazdan (Open-Meteo) gelir; çiçek tahmini bademde, kayısıda ve kirazda şubat–mayısta sorulur. */
+async function loadCropRisk(ref: FieldFactsRef & { fieldId: string; crop: string }): Promise<CropRisk | null> {
+  const crop = riskCropOf(ref.crop);
   const { latitude, longitude } = ref;
-  if (!/badem/i.test(ref.crop) || latitude === null || longitude === null) return null;
+  if (!crop || latitude === null || longitude === null) return null;
   const now = new Date();
   const month = now.getMonth() + 1;
   const [weather, insight] = await Promise.all([
     loadPestWeather(latitude, longitude, new Date(now.getFullYear(), 0, 1), now),
-    month >= 2 && month <= 4 ? loadFrostInsight(ref.fieldId, ref.crop, latitude, longitude).catch(() => null) : null,
+    month >= 2 && month <= 5 && ['almond', 'apricot', 'cherry'].includes(crop) ? loadFrostInsight(ref.fieldId, ref.crop, latitude, longitude).catch(() => null) : null,
   ]);
   if (weather.past.length + weather.forecast.length < 7) return null;
-  return evaluateAlmondRisk([...weather.past, ...weather.forecast], isoDay(now), bloomRange(insight?.bloom));
+  return evaluateCropRisk(crop, [...weather.past, ...weather.forecast], isoDay(now), bloomRange(insight?.bloom));
 }
 
 async function collect(ref: FieldFactsRef & { fieldId: string; crop: string }): Promise<FieldFacts | null> {
@@ -61,7 +62,7 @@ async function collect(ref: FieldFactsRef & { fieldId: string; crop: string }): 
     pilot ? loadOrchardIntelligenceSnapshot(ref.fieldId, ref.crop) : Promise.resolve(null),
     loadFieldYieldHarvestQualitySnapshot(field),
     listOrchardTrackingZones(ref.fieldId),
-    loadAlmondRisk(ref),
+    loadCropRisk(ref),
   ]);
   if ([chillR, treesR, yieldR, zonesR, riskR].every((r) => r.status === 'rejected')) return null;
 
@@ -108,7 +109,7 @@ async function collect(ref: FieldFactsRef & { fieldId: string; crop: string }): 
     } : null,
     quality: live ? buildOrchardQualitySummary(live).metrics.map((m) => ({ label: m.label, value: m.value })) : null,
     zoneCount: zones ? zones.length : null,
-    almondRisk: ok(riskR),
+    cropRisk: ok(riskR),
   };
 }
 

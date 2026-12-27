@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { almondRiskTopic } from '../disease-risk/almondRiskView';
+import { cropRiskTopic } from '../disease-risk/cropRiskView';
 import { isoDay } from '../pest-calendar/services/pestWeather.service';
 import { annualTopics, type AnnualTopic } from './annualResults';
 import { topicResults, type TopicKey } from './fieldResults';
@@ -34,7 +34,7 @@ export function useFieldTopicResults(field: any, enabled: boolean): Results {
     void loadFieldFacts({
       fieldId, crop, latitude: Number.isFinite(latitude) ? latitude : null, longitude: Number.isFinite(longitude) ? longitude : null,
       city, irrigation,
-    }).then((facts) => { if (live) setState(!facts ? EMPTY : facts.annual ? { ...EMPTY, annual: annualTopics(facts.annual, new Date(), dayName) } : { ...EMPTY, lines: topicResults(facts), risk: facts.almondRisk ? almondRiskTopic(facts.almondRisk, isoDay(new Date()), dayName) : null }); });
+    }).then((facts) => { if (live) setState(!facts ? EMPTY : facts.annual ? { ...EMPTY, annual: annualTopics(facts.annual, new Date(), dayName) } : { ...EMPTY, lines: topicResults(facts), risk: facts.cropRisk ? cropRiskTopic(facts.cropRisk, isoDay(new Date()), dayName) : null }); });
     return () => { live = false; };
   }, [active, fieldId, crop, latitude, longitude, city, irrigation, round]);
   return state;

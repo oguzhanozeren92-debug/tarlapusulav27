@@ -246,16 +246,13 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
     const rank = (e: PestEntry) => (e.izleme ? 2 : 0) + (e.esik ? 1 : 0) + (e.aylar?.includes(month) ? 2 : 0);
     const picked = [...now].sort((a, b) => rank(b) - rank(a)).slice(0, 2);
     picked.forEach((entry, i) => {
-      const kind = entry.tur === 'hastalik' ? 'hastalık' : entry.tur === 'yabanciot' ? 'yabancı ot' : 'zararlı';
-      const name = /\(/.test(entry.ad) ? entry.ad : `${entry.ad} (${kind})`;
-      const parts = entry.izleme
-        ? [`Nasıl izlenir: ${firstSentence(entry.izleme)}`, `Zamanı: ${firstSentence(entry.zaman, 200)}`]
-        : [`Resmî talimata göre: ${firstSentence(entry.zaman, 300)}`];
-      if (entry.esik) parts.push(`Karar eşiği: ${firstSentence(entry.esik, 140)}`);
+      // Pusula'da tek kısa cümle; tam metin zararlı takviminde durur. Eşik sayısı kesilmez, sığmıyorsa hiç yazılmaz.
+      const how = shortClause(entry.izleme) ?? shortClause(entry.zaman) ?? 'Nasıl izleneceği İlaçlama bölümündeki takvimde yazıyor.';
+      const limit = entry.esik && entry.esik.length <= 60 && /\d/.test(entry.esik) ? ` Eşik: ${entry.esik}` : '';
       items.push({
         id: `pest-${entry.id}`, priority: 70 - i * 4, tone: 'info',
-        title: `${MONTHS[month - 1]} ayı ${cal.ad.toLocaleLowerCase('tr-TR')} takviminde: ${name}.`,
-        action: parts.join(' '),
+        title: `Bu ay izlenecek: ${entry.ad}.`,
+        action: `${how}${limit}`,
         when: workable.length ? `Uygun günler: ${listDays(workable, todayIso)}` : hasForecast ? 'Önümüzdeki 7 gün yağışlı/rüzgârlı; ilk açık günü bekle' : undefined,
         source: 'pest-calendar',
       });
@@ -272,7 +269,7 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
       items.push({
         id: `pest-next-${first.id}`, priority: 58, tone: 'info',
         title: `${MONTHS[nextMonth - 1]} ayında ${starting.map((e) => e.ad).join(' ve ')} dönemi başlıyor.`,
-        action: `Şimdiden hazırlan. ${firstSentence(first.izleme) || firstSentence(first.zaman)}`,
+        action: shortClause(first.izleme) ?? shortClause(first.zaman) ?? 'Hazırlığı takvimden kontrol et.',
         source: 'pest-calendar',
       });
     }
@@ -362,6 +359,12 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
 }
 
 const TONE_MARK: Record<BriefTone, string> = { danger: '🔴', warning: '🟠', info: '🟢' };
+
+/** İlk cümle ya da noktalı virgüle kadar olan bölüm; 110 karakteri aşıyorsa kesmek yerine boş döner. */
+function shortClause(text: string | null | undefined): string | null {
+  const clause = String(text ?? '').trim().split(/;\s|\.\s(?=[A-ZÇĞİÖŞÜ0-9])/)[0].replace(/\.$/, '').trim();
+  return clause.length >= 8 && clause.length <= 110 ? `${clause}.` : null;
+}
 
 /** Pusula balonunda gösterilecek metin. */
 export function briefToInsight(brief: TodayBrief, phrased?: { headline?: string; actions?: string[] } | null): PusulaInsight {

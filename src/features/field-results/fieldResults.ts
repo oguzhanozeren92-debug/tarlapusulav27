@@ -2,8 +2,8 @@
 // birbirine bağlanır; aynı sonuç hem Tarla Durumu başlıklarında hem Pusula logosunda görünür.
 // Sayı yalnız gerçek kayıttan ya da hesaptan gelir; veri yoksa sonuç üretilmez.
 
-import type { AlmondRisk } from '../disease-risk/almondRisk';
-import { almondRiskItems } from '../disease-risk/almondRiskView';
+import type { CropRisk } from '../disease-risk/cropRisk';
+import { cropRiskItems } from '../disease-risk/cropRiskView';
 import { annualItems, type AnnualFacts } from './annualResults';
 import type { ResultDay, ResultItem } from './resultTypes';
 
@@ -20,8 +20,8 @@ export type FieldFacts = {
   harvest: { status: 'harvested' | 'window' | 'approaching' | 'early' | 'insufficient'; days: number | null; label: string | null; dormant: boolean } | null;
   quality: Array<{ label: string; value: string }> | null;
   zoneCount: number | null;
-  /** Yalnız bademde: havaya göre hastalık ve zararlı uygunluğu. */
-  almondRisk?: AlmondRisk | null;
+  /** Badem, üzüm, zeytin, fıstık, kiraz ve kayısıda: havaya göre hastalık ve zararlı uygunluğu. */
+  cropRisk?: CropRisk | null;
 };
 
 export type TopicKey = 'chill' | 'bloom' | 'zones' | 'fruit' | 'harvest' | 'quality';
@@ -81,7 +81,7 @@ export function resultItems(f: FieldFacts, days: ResultDay[], today: Date, dayNa
   const workable = next.filter((d) => d.workable).map((d) => dayName(d.date));
   const when = workable.length ? `Uygun günler: ${workable.slice(0, 3).join(', ')}` : undefined;
 
-  if (f.almondRisk) out.push(...almondRiskItems(f.almondRisk, iso, dayName));
+  if (f.cropRisk) out.push(...cropRiskItems(f.cropRisk, iso, dayName));
 
   // Çiçek kaydı + tozlaşma havası + don tahmini
   if (f.trees && f.trees.flowering > 0) {
