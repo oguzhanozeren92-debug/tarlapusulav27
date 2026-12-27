@@ -103,6 +103,19 @@ export function regionShift(lat: number | null, lon: number | null) {
   return lon >= 37.5 && lat >= 38 ? 1 : 0;
 }
 
+/** Ürünün şu anki ya da sıradaki azot dönemi (azot içermeyen adımlar atlanır). */
+export function nitrogenTiming(cropName: string, month: number, lat: number | null, lon: number | null) {
+  const cal = FERT_CALENDARS.find((c) => c.match.test(cropName.toLocaleLowerCase('tr-TR')));
+  if (!cal) return null;
+  const shift = regionShift(lat, lon);
+  const steps = cal.steps.filter((s) => s.nitrogen).map((s) => {
+    const from = s.spring ? shiftMonth(s.from, shift) : s.from;
+    const to = s.spring ? shiftMonth(s.to, shift) : s.to;
+    return { step: s.what, label: from === to ? MONTHS[from - 1] : `${MONTHS[from - 1]}–${MONTHS[to - 1]}`, monthsUntil: inRange(month, from, to) ? 0 : (from - month + 12) % 12 };
+  });
+  return steps.sort((a, b) => a.monthsUntil - b.monthsUntil)[0] ?? null;
+}
+
 export type FertDecision = { tone: 'ok' | 'watch' | 'act' | 'info'; short: string; text: string; facts: Array<{ label: string; value: string }> };
 
 export function buildFertilizerDecision(input: {

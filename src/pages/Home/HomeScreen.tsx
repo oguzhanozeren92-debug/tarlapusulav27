@@ -803,13 +803,15 @@ export default function HomeScreen(props: HomeScreenProps) {
       crop: String(homeField.crop ?? '').trim() || null,
       latitude: homeField.parcelCentroidLat ?? homeField.latitude ?? null,
       longitude: homeField.parcelCentroidLng ?? homeField.longitude ?? null,
+      plantingYear: homeField.plantingYear ?? null,
+      bearing: homeField.bearing ?? null,
     };
     // Karar motorunun ilk sonuçları yayınlansın diye kısa bekleme.
     const timer = window.setTimeout(() => {
       void loadTodayBrief(ref).then((result) => { if (alive) setTodayBrief(result); }).catch(() => null);
     }, todayPanelOpen ? 0 : 2500);
     return () => { alive = false; window.clearTimeout(timer); };
-  }, [homeField?.id, homeField?.crop, homeField?.demo, todayPanelOpen, homeDecisionEvents.length]);
+  }, [homeField?.id, homeField?.crop, homeField?.plantingYear, homeField?.bearing, homeField?.demo, todayPanelOpen, homeDecisionEvents.length]);
 
   const homePusulaDecisionAttention = Boolean(
     pusulaDecision &&
@@ -1688,8 +1690,22 @@ export default function HomeScreen(props: HomeScreenProps) {
                 setFieldStatusOpen(true);
               }}
               pusulaItems={[
+                // Yıllık azot: dokununca doğrudan gübre bölümünün olduğu tarla durumu açılır.
                 ...(todayBrief ? todayBrief.brief.items
-                  .filter((item) => item.source !== 'decision')
+                  .filter((item) => item.source === 'nitrogen')
+                  .map((item) => ({
+                    key: `today:${item.id}`, badge: 'GÜBRE', title: item.title,
+                    detail: `${item.action}${item.when ? ` (${item.when})` : ''}`,
+                    rank: 410,
+                    open: () => {
+                      setTodayPanelOpen(false);
+                      setFieldStatusInitialTab('summary');
+                      setFieldStatusInitialActionTarget(null);
+                      setFieldStatusOpen(true);
+                    },
+                  })) : []),
+                ...(todayBrief ? todayBrief.brief.items
+                  .filter((item) => item.source !== 'decision' && item.source !== 'nitrogen')
                   .slice(0, 2)
                   .map((item) => ({
                     key: `today:${item.id}`,

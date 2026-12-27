@@ -13,6 +13,7 @@
  *  - Sonuç tarla+gün başına önbelleğe alınır (kota dostu).
  */
 import type { PusulaInsight } from '../../../assets/pusula/PusulaGuide';
+import type { NitrogenBrief } from '../../fertilizer-decision/nitrogenBrief';
 import { calendarForCrop, entryMonths, type PestEntry } from '../../pest-calendar/data/pestCalendar';
 
 export type BriefTone = 'danger' | 'warning' | 'info';
@@ -60,6 +61,7 @@ export type BriefInput = {
   days: ForecastDay[];
   fires?: NearbyFireLike[] | null;
   decisions?: DecisionLike[] | null;
+  nitrogen?: NitrogenBrief | null;
 };
 
 export type TodayBrief = {
@@ -289,6 +291,13 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
     sources.add('Uydu ve tarla karar motoru');
   }
 
+  // Yıllık azot (badem, ceviz): gübre bölümündeki hesapla aynı.
+  if (input.nitrogen) {
+    const n = input.nitrogen;
+    sources.add('Kaliforniya Üniversitesi azot rehberi');
+    items.push({ id: n.id, priority: 76, tone: 'info', title: `${n.title}.`, action: n.action, when: n.when, source: 'nitrogen' });
+  }
+
   // 7) Hiçbir uyarı yoksa yine de bu haftaya özel bir iş öner
   const hasAction = items.some((i) => i.tone !== 'info' || i.source === 'pest-calendar');
   if ((!hasAction || items.length < 3) && hasForecast) {
@@ -312,7 +321,7 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
     });
   }
 
-  // Aynı kaynaktan tekrarları ele, önceliğe göre sırala, en fazla 4 madde.
+  // Aynı kaynaktan tekrarları ele, önceliğe göre sırala, en fazla 4 madde (azot maddesi ayrıca korunur).
   const seen = new Set<string>();
   const ordered = items
     .sort((a, b) => b.priority - a.priority)
@@ -321,14 +330,14 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
-    })
-    .slice(0, 4);
+    });
+  const shown = new Set(ordered.filter((i) => i.source !== 'nitrogen').slice(0, 4));
 
   return {
     date: todayIso,
     fieldName: String(input.fieldName ?? '').trim() || null,
     crop: crop || null,
-    items: ordered,
+    items: ordered.filter((i) => i.source === 'nitrogen' || shown.has(i)),
     sources: [...sources],
   };
 }

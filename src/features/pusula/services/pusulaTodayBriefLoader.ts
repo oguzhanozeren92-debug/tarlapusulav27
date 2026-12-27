@@ -11,6 +11,8 @@ import {
   briefToInsight, buildTodayBrief, isoDay,
   type DecisionLike, type ForecastDay, type TodayBrief,
 } from './pusulaTodayBrief';
+import { buildNitrogenBrief } from '../../fertilizer-decision/nitrogenBrief';
+import { readAlmondYield, readWalnutYield } from '../../fertilizer-decision/nitrogenYieldStore';
 import type { PusulaInsight } from '../../../assets/pusula/PusulaGuide';
 
 const DECISIONS_PREFIX = 'tp_pusula_decisions_v1:';
@@ -24,6 +26,8 @@ type FieldRef = {
   crop: string | null;
   latitude: number | null;
   longitude: number | null;
+  plantingYear: number | null;
+  bearing: boolean | null;
 };
 
 const keyOf = (ref: FieldRef) => String(ref.fieldId || ref.fieldName || '').trim();
@@ -77,9 +81,29 @@ async function loadDays(lat: number, lng: number): Promise<ForecastDay[]> {
   }
 }
 
+const nitrogenOf = (ref: FieldRef) => buildNitrogenBrief({
+  crop: ref.crop ?? '', today: new Date(), lat: ref.latitude, lon: ref.longitude,
+  plantingYear: ref.plantingYear, bearing: ref.bearing,
+  almondYield: readAlmondYield(ref.fieldId), walnutYield: readWalnutYield(ref.fieldId),
+});
+
+type Phrased = { headline?: string; actions?: string[] } | null;
+/** Azot miktarı yapay zekâya gönderilmez; rakam ve varsayım notu kural metninden gelir. */
+const aiItems = (brief: TodayBrief) => brief.items.filter((i) => i.source !== 'nitrogen');
+const aiSig = (brief: TodayBrief) => aiItems(brief).map((i) => i.id).join('|');
+function toInsight(brief: TodayBrief, phrased: Phrased): PusulaInsight {
+  if (!phrased) return briefToInsight(brief, null);
+  const queue = [...(phrased.actions ?? [])];
+  return briefToInsight(brief, {
+    headline: brief.items[0]?.source === 'nitrogen' ? undefined : phrased.headline,
+    actions: brief.items.map((i) => (i.source === 'nitrogen' ? '' : queue.shift() ?? '')),
+  });
+}
+
 /** Yapay zekâ yalnız verilen maddeleri doğal dile çevirir; hata olursa kural metni kalır. */
-async function phraseWithAi(brief: TodayBrief): Promise<{ headline?: string; actions?: string[] } | null> {
-  if (!brief.items.length) return null;
+async function phraseWithAi(brief: TodayBrief): Promise<Phrased> {
+  const visible = aiItems(brief);
+  if (!visible.length) return null;
   try {
     const call = supabase.functions.invoke('pusula-ai', {
       body: {
@@ -87,7 +111,7 @@ async function phraseWithAi(brief: TodayBrief): Promise<{ headline?: string; act
         crop: brief.crop,
         field_name: brief.fieldName,
         date: brief.date,
-        items: brief.items.map((i) => ({ title: i.title, action: i.action, when: i.when ?? null, tone: i.tone })),
+        items: visible.map((i) => ({ title: i.title, action: i.action, when: i.when ?? null, tone: i.tone })),
       },
     });
     const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 15000));
@@ -95,7 +119,7 @@ async function phraseWithAi(brief: TodayBrief): Promise<{ headline?: string; act
     if (!result || result.error) return null;
     const data = result.data;
     const actions = Array.isArray(data?.actions) ? data.actions.map((a: unknown) => String(a ?? '').trim()) : [];
-    if (actions.length !== brief.items.length || actions.some((a: string) => a.length < 8)) return null;
+    if (actions.length !== visible.length || actions.some((a: string) => a.length < 8)) return null;
     return { headline: String(data?.headline ?? '').trim() || undefined, actions };
   } catch {
     return null;
@@ -105,7 +129,7 @@ async function phraseWithAi(brief: TodayBrief): Promise<{ headline?: string; act
 type Cached = {
   at: number; date: string; insight: PusulaInsight; brief: TodayBrief;
   days: ForecastDay[]; fires: Array<{ distanceKm: number; direction?: string | null; acquiredAt: string }>;
-  decisionSig: string; aiCalls: number;
+  decisionSig: string; aiCalls: number; nitrogenSig?: string; phrased?: Phrased;
 };
 
 const decisionSig = (events: DecisionLike[]) =>
@@ -125,6 +149,7 @@ export function readCachedTodayBrief(ref: FieldRef): Cached | null {
   const cached = readRaw(key);
   if (!cached || Date.now() - cached.at >= BRIEF_TTL) return null;
   if (cached.decisionSig !== decisionSig(readDecisions(key))) return null;
+  if ((cached.nitrogenSig ?? '') !== JSON.stringify(nitrogenOf(ref))) return null;
   return cached;
 }
 
@@ -154,28 +179,28 @@ export function loadTodayBrief(ref: FieldRef, options: { force?: boolean } = {})
           hasCoords ? fetchNearbyFires(lat as number, lng as number, 10, 72).catch(() => []) : Promise.resolve([]),
         ]);
     const decisions = readDecisions(key);
+    const nitrogen = nitrogenOf(ref);
     const brief = buildTodayBrief({
-      today: new Date(), crop: ref.crop, fieldName: ref.fieldName, days, fires, decisions,
+      today: new Date(), crop: ref.crop, fieldName: ref.fieldName, days, fires, decisions, nitrogen,
     });
     if (!brief.items.length) return null;
 
     // Yapay zekâ metni: aynı maddeler için tekrar sorulmaz, günde en fazla 3 kez.
-    const sameItems = prev && prev.brief.items.map((i) => i.id).join('|') === brief.items.map((i) => i.id).join('|');
+    const sameItems = prev && prev.phrased !== undefined && aiSig(prev.brief) === aiSig(brief);
     let aiCalls = prev?.aiCalls ?? 0;
-    let insight: PusulaInsight;
+    let phrased: Phrased = null;
     if (sameItems && prev) {
-      insight = prev.insight;
+      phrased = prev.phrased ?? null;
     } else if (aiCalls < MAX_AI_CALLS_PER_DAY) {
       aiCalls += 1;
-      insight = briefToInsight(brief, await phraseWithAi(brief));
-    } else {
-      insight = briefToInsight(brief, null);
+      phrased = await phraseWithAi(brief);
     }
+    const insight = toInsight(brief, phrased);
 
     const value: Cached = {
       at: fresh && prev ? prev.at : Date.now(), date: brief.date, insight, brief,
       days, fires: fires.map((f) => ({ distanceKm: f.distanceKm, direction: f.direction ?? null, acquiredAt: f.acquiredAt })),
-      decisionSig: decisionSig(decisions), aiCalls,
+      decisionSig: decisionSig(decisions), aiCalls, nitrogenSig: JSON.stringify(nitrogen), phrased,
     };
     try { window.localStorage.setItem(BRIEF_PREFIX + key, JSON.stringify(value)); } catch { /* dolu */ }
     return value;

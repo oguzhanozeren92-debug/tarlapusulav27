@@ -52,6 +52,8 @@ type UserGuideContext = {
   latitude: number | null;
   longitude: number | null;
   points: number | null;
+  plantingYear?: number | null;
+  bearing?: boolean | null;
   selectedFieldId?: string | null;
   selectedFieldName?: string | null;
 };
@@ -670,8 +672,11 @@ export default function GlobalPusulaBand({
     crop: userGuideContext.crop || null,
     latitude: userGuideContext.latitude,
     longitude: userGuideContext.longitude,
+    plantingYear: userGuideContext.plantingYear ?? null,
+    bearing: userGuideContext.bearing ?? null,
   }), [fieldId, fieldName, userGuideContext.selectedFieldId, userGuideContext.selectedFieldName,
-    userGuideContext.crop, userGuideContext.latitude, userGuideContext.longitude]);
+    userGuideContext.crop, userGuideContext.latitude, userGuideContext.longitude,
+    userGuideContext.plantingYear, userGuideContext.bearing]);
   const todayBriefAvailable = !userGuideContext.loading && Boolean(userGuideContext.userId) &&
     Boolean(todayFieldRef.fieldId || todayFieldRef.fieldName) &&
     (userGuideContext.latitude !== null || Boolean(userGuideContext.crop));
@@ -866,7 +871,7 @@ export default function GlobalPusulaBand({
           supabase
             .from('fields')
             .select(
-              'id, name, city, district, crop, latitude, longitude, parcel_centroid_lat, parcel_centroid_lng, created_at',
+              'id, name, city, district, crop, latitude, longitude, parcel_centroid_lat, parcel_centroid_lng, planting_year, bearing, created_at',
             )
             .eq('user_id', user.id)
             .order('created_at', { ascending: false }),
@@ -931,6 +936,8 @@ export default function GlobalPusulaBand({
           longitude,
           points:
             possiblePoints === undefined ? null : Number(possiblePoints),
+          plantingYear: selectedField?.planting_year ?? null,
+          bearing: selectedField?.bearing ?? null,
           selectedFieldId: selectedField?.id != null ? String(selectedField.id) : null,
           selectedFieldName: String(selectedField?.name ?? '').trim() || null,
         });
