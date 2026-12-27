@@ -1,3 +1,4 @@
+import { TileText } from '../../../components/visual/TileText';
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -2107,7 +2108,7 @@ export default function FieldStatusCenter({
                   </button>
                   <button data-tone="red" type="button" onClick={() => setTab('risk')}>
                     <AlertTriangle size={18} />
-                    <span><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} gerçek risk uyarısı` : 'Aktif risk yok'}</strong></span>
+                    <span><small>Uyarılar</small><strong>{riskItems.length ? `${riskItems.length} risk uyarısı` : 'Aktif risk yok'}</strong></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="slate" type="button" onClick={() => setTab('data')}>
@@ -2121,7 +2122,7 @@ export default function FieldStatusCenter({
                     aria-label={`Yabancı ot durumu: ${weedSummary}`}
                   >
                     <Sprout size={18} />
-                    <span><small>Yabancı Ot</small><strong>{weedSummary}</strong></span>
+                    <span><small>Yabancı ot</small><TileText text={weedSummary} /></span>
                     <ChevronRight size={17} />
                   </button>
                   <button data-tone="slate"
@@ -2132,7 +2133,7 @@ export default function FieldStatusCenter({
                   >
                     <Tractor size={18} />
                     <span>
-                      <small>Tarlaya Girilebilirlik</small>
+                      <small>Tarlaya giriş</small>
                       <strong>
                         {field?.demo
                           ? 'Örnek tarlada hesaplanmaz'

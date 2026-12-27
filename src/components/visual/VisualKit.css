@@ -18,7 +18,7 @@
 .tp-v-tiles small { font-size: 11px; line-height: 1.3; color: #5d6771; }
 .tp-v-tiles .is-big { background: #171a1f; border-color: #171a1f; }
 .tp-v-tiles.tp-v-tiles .is-big dt, .tp-v-tiles.tp-v-tiles .is-big small.tp-v-sub { color: #d5dade !important; }
-.tp-v-tiles .is-big dd { color: #fff; font-size: 22px; font-weight: 850; line-height: 1.15; }
+.tp-v-tiles.tp-v-tiles .is-big dd { color: #fff !important; font-size: 22px; font-weight: 850; line-height: 1.15; }
 .tp-v-tiles .is-bad:not(.is-big) { border-color: #eab0a9; background: #fff5f4; }
 .tp-v-tiles .is-watch:not(.is-big) { border-color: #f0d08f; background: #fffaf0; }
 .tp-v-gauge { display: grid; gap: 7px; }

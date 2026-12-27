@@ -50,14 +50,18 @@ html body .tp-dp:not(#_) .tp-dp-item { --lv: #1f8a4c; --lv-soft: #d9f2e2; --lv-i
 html body .tp-dp:not(#_) .tp-dp-item.is-low { --lv: #d98a12; --lv-soft: #ffe9bd; --lv-ink: #774600; }
 html body .tp-dp:not(#_) .tp-dp-item:is(.is-critical, .is-empty) { --lv: #c4322a; --lv-soft: #ffd9d3; --lv-ink: #9c1f14; }
 .tp-dp-item-top { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 13px; }
-.tp-dp-pic { position: relative; overflow: hidden; width: 92px; height: 104px; border-radius: 18px; background: #000; }
+.tp-dp-pic { position: relative; overflow: hidden; width: 92px; height: 104px; border-radius: 18px; background: #eef1f4; }
 html body .tp-dp:not(#_) .tp-dp-pic img { width: 100%; height: 100%; object-fit: cover; filter: none !important; }
-.is-gubre .tp-dp-pic img { transform: scale(1.35); }
-.tp-dp-pic i { position: absolute; right: 7px; bottom: 9px; display: flex; align-items: flex-end; width: 7px; height: 60px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, .28); }
+.tp-dp-pic i { position: absolute; right: 7px; bottom: 9px; display: flex; align-items: flex-end; width: 7px; height: 60px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, .85); }
 .tp-dp-pic u { display: block; width: 100%; border-radius: 9px; background: var(--lv); }
 .tp-dp-name { align-self: center; min-width: 0; }
 .tp-dp-name small { display: inline-block; padding: 3px 9px; border-radius: 99px; background: #e4eefa; color: #1c4676; font-size: 12px; font-weight: 750; }
 .is-gubre .tp-dp-name small { background: #f3e9d6; color: #6b4708; }
+.is-k-herbisit .tp-dp-name small { background: #dcf3e0; color: #0f6a2c; }
+.is-k-fungisit .tp-dp-name small { background: #e0ebfc; color: #123f9a; }
+.is-k-insektisit .tp-dp-name small { background: #fde3de; color: #a81810; }
+.is-k-akarisit .tp-dp-name small { background: #fdebd3; color: #924004; }
+.is-k-ilac .tp-dp-name small { background: #e8ecf0; color: #334155; }
 html body .tp-dp:not(#_) .tp-dp-name b { display: block; margin-top: 6px; overflow-wrap: anywhere; color: #171a1f !important; font-size: 18px; font-weight: 850; line-height: 1.2; letter-spacing: -.015em; }
 html body .tp-dp:not(#_) .tp-dp-name em { display: -webkit-box; overflow: hidden; margin-top: 3px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #4b545e !important; font-size: 12.5px; line-height: 1.35; }
 .tp-dp-tools { display: grid; align-content: start; gap: 6px; }

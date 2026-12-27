@@ -1,3 +1,4 @@
+import { TileText } from '../../components/visual/TileText';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Flame } from 'lucide-react';
 import { loadFrostPocketSnapshot } from '../frost-pocket/services/frostPocket.service';
@@ -157,7 +158,7 @@ export default function FrostBurnPlanCard({ field, onBeforeMap }: { field: any; 
     <div className="tp-field-status-summary-grid tp-burn-plan is-tone-teal">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Flame size={18} />
-        <span><small>Don gecesi planı · ısıtma / dumanlama</small><strong>{short}</strong></span>
+        <span><small>Don gecesi planı</small><TileText text={short} /></span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
       {open ? (

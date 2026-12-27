@@ -1,14 +1,20 @@
 // Depom: depo görseli ve özet → ürün ekleme → yapılacaklar → ürünler.
 import { Camera, ChevronRight, MapPin, Minus, Package, PackagePlus, Pencil, Plus, Search, Trash2, TriangleAlert, Wheat } from 'lucide-react';
 import warehouse from '../../../assets/depot/warehouse.webp';
-import pesticide from '../../../assets/depot/pesticide.webp';
-import fertilizer from '../../../assets/depot/fertilizer.webp';
+import herbisit from '../../../assets/depot/kutu-herbisit.webp';
+import fungisit from '../../../assets/depot/kutu-fungisit.webp';
+import insektisit from '../../../assets/depot/kutu-insektisit.webp';
+import akarisit from '../../../assets/depot/kutu-akarisit.webp';
+import gubre from '../../../assets/depot/kutu-gubre.webp';
+import ilac from '../../../assets/depot/kutu-ilac.webp';
 import { TONE_LABEL, depotAmount, depotList, depotPercent, depotTodos, depotTone, linkedFields, type DepotFilter, type DepotProduct } from '../services/depotView';
+import { KIND_LABEL, productKind } from '../services/productKind';
 import './Depot.css';
 
 export type DepotSheetMode = 'use' | 'add' | 'fields';
 export type DepotField = { id: string; name: string; crop: string };
-export const depotImage = (category: 'ilac' | 'gubre') => (category === 'ilac' ? pesticide : fertilizer);
+const BOX = { herbisit, fungisit, insektisit, akarisit, gubre, ilac };
+export const depotImage = (p: DepotProduct) => BOX[productKind(p)];
 
 export default function DepotHome<P extends DepotProduct>({ products, fields, loading, message, filter, search, onFilter, onSearch, onScan, onManual, onHarvest, onSheet, onEdit, onDelete, onField }: {
   products: P[]; fields: DepotField[]; loading: boolean; message: string; filter: DepotFilter; search: string;
@@ -72,14 +78,15 @@ export default function DepotHome<P extends DepotProduct>({ products, fields, lo
 
           {list.length ? list.map((p) => {
             const tone = depotTone(p);
+            const kind = productKind(p);
             const percent = depotPercent(p);
             const linked = linkedFields(p, fields);
             return (
-              <article key={p.id} className={`tp-dp-item is-${tone} is-${p.category}`}>
+              <article key={p.id} className={`tp-dp-item is-${tone} is-${p.category} is-k-${kind}`}>
                 <div className="tp-dp-item-top">
-                  <span className="tp-dp-pic"><img src={depotImage(p.category)} alt="" draggable={false} loading="lazy" /><i aria-hidden="true"><u style={{ height: `${percent}%` }} /></i></span>
+                  <span className="tp-dp-pic"><img src={depotImage(p)} alt="" draggable={false} loading="lazy" /><i aria-hidden="true"><u style={{ height: `${percent}%` }} /></i></span>
                   <div className="tp-dp-name">
-                    <small>{p.category === 'ilac' ? 'İlaç' : 'Gübre'}</small>
+                    <small>{KIND_LABEL[kind]}</small>
                     <b>{p.productName}</b>
                     {p.activeIngredients ? <em>{p.activeIngredients}</em> : null}
                   </div>

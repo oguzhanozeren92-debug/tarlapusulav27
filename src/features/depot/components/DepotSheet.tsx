@@ -51,7 +51,7 @@ export default function DepotSheet({ mode, product, fields, busy, error, onClose
     <div className="tp-dps-layer" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <section className="tp-dps" role="dialog" aria-modal="true" aria-label={TITLE[mode]}>
         <header>
-          <img src={depotImage(product.category)} alt="" />
+          <img src={depotImage(product)} alt="" />
           <div><small>{product.productName}</small><h2>{TITLE[mode]}</h2></div>
           <button type="button" onClick={onClose} aria-label="Kapat"><X size={20} aria-hidden="true" /></button>
         </header>

@@ -1,3 +1,4 @@
+import { TileText } from '../../components/visual/TileText';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, SprayCan } from 'lucide-react';
 import { calendarForCrop, splitByMonth } from '../pest-calendar/data/pestCalendar';
@@ -77,7 +78,7 @@ export default function SprayDecisionCard({ field, perennial, stageKey, stageLab
       <div className="tp-field-status-summary-grid tp-spray-decision is-tone-amber">
         <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <SprayCan size={18} />
-          <span><small>İlaçlama · Pusula kararı</small><strong>{decision.short}</strong></span>
+          <span><small>İlaçlama</small><TileText text={decision.short} /></span>
           <ChevronRight className={open ? 'is-open' : ''} size={17} />
         </button>
       </div>

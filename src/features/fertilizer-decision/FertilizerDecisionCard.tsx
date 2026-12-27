@@ -1,3 +1,4 @@
+import { TileText } from '../../components/visual/TileText';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, FlaskConical } from 'lucide-react';
 import { fetchSoilGridsProfile } from '../../services/soilGridsService';
@@ -143,15 +144,15 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
     <div className="tp-field-status-summary-grid tp-spray-decision is-tone-brown">
       <button type="button" style={{ gridColumn: '1 / -1' }} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <FlaskConical size={18} />
-        <span><small>Gübre · Pusula kararı</small>{almond?.status === 'ok' ? (
-          <><strong>{almond.season}: dekara ~{Math.round(almond.applyKgDa)} kg azot (~{Math.round(almond.ureaKgDa)} kg üre)</strong><small>{almond.yieldSource === 'default' ? '100 kg iç verim varsayımı · ' : ''}{decision.short}</small></>
+        <span><small>Gübre</small>{almond?.status === 'ok' ? (
+          <TileText text={`Dekara ~${Math.round(almond.applyKgDa)} kg azot`} sub={`~${Math.round(almond.ureaKgDa)} kg üre · ${almond.season}${almond.yieldSource === 'default' ? ' · 100 kg iç verim varsayımı' : ''} · ${decision.short}`} />
         ) : walnut?.status === 'ok' ? (
-          <><strong>{walnut.season}: dekara azot damlada ~{Math.round(walnut.drip.nKgDa)}, serpmede ~{Math.round(walnut.broadcast.nKgDa)} kg</strong><small>{walnut.yieldSource === 'default' ? '200 kg verim varsayımı · ' : ''}{decision.short}</small></>
+          <TileText text={`Dekara ~${Math.round(walnut.drip.nKgDa)} kg azot (damla)`} sub={`serpmede ~${Math.round(walnut.broadcast.nKgDa)} kg · ${walnut.season}${walnut.yieldSource === 'default' ? ' · 200 kg verim varsayımı' : ''} · ${decision.short}`} />
         ) : walnut?.status === 'young' ? (
-          <><strong>{walnut.season}: ağaç başına {walnut.minG}–{walnut.maxG} g azot</strong><small>{decision.short}</small></>
+          <TileText text={`Ağaç başına ${walnut.minG}–${walnut.maxG} g azot`} sub={`${walnut.season} · ${decision.short}`} />
         ) : regional?.headline ? (
-          <><strong>{regional.headline}</strong><small>{regional.assumption ? `${regional.assumption} · ` : ''}{decision.short}</small></>
-        ) : <strong>{decision.short}</strong>}</span>
+          <TileText text={regional.headline} sub={[regional.assumption, decision.short].filter(Boolean).join(' · ')} />
+        ) : <TileText text={decision.short} />}</span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
       {open ? (
