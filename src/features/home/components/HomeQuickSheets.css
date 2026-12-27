@@ -911,3 +911,22 @@ html body .tp-home-quick-sheet .tp-home-notification-tools button svg{
 .tp-home-quick-list > .tp-notification-swipe + .tp-notification-swipe { margin-top: 8px; }
 .tp-home-quick-list > .tp-notification-swipe .tp-notification-swipe-content,
 .tp-home-quick-list > .tp-notification-swipe.is-zebra .tp-notification-swipe-content { background: transparent; }
+
+/* Yeşil başlık ve sayfadakiyle aynı düzenli bildirim listesi */
+html body .tp-home-quick-sheet:not(#_):not(#_) .tp-home-quick-sheet-head { border-bottom: 0 !important; background: linear-gradient(135deg, #0f4a2a, #1d8a4d) !important; }
+html body .tp-home-quick-sheet:not(#_):not(#_) .tp-home-quick-sheet-head small { opacity: 1 !important; }
+html body .tp-home-quick-sheet:not(#_):not(#_) :is(.tp-home-quick-sheet-icon, .tp-home-quick-close, .tp-home-quick-back) { border: 0 !important; background: rgba(255, 255, 255, .18) !important; }
+html body .tp-home-quick-sheet:not(#_):not(#_) .tp-home-notification-tools button { min-height: 38px; border: 1px solid #bfe0cb !important; border-radius: 12px; background: #e8f5ec !important; color: #17663a !important; -webkit-text-fill-color: #17663a !important; }
+html body .tp-home-quick-sheet:not(#_):not(#_) .tp-home-notification-tools button svg { color: #17663a !important; stroke: #17663a !important; }
+.tp-home-quick-sheet .tp-home-notification-tools > span { color: #171a1f; font-size: 15px; font-weight: 800; }
+.tp-home-quick-sheet .tp-home-notification-tools > small { color: #4b545e; font-size: 13px; }
+.tp-home-quick-sheet .tp-notif-card:not(#_) { border: 1px solid #e3e7ea; border-radius: 16px; box-shadow: none; }
+.tp-home-quick-sheet .tp-notif-card:not(#_).is-tone-ink { --notif-bg: #f0ebfd; --notif-fg: #6443c9; }
+.tp-home-quick-sheet .tp-notif-card:not(#_).is-tone-ink .tp-notif-text small { color: #6443c9; }
+.tp-home-quick-sheet .tp-notif-card:not(#_).is-unread .tp-notif-icon { background: var(--notif-fg); }
+html body .tp-home-quick-sheet:not(#_) .tp-notif-card.is-unread .tp-notif-icon svg { color: #fff !important; }
+.tp-home-quick-sheet .tp-notif-card:not(#_).is-read .tp-notif-icon { opacity: 1; }
+.tp-home-quick-sheet .tp-notif-text:not(#_) small { letter-spacing: 0; text-transform: none; font-weight: 800; }
+.tp-home-quick-sheet .tp-notif-text:not(#_) strong { font-size: 15px; }
+.tp-home-quick-sheet .tp-notif-text:not(#_) em { font-size: 13.5px; }
+.tp-home-quick-sheet .tp-notif-unread:not(#_) { background: #1f7a3d; }

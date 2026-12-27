@@ -81,20 +81,21 @@ function notificationLook(item: HomeSystemNotification): NotificationLook {
   };
   if (item.id.startsWith('task-notice:')) {
     const [taskTitle, reward] = String(item.detail ?? '').split(' · ');
-    return { Icon: ClipboardList, tone: 'ink', kicker: 'YENİ GÖREV', title: taskTitle || item.title, subtitle: reward ?? 'Görevlerim listesine eklendi' };
+    return { Icon: ClipboardList, tone: 'ink', kicker: 'Yeni görev', title: taskTitle || item.title, subtitle: reward ?? 'Görevlerim listesine eklendi' };
   }
   const look = (Icon: typeof Bell, tone: NotificationLook['tone'], kicker: string): NotificationLook =>
     ({ Icon, tone, kicker, title: item.title, subtitle: firstSentence(item.detail) });
-  if (/weed|yabancı ot|yabanci ot/.test(text)) return look(Sprout, 'green', 'YABANCI OT');
-  if (/frost|don\b|zirai don/.test(text)) return look(Snowflake, 'blue', 'DON');
-  if (/yağış|yagis|rain/.test(text)) return look(CloudRain, 'blue', 'YAĞIŞ');
-  if (/workab|makine|tarlaya gir/.test(text)) return look(Tractor, 'amber', 'TARLA İŞİ');
-  if (/irrigation|sulama|water/.test(text)) return look(Droplets, 'blue', 'SULAMA');
-  if (/zararlı|zararli|pest|hastalık|ilaçlama/.test(text)) return look(Bug, 'red', 'ZARARLI');
-  if (/satellite|uydu|ndvi/.test(text)) return look(Satellite, 'violet', 'UYDU');
-  if (/weather|hava|rüzgâr|rüzgar/.test(text)) return look(CloudSun, 'amber', 'HAVA');
-  if (/phenology|evre|çiçek/.test(text)) return look(Leaf, 'green', 'BİTKİ');
-  return look(Bell, 'slate', 'BİLGİ');
+  if (/risk-radar|sinyalleri/.test(text)) return look(Radar, 'red', 'Risk');
+  if (/weed|yabancı ot|yabanci ot/.test(text)) return look(Sprout, 'green', 'Yabancı ot');
+  if (/frost|don\b|zirai don/.test(text)) return look(Snowflake, 'blue', 'Don');
+  if (/yağış|yagis|rain/.test(text)) return look(CloudRain, 'blue', 'Yağış');
+  if (/workab|makine|tarlaya gir/.test(text)) return look(Tractor, 'amber', 'Tarla işi');
+  if (/irrigation|sulama|water/.test(text)) return look(Droplets, 'blue', 'Sulama');
+  if (/zararlı|zararli|pest|hastalık|ilaçlama/.test(text)) return look(Bug, 'red', 'Zararlı');
+  if (/satellite|uydu|ndvi/.test(text)) return look(Satellite, 'violet', 'Uydu');
+  if (/weather|hava|rüzgâr|rüzgar/.test(text)) return look(CloudSun, 'amber', 'Hava');
+  if (/phenology|evre|çiçek/.test(text)) return look(Leaf, 'green', 'Bitki');
+  return look(Bell, 'slate', 'Bilgi');
 }
 
 type Props = {
@@ -1222,10 +1223,10 @@ export default function HomeQuickSheets({
             {informationNotifications.length > 0 ? (
               <button type="button" onClick={() => void markAllInformationRead()}>
                 <CheckCheck size={14} aria-hidden="true" />
-                Tümünü okundu
+                Hepsini okundu yap
               </button>
             ) : null}
-            <small>Sola kaydır → gizle</small>
+            <small>Açmak için dokun, silmek için sola kaydır.</small>
           </div>
 
           {informationNotifications.map((item, index) => {

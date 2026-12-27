@@ -1,0 +1,26 @@
+/* Pusula AI: iki iş iki sütunda; yalnız seçilen açılır. Fotoğraf yeşil, rapor mor. */
+.tp-ai-page { --ai-c: #1f7a3d; --ai-d: #14562a; --ai-b: #e8f5ec; --ai-l: #bfe0cb; }
+.tp-ai-page.is-tab-report { --ai-c: #5b3fc4; --ai-d: #432c9b; --ai-b: #f0ebfd; --ai-l: #d5c9f6; }
+.tp-ai-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+html body #root:not(#_):not(#_) .tp-ai-tabs button { --t: #1f7a3d; --tb: #e8f5ec; --tl: #cfe8d7; display: grid; justify-items: start; gap: 2px; min-width: 0; padding: 13px !important; border: 2px solid var(--tl) !important; border-radius: 20px !important; background: linear-gradient(160deg, var(--tb), #fff) !important; color: #171a1f !important; -webkit-text-fill-color: #171a1f !important; text-align: left; font-family: inherit; box-shadow: none !important; cursor: pointer; }
+html body #root:not(#_):not(#_) .tp-ai-tabs button.is-report { --t: #5b3fc4; --tb: #f0ebfd; --tl: #dcd2f7; }
+.tp-ai-tabs button > span { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 7px; border-radius: 13px; background: var(--t); }
+html body #root:not(#_):not(#_) .tp-ai-tabs button svg { width: 22px; height: 22px; color: #fff !important; stroke: #fff !important; }
+html body #root:not(#_):not(#_) .tp-ai-tabs strong { color: inherit !important; font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.2; }
+html body #root:not(#_):not(#_) .tp-ai-tabs small { color: #4b545e !important; -webkit-text-fill-color: currentColor !important; font-size: 13px !important; }
+html body #root:not(#_):not(#_) .tp-ai-tabs button.is-active { border-color: var(--t) !important; background: var(--t) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+.tp-ai-tabs button.is-active > span { background: rgba(255, 255, 255, .22); }
+html body #root:not(#_):not(#_) .tp-ai-tabs button.is-active small { color: #fff !important; }
+
+html body #root:not(#_):not(#_) .tp-ai-page :is(.tp-ai-tool-card, .tp-ai-workspace) { margin-top: 0 !important; border-color: var(--ai-l) !important; background: linear-gradient(180deg, var(--ai-b) 0, #fff 130px) !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-workspace { padding: 18px !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-workspace-head { margin-top: 0 !important; padding-top: 0 !important; }
+.tp-ai-photo-note { margin: 5px 0 0; color: #4b545e; font-size: 14px; line-height: 1.45; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-tool-kicker { color: var(--ai-c) !important; -webkit-text-fill-color: var(--ai-c) !important; }
+html body #root:not(#_):not(#_) .tp-ai-page :is(.tp-ai-main-analyze, .tp-ai-tool-primary, .tp-ai-tool-primary:disabled, .tp-pusula-pdf-download, .tp-pdf-period-option.is-selected, .tp-ai-empty-field button) { border-color: var(--ai-c) !important; background: linear-gradient(135deg, var(--ai-d), var(--ai-c)) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-tool-primary-copy :is(strong, small) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-tool-primary > span:first-child { color: var(--ai-c) !important; -webkit-text-fill-color: var(--ai-c) !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-main-picker { border-color: #7fbd92 !important; background: #f3faf5 !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-main-picker > div { background: var(--ai-c) !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-ai-main-picker > div svg { width: 28px; height: 28px; color: #fff !important; stroke: #fff !important; }
+html body #root:not(#_):not(#_) .tp-ai-page .tp-pdf-period-picker { border-color: var(--ai-l) !important; background: #fff !important; }

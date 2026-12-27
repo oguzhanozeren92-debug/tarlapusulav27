@@ -626,11 +626,11 @@ body .soil-page :is(.soil-hero,.soil-card,.soil-ai,.soil-history,
   html body .tp-v1 .tp-home-forecast-day strong { font-size: 21px !important; }
   html body .tp-v1 .tp-home-forecast-day :is(span,small) { font-size: 13px !important; color: #4f5c69 !important; }
   
-  /* TarlaPusula ana arka planı — Supabase Storage / monokrom parseller */
+  /* TarlaPusula ana arka planı: sisli sabahta tarlalar (Unsplash 1776158830532) */
   html body .tp-v1 {
     position: relative;
     isolation: isolate;
-    background: rgba(25, 28, 31, .30) !important;
+    background: transparent !important;
   }
   
   html body .tp-v1::before {
@@ -639,20 +639,7 @@ body .soil-page :is(.soil-hero,.soil-card,.soil-ai,.soil-history,
     inset: 0;
     z-index: -1;
     pointer-events: none;
-  
-    background:
-      linear-gradient(
-        180deg,
-        rgba(12, 14, 16, .18) 0%,
-        rgba(12, 14, 16, .30) 45%,
-        rgba(12, 14, 16, .48) 100%
-      ),
-      url('https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/ui-icons/backgrounds/tarlapusula-bg-monokrom-parseller.webp')
-        center center / cover no-repeat;
-  
-    filter: grayscale(1) contrast(1.08) brightness(.78);
-    opacity: .96;
-    transform: scale(1.015);
+    background: #a9b08c url('../assets/home/sisli-sabah.webp') center center / cover no-repeat;
   }
   html body .tp-v1 .tp-v1-header {
     background: transparent !important;

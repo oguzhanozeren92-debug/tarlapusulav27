@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bell,
   CheckCheck,
-  ChevronRight,
 } from 'lucide-react';
 import SwipeDismissNotification from '../../features/notifications/components/SwipeDismissNotification';
 import {
@@ -14,12 +13,13 @@ import {
   subscribeNotificationInboxState,
   type StoredInboxNotification,
 } from '../../features/notifications/services/notificationInboxState.service';
-import { groupNotifications, notificationTopic } from './notificationTopic';
-import cover from '../../assets/ozet/sulama.webp';
+import { groupByDay, groupNotifications, notificationTopic } from './notificationTopic';
 import './NotificationsHubScreen.css';
 import { supabase } from '../../supabaseClient';
 import { openArchivedPusulaPdf } from '../../features/pusula-pdf/services/pusulaPdfArchive.service';
 import type { WeeklyPusulaReport } from '../../features/pusula-pdf/types';
+
+const BELL = 'https://xwyfidtktauxivsosmex.supabase.co/storage/v1/object/public/pusula/menu-icons/notifications.webp';
 
 type FieldLike = {
   id: string | number;
@@ -124,6 +124,7 @@ export default function NotificationsHubScreen({
   }, [notifications, fieldId, revision]);
 
   const groups = useMemo(() => groupNotifications(visibleNotifications), [visibleNotifications]);
+  const days = groupByDay(groups);
   const isUnread = (item: StoredInboxNotification) => !isNotificationRead(String(item.id), Boolean(item.isRead));
   const unreadCount = groups.filter((group) => group.some(isUnread)).length;
 
@@ -246,11 +247,12 @@ export default function NotificationsHubScreen({
     <main className="tp-notifications-page">
       <section className="tp-notifications-shell">
         <header className="tp-notifications-header">
-          <img className="tp-notifications-cover" src={cover} alt="" />
-          <div>
-            <small>Bildirimler</small>
-            <h1>{unreadCount > 0 ? `${unreadCount} yeni bildirim` : 'Hepsi okundu'}</h1>
-            <p>Uyarılar ve gelişmeler burada.</p>
+          <div className="tp-notifications-title">
+            <img src={BELL} alt="" />
+            <div>
+              <h1>Bildirimler</h1>
+              <p>{unreadCount > 0 ? `${unreadCount} okunmamış bildirimin var` : 'Hepsini okudun'}</p>
+            </div>
           </div>
 
           <div className="tp-notifications-header-actions">
@@ -284,8 +286,7 @@ export default function NotificationsHubScreen({
         <section className="tp-notification-feed">
           <div className="tp-notification-feed-head">
             <div>
-              <h2>{fieldId ? activeField?.name || 'Seçili tarla' : 'Tüm bildirimler'}</h2>
-              <small>Gizlemek için sola kaydır.</small>
+              <small>Açmak için dokun, silmek için sola kaydır.</small>
             </div>
 
             <div className="tp-notification-feed-actions">
@@ -315,11 +316,15 @@ export default function NotificationsHubScreen({
               </div>
             </div>
           ) : (
-            <div className="tp-notification-list">
-              {groups.map((group) => {
+            days.map(({ label: day, items }) => (
+            <section className="tp-notification-day" key={day}>
+              <h3>{day}</h3>
+              <div className="tp-notification-list">
+              {items.map((group) => {
                 const item = group[0];
                 const read = !group.some(isUnread);
                 const { label, tone, Icon } = notificationTopic(item);
+                const otherField = item.fieldName && item.fieldName !== activeField?.name ? item.fieldName : '';
                 return (
                   <SwipeDismissNotification
                     key={String(item.id)}
@@ -332,29 +337,24 @@ export default function NotificationsHubScreen({
                       onClick={() => void openNotification(item)}
                       disabled={pdfOpening && item.target === 'pusulapdf'}
                     >
-                      <span className="tp-notification-item-icon">
-                        <Icon size={22} />
-                      </span>
-
+                      <span className="tp-notification-item-icon"><Icon size={21} /></span>
                       <span className="tp-notification-item-copy">
                         <small>
                           <b>{label}</b>
-                          <span>{item.fieldName || 'TarlaPusula'}{group.length > 1 ? ` · ${group.length} kez` : ''}</span>
+                          <span>{[otherField, group.length > 1 ? `${group.length} kez` : ''].filter(Boolean).join(' · ')}</span>
+                          <time>{relativeTime(item.updatedAt ?? item.createdAt)}</time>
                         </small>
                         <strong>{item.title || 'Tarla güncellemesi'}</strong>
                         <em>{item.message || item.detail || 'Detayı görmek için aç.'}</em>
                       </span>
-
-                      <span className="tp-notification-item-meta">
-                        <small>{relativeTime(item.updatedAt ?? item.createdAt)}</small>
-                        {!read && <i aria-label="Okunmamış" />}
-                        <ChevronRight size={16} />
-                      </span>
+                      {!read && <i className="tp-notification-dot" aria-label="Okunmamış" />}
                     </button>
                   </SwipeDismissNotification>
                 );
               })}
-            </div>
+              </div>
+            </section>
+            ))
           )}
         </section>
       </section>

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Camera, FileText } from 'lucide-react';
+import './PusulaAiTabs.css';
 import MobileWheelPicker from '../../components/MobileWheelPicker';
 import ClassicBottomNav from '../../components/ClassicBottomNav';
 import PusulaLoadingOverlay from '../../components/PusulaLoadingOverlay';
@@ -1841,7 +1843,8 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
     synthesisWeather?.forecast?.length,
   ]);
 
-  const [tpAiMode, setTpAiMode] = useState<'hub' | 'photo' | 'field'>('hub');
+  const [tpAiMode] = useState<'hub' | 'field'>('hub');
+  const [aiTab, setAiTab] = useState<'photo' | 'report'>('photo');
 
   const safePusulaPdfMissing = Array.isArray(
     pusulaPdfReport?.report_data?.missing,
@@ -1874,7 +1877,7 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
     <>
       <style>{cmsRuntimeCss + onboardingStyles + PUSULA_AI_EXTRA_STYLES}</style>
 
-      <div className="tp-ai-page">
+      <div className={`tp-ai-page is-tab-${aiTab}`}>
         {/* Global header spacing comes from the shared AppShell contract,
             not a hard-coded spacer that can sit below the iPhone safe area. */}
         <main className="tp-ai-page-content">
@@ -1918,6 +1921,20 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
             </div>
           </section>
 
+          <div className="tp-ai-tabs" role="tablist" aria-label="Pusula AI araçları">
+            <button type="button" role="tab" aria-selected={aiTab === 'photo'} className={`is-photo${aiTab === 'photo' ? ' is-active' : ''}`} onClick={() => setAiTab('photo')}>
+              <span><Camera aria-hidden="true" /></span>
+              <strong>Fotoğrafla İncele</strong>
+              <small>Yaprak ve meyve</small>
+            </button>
+            <button type="button" role="tab" aria-selected={aiTab === 'report'} className={`is-report${aiTab === 'report' ? ' is-active' : ''}`} onClick={() => setAiTab('report')}>
+              <span><FileText aria-hidden="true" /></span>
+              <strong>Tarla Raporu</strong>
+              <small>{pusulaPdfStatus === 'loading' ? 'Hazırlanıyor…' : pusulaPdfStatus === 'ready' ? 'Raporun hazır' : 'PDF olarak al'}</small>
+            </button>
+          </div>
+
+          {aiTab === 'report' ? (
           <div className="tp-ai-tool-sections">
               <section className="tp-ai-tool-card tp-ai-tool-card--report">
                 <div className="tp-ai-tool-card-head">
@@ -2120,41 +2137,9 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
 
               </section>
 
-              <section className="tp-ai-tool-card tp-ai-tool-card--photo">
-                <div className="tp-ai-tool-card-head">
-                  <div>
-                    <span className="tp-ai-tool-kicker">PUSULA AI · TARLA ASİSTANI</span>
-                    <strong>Fotoğrafı çek, belirtileri birlikte inceleyelim</strong>
-                    <small>
-                      Yaprak, meyve veya sorunlu bölgenin net fotoğrafını gönder. Pusula AI, görseli seçilen tarlanın kayıtlarıyla değerlendirir; sonuç kesin teşhis değildir.
-                    </small>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  className="tp-ai-tool-primary"
-                  onClick={() => {
-                    setTpAiMode('photo');
-                    requestAnimationFrame(() => {
-                      document.querySelector('.tp-ai-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    });
-                  }}
-                >
-                  <span>⌁</span>
-                  <span className="tp-ai-tool-primary-copy">
-                    <strong>Fotoğrafla İncele</strong>
-                    <small>Galeriden seç veya yeni fotoğraf çek.</small>
-                  </span>
-                </button>
-              </section>
             </div>
+          ) : null}
 
-        {tpAiMode !== 'hub' ? (
-          <div className="tp-ai-modebar">
-            <button type="button" onClick={() => setTpAiMode('hub')}>← Pusula AI merkezine dön</button>
-          </div>
-        ) : null}
 
 
           {tpAiMode === 'field' ? (
@@ -2325,16 +2310,17 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
 
 
 
+          {aiTab === 'photo' ? (
           <section className="tp-ai-workspace">
             <div className="tp-ai-workspace-head tp-ai-step-two">
               <div>
-                <span>{aiPhotoStepBlock?.icon || '2. FOTOĞRAF'}</span>
                 <strong>
                   {cmsText(
                     aiPhotoStepBlock,
                     'Belirtiyi net gösteren bir görüntü ekle',
                   )}
                 </strong>
+                <p className="tp-ai-photo-note">Pusula AI fotoğrafı seçtiğin tarlanın kayıtlarıyla birlikte yorumlar. Sonuç kesin teşhis değildir.</p>
               </div>
             </div>
 
@@ -2366,7 +2352,7 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
               </div>
             ) : (
               <label className="tp-ai-main-picker">
-                <div>📷</div>
+                <div><Camera aria-hidden="true" /></div>
                 <strong>
                   {cmsText(aiPickerBlock, 'Fotoğraf Çek / Galeriden Seç')}
                 </strong>
@@ -2560,6 +2546,7 @@ h1{font-size:22px;line-height:1.05;margin:0 0 3mm;letter-spacing:-.04em}
               </div>
             )}
           </section>
+          ) : null}
         </main>
 
         <ClassicBottomNav

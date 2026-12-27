@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { GripVertical } from 'lucide-react';
+import { GripVertical, Trash2 } from 'lucide-react';
 import PusulaLoadingOverlay from '../../../components/PusulaLoadingOverlay';
 import { reorderUserFields } from '../services/fieldOrder.service';
+import { cropPhoto } from '../cropPhoto';
 import './HomeFieldsSheet.css';
 
-type FieldOption = { id: string | number; name?: string | null; crop?: string | null; demo?: boolean };
+type FieldOption = { id: string | number; name?: string | null; crop?: string | null; area?: number | string | null; demo?: boolean };
 
 type HomeFieldsSheetProps = {
   open: boolean;
@@ -242,7 +243,7 @@ export default function HomeFieldsSheet({
           <>
         <div className="tp-fields-sheet-head">
           <div>
-            <small>TARLALARIN</small>
+            <small>{fields.length} kayıtlı tarla</small>
             <h2 id="tp-fields-sheet-title">Tarlalarım</h2>
             <span className="tp-fields-sheet-sort-help">
               Sıralamak için tutup sürükle
@@ -280,6 +281,25 @@ export default function HomeFieldsSheet({
                   <GripVertical size={18} strokeWidth={1.9} />
                 </button>
 
+                <button
+                  type="button"
+                  className="tp-fields-sheet-field-select"
+                  onClick={() => onSelect(id)}
+                  aria-label={`${field.name || 'Adsız Tarla'} tarlasını seç`}
+                >
+                  <img className="tp-fields-sheet-photo" src={cropPhoto(field.crop)} alt="" />
+                  <span className="tp-fields-sheet-field-copy">
+                    <strong>{field.name || 'Adsız Tarla'}</strong>
+                    <small>{[field.crop || 'Ürün belirtilmedi', Number(field.area) > 0 ? `${Number(field.area).toLocaleString('tr-TR')} da` : ''].filter(Boolean).join(' · ')}</small>
+                    {selected && <span className="tp-fields-sheet-field-status">Seçili</span>}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="tp-fields-sheet-detail"
+                  onClick={() => onDetail(id)}
+                  aria-label={`${field.name || 'Adsız Tarla'} tarlasının detayını aç`}
+                >Detay</button>
                 {!field.demo && <button
                   type="button"
                   className="tp-fields-sheet-delete"
@@ -288,26 +308,7 @@ export default function HomeFieldsSheet({
                     setFieldToDelete(id);
                   }}
                   aria-label={`${field.name || 'Adsız Tarla'} tarlasını sil`}
-                >Sil</button>}
-                <button
-                  type="button"
-                  className="tp-fields-sheet-field-select"
-                  onClick={() => onSelect(id)}
-                  aria-label={`${field.name || 'Adsız Tarla'} tarlasını seç`}
-                >
-                  <span className="tp-fields-sheet-field-icon" aria-hidden="true">✦</span>
-                  <span className="tp-fields-sheet-field-copy">
-                    <strong>{field.name || 'Adsız Tarla'}</strong>
-                    <small>{field.crop || 'Ürün belirtilmedi'}</small>
-                  </span>
-                  {selected && <span className="tp-fields-sheet-field-status">Seçili</span>}
-                </button>
-                <button
-                  type="button"
-                  className="tp-fields-sheet-detail"
-                  onClick={() => onDetail(id)}
-                  aria-label={`${field.name || 'Adsız Tarla'} tarlasının detayını aç`}
-                >Detay</button>
+                ><Trash2 size={18} aria-hidden="true" /></button>}
               </div>
             );
           }) : <p className="tp-fields-sheet-empty">Henüz kayıtlı tarlan yok.</p>}

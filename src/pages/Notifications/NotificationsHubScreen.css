@@ -24,49 +24,46 @@ html body #root:not(#_) .tp-notifications-field-picker select { padding-right: 4
 html body #root:not(#_) .tp-notification-feed-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border: 1px solid #cfd5db !important; border-radius: 13px !important; background: #fff !important; color: #171a1f !important; -webkit-text-fill-color: #171a1f !important; font-size: 13.5px; font-weight: 750; white-space: nowrap; box-shadow: none !important; }
 html body #root:not(#_) .tp-notification-feed-actions button svg { color: #1f8a4c !important; stroke: currentColor !important; }
 
-.tp-notification-list { display: grid; gap: 8px; }
-.tp-notification-list .tp-notification-swipe { border: 1px solid #dfe3e7; border-radius: 20px; background: #fff; }
-.tp-notification-list .tp-notification-swipe-content { border-radius: 19px; background: #fff; }
-.tp-notification-list .tp-notification-swipe-dismiss { inset: 3px 3px 3px auto; border-radius: 17px; background: #b3271c; }
-.tp-notification-item { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 84px; padding: 13px 12px; border: 0; background: transparent; color: #171a1f; text-align: left; }
-.tp-notification-item-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: var(--c); }
-html body #root:not(#_) .tp-notification-item-icon svg { width: 22px; height: 22px; color: #fff !important; }
-.tp-notification-item-copy { display: grid; gap: 2px; min-width: 0; }
-.tp-notification-item-copy small { overflow: hidden; color: #4b545e; font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.tp-notification-item-copy strong { color: #171a1f; font-size: 15.5px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.tp-notification-item-copy em { display: -webkit-box; overflow: hidden; color: #4b545e; font-size: 13.5px; line-height: 1.38; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.tp-notification-item.is-read strong { font-weight: 650; }
-.tp-notification-item-meta { display: grid; justify-items: end; gap: 7px; color: #4b545e; }
-.tp-notification-item-meta small { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.tp-notification-item-meta i { width: 9px; height: 9px; border-radius: 99px; background: #c4322a; }
-
 .tp-notification-empty { display: grid; justify-items: center; gap: 10px; padding: 32px 20px; border: 1px solid #dfe3e7; border-radius: 22px; background: #fff; color: #4b545e; text-align: center; }
 .tp-notification-empty div { display: grid; gap: 4px; }
 .tp-notification-empty strong { color: #171a1f; font-size: 16px; font-weight: 800; }
 .tp-notification-empty span { font-size: 13.5px; line-height: 1.4; }
 
-/* Üst bölüm: fotoğraf + koyu yeşil geçiş */
-.tp-notifications-header { position: relative; isolation: isolate; overflow: hidden; background: #0f4a2a; }
-.tp-notifications-header::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(9, 58, 31, .94) 0, rgba(12, 82, 43, .74) 55%, rgba(12, 82, 43, .28)); }
-html body #root:not(#_) img.tp-notifications-cover { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover; object-position: 50% 40%; filter: none !important; }
+/* Üst bölüm: yeşil zemin, zil ve okunmamış sayısı */
+.tp-notifications-header { background: linear-gradient(135deg, #0f4a2a, #1d8a4d); }
+.tp-notifications-title { display: flex; align-items: center; gap: 13px; }
+html body #root:not(#_) .tp-notifications-title img { flex: none; width: 56px; height: 56px; padding: 6px; border-radius: 17px; background: #fff; object-fit: contain; filter: none !important; }
+html body #root:not(#_) .tp-notifications-header h1 { font-size: 26px !important; }
 
-/* Konu rengi: soldaki şerit, simge kutusu ve konu etiketi aynı renk */
-.tp-notification-item { --c: #1f7a3d; --b: #e8f5ec; position: relative; padding-left: 17px; border-radius: 19px; }
-html body #root:not(#_) .tp-notification-item.is-unread { background: linear-gradient(90deg, var(--b) 0, #fff 70%) !important; }
+/* Liste: gün başlıkları ve telefon bildirimi gibi tek kutuda sıralı satırlar */
+.tp-notification-day { display: grid; gap: 7px; margin-top: 4px; }
+.tp-notification-day h3 { margin: 0 4px; color: #171a1f; font-size: 16px; font-weight: 800; }
+.tp-notification-list { overflow: hidden; border: 1px solid #dfe3e7; border-radius: 20px; background: #fff; }
+.tp-notification-list .tp-notification-swipe { border: 0; border-radius: 0; background: #fff; }
+.tp-notification-list .tp-notification-swipe + .tp-notification-swipe { border-top: 1px solid #e9ecef; }
+.tp-notification-list .tp-notification-swipe-content { border-radius: 0; background: #fff; }
+.tp-notification-list .tp-notification-swipe-dismiss { inset: 2px 2px 2px auto; border-radius: 0; background: #b3271c; }
+.tp-notification-item { --c: #1f7a3d; --b: #e8f5ec; position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; padding: 13px 14px; border: 0; color: #171a1f; text-align: left; }
 .tp-notification-item.is-red { --c: #c0352b; --b: #fdeceb; }
-.tp-notification-item.is-sky { --c: #1583b8; --b: #e4f4fc; }
+.tp-notification-item.is-sky { --c: #1277a8; --b: #e4f4fc; }
 .tp-notification-item.is-blue { --c: #2264c0; --b: #e8f0fc; }
-.tp-notification-item.is-amber { --c: #b26a08; --b: #fdf2de; }
+.tp-notification-item.is-amber { --c: #a05e06; --b: #fdf2de; }
 .tp-notification-item.is-brown { --c: #8a5a2b; --b: #f6ede4; }
 .tp-notification-item.is-violet { --c: #6443c9; --b: #f0ebfd; }
 .tp-notification-item.is-teal { --c: #0f766e; --b: #e2f4f3; }
-.tp-notification-item::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; border-radius: 19px 0 0 19px; background: var(--c); }
-.tp-notification-item-copy small { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
-.tp-notification-item-copy small b { flex: none; padding: 3px 8px; border-radius: 99px; background: var(--c); font-size: 12px; font-weight: 800; line-height: 1.2; }
-html body #root:not(#_) .tp-notification-item-copy small b { color: #fff !important; -webkit-text-fill-color: #fff; }
-.tp-notification-item-copy small span { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
-/* Okunmuşlar: renk kalır, biraz geri çekilir */
-.tp-notification-item.is-read::before { opacity: .35; }
-.tp-notification-item.is-read .tp-notification-item-icon, .tp-notification-item.is-read .tp-notification-item-copy small b { background: var(--b); }
-html body #root:not(#_) .tp-notification-item.is-read :is(.tp-notification-item-icon svg, .tp-notification-item-copy small b) { color: var(--c) !important; -webkit-text-fill-color: var(--c); }
+html body #root:not(#_) .tp-notification-item { background: #fff !important; }
+.tp-notification-item-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--c); }
+html body #root:not(#_) .tp-notification-item-icon svg { color: #fff !important; }
+.tp-notification-item-copy { display: grid; gap: 2px; min-width: 0; }
+.tp-notification-item-copy small { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+html body #root:not(#_) .tp-notification-item-copy small b { color: var(--c) !important; -webkit-text-fill-color: var(--c); font-weight: 800; }
+.tp-notification-item-copy small span { overflow: hidden; flex: 1; min-width: 0; color: #4b545e; text-overflow: ellipsis; white-space: nowrap; }
+.tp-notification-item-copy small time { flex: none; color: #4b545e; font-weight: 600; }
+.tp-notification-item-copy strong { padding-right: 18px; color: #171a1f; font-size: 15.5px; font-weight: 800; line-height: 1.28; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.tp-notification-item-copy em { display: -webkit-box; overflow: hidden; padding-right: 18px; color: #4b545e; font-size: 14px; line-height: 1.38; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tp-notification-dot { position: absolute; top: 50%; right: 14px; width: 10px; height: 10px; border-radius: 50%; background: #1f7a3d; }
+/* Okunmuş: simge açık renge döner, başlık incelir */
+.tp-notification-item.is-read .tp-notification-item-icon { background: var(--b); }
+html body #root:not(#_) .tp-notification-item.is-read .tp-notification-item-icon svg { color: var(--c) !important; }
+.tp-notification-item.is-read strong { font-weight: 600; }
 html body #root:not(#_) .tp-notification-feed-actions button { border-color: #bfe0cb !important; background: #e8f5ec !important; color: #17663a !important; -webkit-text-fill-color: #17663a !important; }

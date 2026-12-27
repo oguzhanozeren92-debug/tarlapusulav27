@@ -10,6 +10,14 @@ import './DrawerBody.css';
 import DrawerSupportFooter from './DrawerSupportFooter';
 import PusulaPointsModal from './PusulaPointsModal';
 
+import hava from '../assets/ozet/uyari.webp';
+import depo from '../assets/depot/warehouse.webp';
+import piyasa from '../assets/rehber/ic/bugday.webp';
+import rehberFoto from '../assets/ozet/bitki.webp';
+import takvim from '../assets/ozet/verim.webp';
+import bildirim from '../assets/ozet/sulama.webp';
+import ayar from '../assets/haber/drone.webp';
+
 type AppDrawerProps = {
   open: boolean;
   activeScreen?: Screen;
@@ -33,6 +41,7 @@ const DRAWER_MENU_FALLBACK_BASE =
 
 type DrawerItem = {
   label: string;
+  photo: string;
   target: Screen;
   image?: string;
   fallback?: string;
@@ -42,41 +51,48 @@ type DrawerItem = {
 const ITEMS: DrawerItem[] = [
   {
     label: 'Hava Durumu',
+    photo: hava,
     target: 'weatherHub' as Screen,
     image: `${DRAWER_MENU_FALLBACK_BASE}/weather.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/weather.webp`,
   },
   {
     label: 'Depom',
+    photo: depo,
     target: 'inventoryHub' as Screen,
     image: `${DRAWER_MENU_FALLBACK_BASE}/inventory.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/inventory.webp`,
   },
   {
     label: 'Piyasa Fiyatları',
+    photo: piyasa,
     target: 'marketHub' as Screen,
     image: `${DRAWER_MENU_FALLBACK_BASE}/prices.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/prices.webp`,
   },
   {
     label: 'Bilgi Rehberi',
+    photo: rehberFoto,
     target: 'pestGuideHub' as Screen,
     image: `${DRAWER_MENU_FALLBACK_BASE}/guide.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/guide.webp`,
   },
   {
     label: 'Takvim',
+    photo: takvim,
     target: 'calendar' as Screen,
     iconType: 'calendar',
   },
   {
     label: 'Bildirimler',
+    photo: bildirim,
     target: 'notificationsHub' as Screen,
     image: `${DRAWER_MENU_FALLBACK_BASE}/notifications.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/notifications.webp`,
   },
   {
     label: 'Ayarlar',
+    photo: ayar,
     target: 'settingsHub' as Screen,
     image: `${DRAWER_MENU_FALLBACK_BASE}/settings.webp`,
     fallback: `${DRAWER_MENU_FALLBACK_BASE}/settings.webp`,
@@ -1326,6 +1342,7 @@ export default function AppDrawer({
                 <DrawerIcon item={item} />
                 <span>{item.label}</span>
                 <i>›</i>
+                <img className="tp-drawer-row-photo" src={item.photo} alt="" />
               </button>
             );
           })}

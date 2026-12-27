@@ -39,3 +39,18 @@ export function groupNotifications(items: StoredInboxNotification[]): StoredInbo
   }
   return [...groups.values()];
 }
+
+/** Kartları telefonun bildirim ekranı gibi güne göre ayırır; gün içindeki önem sırası korunur. */
+export function groupByDay(groups: StoredInboxNotification[][], now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const days = [
+    { label: 'Bugün', from: today, items: [] as StoredInboxNotification[][] },
+    { label: 'Dün', from: today - 86_400_000, items: [] as StoredInboxNotification[][] },
+    { label: 'Daha önce', from: -Infinity, items: [] as StoredInboxNotification[][] },
+  ];
+  for (const group of groups) {
+    const time = new Date(group[0].updatedAt ?? group[0].createdAt ?? 0).getTime() || 0;
+    (days.find((day) => time >= day.from) ?? days[2]).items.push(group);
+  }
+  return days.filter((day) => day.items.length > 0);
+}
