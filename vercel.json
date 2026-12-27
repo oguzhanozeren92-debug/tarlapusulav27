@@ -7,6 +7,14 @@
     {
       "source": "/account-deletion",
       "destination": "/index.html"
+    },
+    {
+      "source": "/indir",
+      "destination": "/indir.html"
+    },
+    {
+      "source": "/indir/:kaynak",
+      "destination": "/indir.html"
     }
   ]
 }

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tarlanın hangi köşesi zayıf? · TarlaPusula</title>
+<meta name="description" content="Uydudan bak, gör. Don, hastalık ve ilaçlama saati uyarıları da cebinde. Ücretsiz.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TarlaPusula">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Tarlanın hangi köşesi zayıf?">
+<meta property="og:description" content="Uydudan bak, gör. Don, hastalık ve ilaçlama saati uyarıları da cebinde. Ücretsiz.">
+<meta property="og:image" content="https://tarlapusulav27.vercel.app/paylas/kapak.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/paylas/ikon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:#f7f3ea;color:#1c2a20;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800}
+header img{width:46px;height:46px;border-radius:12px}
+figure{margin:16px 0 0;position:relative}
+figure img{display:block;width:100%;aspect-ratio:1236/1044;object-fit:cover;border-radius:22px}
+figcaption{position:absolute;right:10px;bottom:8px;padding:2px 8px;border-radius:8px;background:#0009;color:#fff;font-size:12px}
+.k{display:flex;gap:16px;margin-top:10px;font-size:15px;font-weight:650}
+.k span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;background:var(--c);vertical-align:-1px}
+h1{margin:16px 0 6px;font-size:31px;line-height:1.12;letter-spacing:-.02em;font-weight:850}
+p{color:#4a574d}
+nav{display:grid;gap:10px;margin-top:18px}
+nav a{display:grid;place-items:center;min-height:58px;border-radius:17px;background:#1b7a40;color:#fff;font-size:19px;font-weight:800;text-decoration:none}
+nav a:not([hidden])+a{background:#fff;color:#1c2a20;border:1.5px solid #cfd6cc}
+small{display:block;margin-top:10px;text-align:center;font-size:14px;color:#5f6b61}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><img src="/paylas/ikon.png" alt="">TarlaPusula</header>
+<figure><img src="/paylas/harita.jpg" alt="Uydu fotoğrafında güçlü, orta ve zayıf bölgeleri renklendirilmiş badem bahçesi"><figcaption>Fotoğraf: Esri, Maxar</figcaption></figure>
+<div class="k"><span style="--c:#26964b">Güçlü</span><span style="--c:#d9a21f">Orta</span><span style="--c:#d64030">Zayıf</span></div>
+<h1>Tarlanın hangi köşesi zayıf?</h1>
+<p>Uydudan bak, gör. Don, hastalık ve ilaçlama saati uyarıları da cebinde.</p>
+<nav>
+<a id="ios" href="https://apps.apple.com/tr/app/tarlapusula/id6819761937">iPhone için indir</a>
+<a id="android" href="https://play.google.com/store/apps/details?id=com.tarlapusula.app&hl=tr">Android için indir</a>
+</nav>
+<small id="n">Ücretsiz</small>
+</main>
+<script>
+(function(){
+  var KEY='sb_publishable_Ans_S4Zx2A1LXLT7FMfEZA_h-n-kfu_',API='https://xwyfidtktauxivsosmex.supabase.co/rest/v1/rpc/tp_count_share';
+  var ua=navigator.userAgent,q=new URLSearchParams(location.search);
+  var src=(location.pathname.split('/')[2]||q.get('k')||'diger').toLowerCase();
+  if(['whatsapp','instagram','facebook','qr'].indexOf(src)<0)src='diger';
+  var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+  var os=ios?'ios':android?'android':'bilgisayar',a=document.getElementById('ios'),b=document.getElementById('android');
+  b.href+='&referrer='+encodeURIComponent('utm_source='+src+'&utm_medium=paylasim');
+  // Yalnız sayı tutulur; kişiyi tanıtan hiçbir bilgi gönderilmez.
+  function count(action){try{fetch(API,{method:'POST',keepalive:true,headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_source:src,p_platform:os,p_action:action})}).catch(function(){})}catch(e){}}
+  var gone=false;function go(){if(gone)return;gone=true;count('magaza')}
+  a.addEventListener('click',go);b.addEventListener('click',go);
+  count('acildi');
+  if(ios||android){
+    (ios?b:a).hidden=true;var t=ios?a:b;t.textContent='Ücretsiz indir';
+    document.getElementById('n').textContent=(ios?'App Store':'Play Store')+' birazdan açılacak';
+    setTimeout(function(){if(!gone){go();location.href=t.href}},2500);
+  }
+})();
+</script>
+</body>
+</html>
