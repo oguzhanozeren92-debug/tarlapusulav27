@@ -291,10 +291,10 @@ export function buildTodayBrief(input: BriefInput): TodayBrief {
     sources.add('Uydu ve tarla karar motoru');
   }
 
-  // Yıllık azot (badem, ceviz): gübre bölümündeki hesapla aynı.
+  // Yıllık azot (badem, ceviz, buğday, üzüm, Antep fıstığı, kayısı): gübre bölümündeki hesapla aynı.
   if (input.nitrogen) {
     const n = input.nitrogen;
-    sources.add('Kaliforniya Üniversitesi azot rehberi');
+    sources.add('Azot gübreleme rehberi');
     items.push({ id: n.id, priority: 76, tone: 'info', title: `${n.title}.`, action: n.action, when: n.when, source: 'nitrogen' });
   }
 

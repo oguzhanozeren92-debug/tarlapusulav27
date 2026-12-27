@@ -17,7 +17,7 @@ export const FERT_CALENDARS: FertCalendar[] = [
     key: 'bugday', label: 'Buğday', match: /buğday|bugday/,
     steps: [
       { from: 10, to: 11, what: 'Taban gübresi (ekimle)', nitrogen: true, detail: 'DAP 15–20 kg/da (fosfor toprak analizine göre).' },
-      { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu–sapa kalkma)', nitrogen: true, spring: true, detail: 'Amonyum sülfat 20–25 kg/da ya da üre 10–15 kg/da; sezon toplamı N ~10–14 kg/da.' },
+      { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu–sapa kalkma)', nitrogen: true, spring: true, detail: 'Amonyum sülfat 20–25 kg/da ya da üre 10–15 kg/da.' },
     ],
     stopFrom: 5, stopText: 'Başaklanmadan sonra gübre verilmez.',
   },
@@ -60,7 +60,7 @@ export const FERT_CALENDARS: FertCalendar[] = [
   {
     key: 'uzum', label: 'Üzüm', match: /üzüm|uzum|bağ|asma/,
     steps: [
-      { from: 12, to: 2, what: 'Kış gübrelemesi', nitrogen: false, detail: 'Ahır gübresi, fosfor ve potasyum (analize göre).' },
+      { from: 12, to: 2, what: 'Kış gübrelemesi (azotsuz)', nitrogen: false, detail: 'Ahır gübresi, fosfor ve potasyum (analize göre). Azotlu gübreyi bu dönemde verme.' },
       { from: 3, to: 4, what: 'Göz uyanması azotu', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
       { from: 5, to: 6, what: 'Çiçek sonrası', nitrogen: true, spring: true, detail: 'Kalan azot; sonra potasyum ağırlıklı beslenme.' },
     ],
@@ -75,7 +75,17 @@ export const FERT_CALENDARS: FertCalendar[] = [
     ],
   },
   {
-    key: 'sert-cekirdek', label: 'Meyve (kayısı, kiraz, elma…)', match: /kayısı|kayisi|kiraz|vişne|visne|elma|armut|şeftali|seftali|erik|ayva/,
+    // Kaynak: Tarım ve Orman Bakanlığı / Malatya İl Müdürlüğü kayısı bakım bilgileri (2/3 çiçekten ~3 hafta önce, 1/3 ilk suda).
+    key: 'kayisi', label: 'Kayısı', match: /kayısı|kayisi/,
+    steps: [
+      { from: 2, to: 3, what: 'Çiçek öncesi azot (1. kısım)', nitrogen: true, detail: 'Yıllık azotun üçte ikisi, çiçekten yaklaşık üç hafta önce.' },
+      { from: 5, to: 5, what: 'Çekirdek sertleşmesi azotu (2. kısım)', nitrogen: true, detail: 'Kalan üçte biri, ilk suyla birlikte.' },
+      { from: 10, to: 11, what: 'Sonbahar fosfor–potasyum', nitrogen: false, detail: 'Fosfor, potasyum (analize göre) ve ahır gübresi.' },
+    ],
+    stopFrom: 7, stopText: 'Temmuz’dan sonra azot verilmez.',
+  },
+  {
+    key: 'sert-cekirdek', label: 'Meyve (kiraz, elma, elma…)', match: /kiraz|vişne|visne|elma|armut|şeftali|seftali|erik|ayva/,
     steps: [
       { from: 2, to: 3, what: 'Göz kabarması azotu', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
       { from: 4, to: 5, what: 'Çiçek sonrası azot', nitrogen: true, spring: true, detail: 'Kalan azot.' },

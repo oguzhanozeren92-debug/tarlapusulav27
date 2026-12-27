@@ -805,13 +805,15 @@ export default function HomeScreen(props: HomeScreenProps) {
       longitude: homeField.parcelCentroidLng ?? homeField.longitude ?? null,
       plantingYear: homeField.plantingYear ?? null,
       bearing: homeField.bearing ?? null,
+      city: homeField.city || null,
+      irrigation: homeField.irrigationStatus ?? null,
     };
     // Karar motorunun ilk sonuçları yayınlansın diye kısa bekleme.
     const timer = window.setTimeout(() => {
       void loadTodayBrief(ref).then((result) => { if (alive) setTodayBrief(result); }).catch(() => null);
     }, todayPanelOpen ? 0 : 2500);
     return () => { alive = false; window.clearTimeout(timer); };
-  }, [homeField?.id, homeField?.crop, homeField?.plantingYear, homeField?.bearing, homeField?.demo, todayPanelOpen, homeDecisionEvents.length]);
+  }, [homeField?.id, homeField?.crop, homeField?.plantingYear, homeField?.bearing, homeField?.city, homeField?.irrigationStatus, homeField?.demo, todayPanelOpen, homeDecisionEvents.length]);
 
   const homePusulaDecisionAttention = Boolean(
     pusulaDecision &&

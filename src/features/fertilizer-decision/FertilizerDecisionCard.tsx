@@ -6,10 +6,12 @@ import AlmondNitrogenResult from './AlmondNitrogenResult';
 import { calculateAlmondNitrogen, isAlmond, type AlmondYieldInput } from './almondNitrogen';
 import WalnutNitrogenResult from './WalnutNitrogenResult';
 import { calculateWalnutNitrogen, isWalnut } from './walnutNitrogen';
-import { readAlmondYield, readWalnutYield, saveAlmondYield, saveWalnutYield } from './nitrogenYieldStore';
+import RegionalNitrogenResult from './RegionalNitrogenResult';
+import { buildRegionalNitrogen } from './regionalNitrogen';
+import { readAlmondYield, readOrganicMatter, readPistachioYield, readWalnutYield, saveAlmondYield, saveOrganicMatter, savePistachioYield, saveWalnutYield } from './nitrogenYieldStore';
 import '../spray-decision/SprayDecisionCard.css';
 
-type SoilAnalysis = { created_at: string; ai_result?: { values?: { ph?: string | number; phosphorus?: string | number } } | null };
+type SoilAnalysis = { created_at: string; ai_result?: { values?: Record<string, string | number | null | undefined> } | null };
 
 const num = (v: unknown) => {
   if (v === null || v === undefined) return null;
@@ -39,7 +41,14 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
   const fieldId = field?.id;
   const [yieldInput, setYieldInput] = useState<AlmondYieldInput | null>(() => readAlmondYield(fieldId));
   const [walnutYield, setWalnutYield] = useState<number | null>(() => readWalnutYield(fieldId));
-  useEffect(() => { setYieldInput(readAlmondYield(fieldId)); setWalnutYield(readWalnutYield(fieldId)); }, [fieldId]);
+  useEffect(() => { setYieldInput(readAlmondYield(fieldId)); setWalnutYield(readWalnutYield(fieldId)); setPistachioYield(readPistachioYield(fieldId)); }, [fieldId]);
+  const [pistachioYield, setPistachioYield] = useState<number | null>(() => readPistachioYield(fieldId));
+  const labOm = useMemo(() => {
+    const latest = [...(soilAnalyses ?? [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+    const v = latest?.ai_result?.values;
+    return num(v?.organicMatter ?? v?.organic_matter);
+  }, [soilAnalyses]);
+  useEffect(() => { if (labOm !== null) saveOrganicMatter(fieldId, labOm); }, [fieldId, labOm]);
   const saveYield = (value: AlmondYieldInput) => {
     setYieldInput(value);
     saveAlmondYield(fieldId, value);
@@ -59,6 +68,13 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
     year: now.getFullYear(), month: now.getMonth() + 1,
     bearing: field?.bearing ?? null, yieldKgDa: walnutYield,
   }) : null;
+
+  const regional = buildRegionalNitrogen({
+    crop, city: field?.city ?? null, year: now.getFullYear(), month: now.getMonth() + 1,
+    plantingYear: num(field?.plantingYear ?? field?.planting_year), bearing: field?.bearing ?? null,
+    irrigation: field?.irrigationStatus ?? null, organicMatter: labOm ?? readOrganicMatter(fieldId),
+    area: num(field?.area), pistachioYield,
+  });
 
   useEffect(() => {
     if (!crop || field?.demo || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
@@ -98,6 +114,8 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
           <><strong>{walnut.season}: dekara azot damlada ~{Math.round(walnut.drip.nKgDa)}, serpmede ~{Math.round(walnut.broadcast.nKgDa)} kg</strong><small>{walnut.yieldSource === 'default' ? '200 kg verim varsayımı · ' : ''}{decision.short}</small></>
         ) : walnut?.status === 'young' ? (
           <><strong>{walnut.season}: ağaç başına {walnut.minG}–{walnut.maxG} g azot</strong><small>{decision.short}</small></>
+        ) : regional?.headline ? (
+          <><strong>{regional.headline}</strong><small>{regional.assumption ? `${regional.assumption} · ` : ''}{decision.short}</small></>
         ) : <strong>{decision.short}</strong>}</span>
         <ChevronRight className={open ? 'is-open' : ''} size={17} />
       </button>
@@ -105,6 +123,7 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
         <section className={`tp-spray-detail is-${decision.tone === 'act' ? 'watch' : decision.tone}`} style={{ gridColumn: '1 / -1' }}>
           {almond ? <AlmondNitrogenResult key={String(fieldId)} result={almond} area={num(field?.area)} yieldInput={yieldInput} onYieldChange={saveYield} onEditProfile={onEditProfile} /> : null}
           {walnut ? <WalnutNitrogenResult key={String(fieldId)} result={walnut} area={num(field?.area)} yieldKgDa={walnutYield} onYieldChange={changeWalnutYield} onEditProfile={onEditProfile} /> : null}
+          {regional ? <RegionalNitrogenResult key={String(fieldId)} result={regional} pistachioYield={pistachioYield} onYieldChange={(v) => { setPistachioYield(v); savePistachioYield(fieldId, v); }} onEditProfile={onEditProfile} /> : null}
           <p>{decision.text}</p>
           {decision.facts.length ? <dl>{decision.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl> : null}
           <p className="tp-spray-source">Takvim Türkiye ortalamasıdır, bölgeye göre kayar; miktarlar dekar başına kaba değerdir. Kesin doz için toprak analizi ve ziraat mühendisi önerisi gerekir.</p>

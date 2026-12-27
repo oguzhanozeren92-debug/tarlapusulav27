@@ -12,7 +12,7 @@ import {
   type DecisionLike, type ForecastDay, type TodayBrief,
 } from './pusulaTodayBrief';
 import { buildNitrogenBrief } from '../../fertilizer-decision/nitrogenBrief';
-import { readAlmondYield, readWalnutYield } from '../../fertilizer-decision/nitrogenYieldStore';
+import { readAlmondYield, readOrganicMatter, readPistachioYield, readWalnutYield } from '../../fertilizer-decision/nitrogenYieldStore';
 import type { PusulaInsight } from '../../../assets/pusula/PusulaGuide';
 
 const DECISIONS_PREFIX = 'tp_pusula_decisions_v1:';
@@ -28,6 +28,8 @@ type FieldRef = {
   longitude: number | null;
   plantingYear: number | null;
   bearing: boolean | null;
+  city: string | null;
+  irrigation: 'irrigated' | 'rainfed' | 'partial' | null;
 };
 
 const keyOf = (ref: FieldRef) => String(ref.fieldId || ref.fieldName || '').trim();
@@ -85,6 +87,8 @@ const nitrogenOf = (ref: FieldRef) => buildNitrogenBrief({
   crop: ref.crop ?? '', today: new Date(), lat: ref.latitude, lon: ref.longitude,
   plantingYear: ref.plantingYear, bearing: ref.bearing,
   almondYield: readAlmondYield(ref.fieldId), walnutYield: readWalnutYield(ref.fieldId),
+  city: ref.city, irrigation: ref.irrigation,
+  organicMatter: readOrganicMatter(ref.fieldId), pistachioYield: readPistachioYield(ref.fieldId),
 });
 
 type Phrased = { headline?: string; actions?: string[] } | null;

@@ -15,7 +15,7 @@ test('nisanda Elazığ bademi: miktar, varsayım ve dönem', () => {
 test('ceviz, dikim yılı yok, başka ürün', () => {
   assert.match(buildNitrogenBrief({ ...base, crop: 'Ceviz', walnutYield: 700 }).title, /~24, serpmede ~30/);
   assert.match(buildNitrogenBrief({ ...base, plantingYear: null }).action, /Dikim yılını ekle/);
-  assert.equal(buildNitrogenBrief({ ...base, crop: 'Buğday' }), null);
+  assert.equal(buildNitrogenBrief({ ...base, crop: 'Zeytin' }), null);
 });
 test('Pusula özetinde kaybolmaz ve metinde görünür', () => {
   const decisions = [1, 2, 3, 4, 5].map((i) => ({ id: `d${i}`, priority: 90, severity: 'warning', title: `Uyarı ${i}`, detail: 'Ayrıntı.' }));
