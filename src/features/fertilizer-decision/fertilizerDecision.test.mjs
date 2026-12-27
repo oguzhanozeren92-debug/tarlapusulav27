@@ -29,3 +29,8 @@ test('sağanak öncesi bekle', () => {
   const d = buildFertilizerDecision({ ...base, lat: 36.9, lon: 30.7, crop: 'Buğday', month: 3, rain3Mm: 40, heavyRainSoon: true });
   assert.match(d.short, /sağanaktan sonra/);
 });
+test('kuru ayçiçeğinde Mayıs azotu yok, suluda var', () => {
+  const f = { ...base, lat: 41.6, lon: 26.5, crop: 'Ayçiçeği', month: 5 };
+  assert.match(buildFertilizerDecision({ ...f, rainfed: true }).short, /Şu an gübre yok/);
+  assert.match(buildFertilizerDecision(f).short, /Ara çapa azotu/);
+});

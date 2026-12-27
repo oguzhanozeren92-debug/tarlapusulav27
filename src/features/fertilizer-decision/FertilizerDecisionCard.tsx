@@ -99,8 +99,9 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
       phSource: labPh !== null ? 'analiz' : gridPh !== null ? 'tahmin' : null,
       phosphorus: labP,
       hasLabAnalysis: Boolean(latest),
+      rainfed: field?.irrigationStatus === 'rainfed',
     });
-  }, [crop, lat, lon, rain, gridPh, soilAnalyses]);
+  }, [field?.irrigationStatus, crop, lat, lon, rain, gridPh, soilAnalyses]);
 
   if (!crop || field?.demo) return null;
 
@@ -157,10 +158,10 @@ export default function FertilizerDecisionCard({ field, soilAnalyses, onOpenDeta
         <section className={`tp-spray-detail is-${decision.tone === 'act' ? 'watch' : decision.tone}`} style={{ gridColumn: '1 / -1' }}>
           {view ? (
             <>
-              <NitrogenPanel view={view} steps={nitrogenSchedule(crop, Number.isFinite(lat) ? lat : null, Number.isFinite(lon) ? lon : null)} month={now.getMonth() + 1} editor={editor} />
+              <NitrogenPanel view={view} steps={nitrogenSchedule(crop, Number.isFinite(lat) ? lat : null, Number.isFinite(lon) ? lon : null, field?.irrigationStatus === 'rainfed')} month={now.getMonth() + 1} editor={editor} />
               {inPeriod ? <p>{decision.text}</p> : null}
               <details className="tp-n-more">
-                <summary>Nasıl hesaplandı?</summary>
+                <summary>{view.table ? 'Nasıl hesaplandı?' : 'Ayrıntılar'}</summary>
                 <div>
                   {view.details.map((d) => <p key={d}>{d}</p>)}
                   {inPeriod ? null : <p>{decision.text}</p>}

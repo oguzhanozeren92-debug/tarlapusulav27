@@ -23,7 +23,7 @@ export default function NitrogenPanel({ view, steps, month, editor }: {
         </table>
       ) : null}
       {editor}
-      {t && steps.length ? (
+      {steps.length ? (
         <div className="tp-n-when">
           <div className="tp-n-months" aria-hidden="true">
             {LETTERS.map((l, i) => <i key={i} className={`${steps.some((s) => covers(s, i + 1)) ? 'is-on' : ''}${i + 1 === month ? ' is-now' : ''}`}>{l}</i>)}

@@ -18,11 +18,11 @@ export function buildNitrogenBrief(input: {
   const regionalCrop = regionalCropOf(input.crop);
   if (!almondCrop && !regionalCrop && !isWalnut(input.crop)) return null;
   const month = input.today.getMonth() + 1;
-  const timing = nitrogenTiming(input.crop, month, input.lat, input.lon);
+  const timing = nitrogenTiming(input.crop, month, input.lat, input.lon, input.irrigation === 'rainfed');
   // Pusula'da yalnız azot dönemi geldiğinde görünür.
   if (!timing || timing.monthsUntil !== 0) return null;
   const common = { plantingYear: input.plantingYear, year: input.today.getFullYear(), month, bearing: input.bearing };
-  const name = regionalCrop ? { bugday: 'Buğday', uzum: 'Bağ', antep: 'Antep fıstığı', kayisi: 'Kayısı' }[regionalCrop] : almondCrop ? 'Badem' : 'Ceviz';
+  const name = regionalCrop === 'uzum' ? 'Bağ' : regionalCrop === 'antep' ? 'Antep fıstığı' : regionalCrop ? input.crop.trim() : almondCrop ? 'Badem' : 'Ceviz';
   const make = (key: string, title: string, action: string): NitrogenBrief => ({
     id: `nitrogen-${key}`, title, action: `${action} ${PLACE}`, when: `${timing.step}: ${timing.label}`,
   });
@@ -36,7 +36,7 @@ export function buildNitrogenBrief(input: {
       organicMatter: input.organicMatter ?? null, area: null, pistachioYield: input.pistachioYield ?? null,
     });
     if (!g) return null;
-    if (g.brief) return make(`${regionalCrop}-${g.brief.replace(/[^0-9]+/g, '_')}`, `${name} azot zamanı: ${g.brief}`, `${split}${g.assumption ? ` ${g.assumption}yla.` : ''}`);
+    if (g.brief) return make(`${regionalCrop}-${g.brief.replace(/[^0-9]+/g, '_')}`, `${name} azot zamanı: ${g.brief}`, `${g.oneShot ? 'Kuruda tamamını ekimle ver.' : split}${g.assumption ? ` ${g.assumption}yla.` : ''}`);
     if (g.ask === 'year') return askYear();
     if (g.ask === 'pistachio-yield') return make('yield', `${name} azot zamanı: miktarı hesaplayabilirim`, 'Beklediğin verimi gir.');
     return null;

@@ -51,8 +51,41 @@ test('tablo: üre ve tüm tarla', () => {
   assert.deepEqual(t.rows.map((r) => r.values), [['8', '11'], ['17', '24'], ['38', '52'], ['350 kg', '480 kg']]);
 });
 test('her azot döneminin payı ve ayı şeritte var', () => {
-  for (const c of ['Badem', 'Ceviz', 'Buğday', 'Üzüm', 'Antep Fıstığı', 'Kayısı']) {
+  for (const c of ['Badem', 'Ceviz', 'Buğday', 'Üzüm', 'Antep Fıstığı', 'Kayısı', 'Arpa', 'Mısır', 'Pamuk', 'Ayçiçeği', 'Şeker Pancarı', 'Patates', 'Elma', 'Nektarin', 'Domates', 'Zeytin']) {
     const steps = nitrogenSchedule(c, 38.67, 39.22);
     assert.ok(steps.length >= 2 && steps.every((x) => x.share && x.label), c);
   }
+});
+test('yeni ürünler: Elazığ ve örnek bölgeler', () => {
+  const n = (crop, city, irrigation = 'irrigated', o = {}) => run({ crop, city, irrigation, ...o }).headline;
+  assert.match(n('Arpa', 'Elazığ', 'rainfed'), /~7 kg/); assert.match(n('Mısır', 'Elazığ'), /~14 kg/);
+  assert.match(n('Pamuk', 'Şanlıurfa'), /~14 kg/); assert.match(n('Çukurova Pamuğu', 'Adana'), /~16 kg/);
+  assert.match(n('Ayçiçeği', 'Edirne', 'rainfed'), /~8 kg/); assert.match(n('Şeker Pancarı', 'Elazığ'), /~14 kg/);
+  assert.match(n('Patates', 'Niğde'), /~15 kg/); assert.match(n('Elma', 'Elazığ'), /~10 kg/);
+  assert.match(n('Domates', 'Antalya'), /~17 kg/); assert.match(n('Zeytin', 'Gaziantep', 'rainfed'), /~8 kg/);
+});
+test('tabloda yoksa rakam verilmez', () => {
+  for (const o of [{ crop: 'Domates' }, { crop: 'Zeytin', city: 'Aydın' }, { crop: 'Elma', irrigation: 'rainfed' }, { crop: 'Kiraz', city: 'Edirne', irrigation: 'irrigated' },
+    { crop: 'Pamuk', irrigation: 'rainfed' }, { crop: 'Elma', irrigation: 'irrigated', plantingYear: 2024 }]) {
+    const r = run(o); assert.equal(r.headline, null, JSON.stringify(o)); assert.equal(r.brief, null); assert.ok(r.view.message);
+  }
+});
+test('benzer adlı ürünler karışmaz', () => {
+  for (const c of ['Yer Elması', 'Tatlı Patates', 'Şeker Mısırı', 'Pancar', 'Bal Kabağı', 'Karabuğday', 'Arpacık Soğan', 'Frenk Üzümü', 'Nohut', 'Mercimek']) {
+    assert.equal(regionalCropOf(c), null, c); assert.equal(nitrogenSchedule(c, null, null).length, 0, c);
+  }
+});
+test('2. ürün mısır ayrı sütun; yalnız 2. ürün varsa logoda çıkmaz', () => {
+  assert.deepEqual(run({ crop: 'Mısır', city: 'İzmir', irrigation: 'irrigated' }).view.table.columns, ['Sulu', '2. ürün']);
+  const r = run({ crop: 'Mısır', city: 'Şanlıurfa', irrigation: 'irrigated' });
+  assert.match(r.headline, /2\. üründe ~16/); assert.equal(r.brief, null);
+});
+test('kuru ayçiçeği tek seferde, ekimle', () => {
+  const s = nitrogenSchedule('Ayçiçeği', 41.6, 26.5, true);
+  assert.equal(s.length, 1); assert.equal(s[0].share, 'Tamamı');
+  assert.match(run({ crop: 'Ayçiçeği', city: 'Edirne' }).view.tips[0], /tamamını ekimle/);
+});
+test('yaz ürünlerinde sezon Eylülde değişir', () => {
+  assert.match(run({ crop: 'Pamuk', irrigation: 'irrigated', month: 7 }).headline, /^2026/);
+  assert.match(run({ crop: 'Pamuk', irrigation: 'irrigated', month: 10 }).headline, /^2027/);
 });

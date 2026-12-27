@@ -10,13 +10,14 @@ export type FertStep = {
   detail: string; // gübre ve kaba miktar
   share?: string; // yıllık azottaki pay (gübre şeridinde gösterilir)
   short?: string; // şeritteki kısa ad
+  irrigatedOnly?: boolean; // kuruda uygulanmaz (azotun tamamı ekimle verilir)
   spring?: boolean; // bölgeye göre kayan ilkbahar adımı
 };
-export type FertCalendar = { key: string; label: string; match: RegExp; steps: FertStep[]; stopFrom?: number; stopText?: string };
+export type FertCalendar = { key: string; label: string; match: RegExp; not?: RegExp; steps: FertStep[]; stopFrom?: number; stopText?: string };
 
 export const FERT_CALENDARS: FertCalendar[] = [
   {
-    key: 'bugday', label: 'Buğday', match: /buğday|bugday/,
+    key: 'bugday', label: 'Buğday', match: /buğday|bugday/, not: /karabu|kara bu/,
     steps: [
       { from: 10, to: 11, what: 'Taban gübresi (ekimle)', share: 'Taban', short: 'Ekimle', nitrogen: true, detail: 'DAP 15–20 kg/da (fosfor toprak analizine göre).' },
       { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu–sapa kalkma)', share: 'Üst', short: 'Kardeşlenme sonu', nitrogen: true, spring: true, detail: 'Amonyum sülfat 20–25 kg/da ya da üre 10–15 kg/da.' },
@@ -24,10 +25,10 @@ export const FERT_CALENDARS: FertCalendar[] = [
     stopFrom: 5, stopText: 'Başaklanmadan sonra gübre verilmez.',
   },
   {
-    key: 'arpa', label: 'Arpa', match: /arpa/,
+    key: 'arpa', label: 'Arpa', match: /arpa/, not: /arpacık/,
     steps: [
-      { from: 10, to: 11, what: 'Taban gübresi (ekimle)', nitrogen: true, detail: 'DAP 12–15 kg/da (fosfor analize göre).' },
-      { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu)', nitrogen: true, spring: true, detail: 'Amonyum sülfat 15–20 kg/da ya da üre 8–10 kg/da; sezon toplamı N ~6–10 kg/da.' },
+      { from: 10, to: 11, what: 'Taban gübresi (ekimle)', share: 'Taban', short: 'Ekimle', nitrogen: true, detail: 'DAP 12–15 kg/da (fosfor analize göre).' },
+      { from: 2, to: 3, what: 'Üst gübre (kardeşlenme sonu)', share: 'Üst', short: 'Kardeşlenme sonu', nitrogen: true, spring: true, detail: 'Amonyum sülfat 15–20 kg/da ya da üre 8–10 kg/da.' },
     ],
     stopFrom: 5, stopText: 'Başaklanmadan sonra gübre verilmez.',
   },
@@ -60,7 +61,7 @@ export const FERT_CALENDARS: FertCalendar[] = [
     stopFrom: 8, stopText: 'Ağustos’tan sonra gübre verilmez.',
   },
   {
-    key: 'uzum', label: 'Üzüm', match: /üzüm|uzum|bağ|asma/,
+    key: 'uzum', label: 'Üzüm', match: /üzüm|uzum|bağ|asma/, not: /frenk|kabağ/,
     steps: [
       { from: 12, to: 2, what: 'Kış gübrelemesi (azotsuz)', nitrogen: false, detail: 'Ahır gübresi, fosfor ve potasyum (analize göre). Azotlu gübreyi bu dönemde verme.' },
       { from: 3, to: 4, what: 'Göz uyanması azotu', share: '1/2', short: 'Göz uyanması', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
@@ -71,8 +72,8 @@ export const FERT_CALENDARS: FertCalendar[] = [
   {
     key: 'zeytin', label: 'Zeytin', match: /zeytin/,
     steps: [
-      { from: 2, to: 3, what: 'İlkbahar azotu (1. kısım)', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı + potasyum.' },
-      { from: 5, to: 5, what: 'Çiçek öncesi azot (2. kısım)', nitrogen: true, spring: true, detail: 'Kalan azot.' },
+      { from: 2, to: 3, what: 'İlkbahar azotu (1. kısım)', share: '1/2', short: 'İlkbahar', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı + potasyum.' },
+      { from: 5, to: 5, what: 'Çiçek öncesi azot (2. kısım)', share: '1/2', short: 'Çiçek öncesi', nitrogen: true, spring: true, detail: 'Kalan azot.' },
       { from: 10, to: 11, what: 'Sonbahar organik gübre', nitrogen: false, detail: 'İyi yanmış ahır gübresi.' },
     ],
   },
@@ -87,10 +88,10 @@ export const FERT_CALENDARS: FertCalendar[] = [
     stopFrom: 7, stopText: 'Temmuz’dan sonra azot verilmez.',
   },
   {
-    key: 'sert-cekirdek', label: 'Meyve (kiraz, elma, elma…)', match: /kiraz|vişne|visne|elma|armut|şeftali|seftali|erik|ayva/,
+    key: 'sert-cekirdek', label: 'Meyve', match: /kiraz|vişne|visne|elma|armut|şeftali|seftali|nektarin|erik|ayva/, not: /yer elma/,
     steps: [
-      { from: 2, to: 3, what: 'Göz kabarması azotu', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
-      { from: 4, to: 5, what: 'Çiçek sonrası azot', nitrogen: true, spring: true, detail: 'Kalan azot.' },
+      { from: 2, to: 3, what: 'Göz kabarması azotu', share: '1/2', short: 'Göz kabarması', nitrogen: true, spring: true, detail: 'Yıllık azotun ~yarısı.' },
+      { from: 4, to: 5, what: 'Çiçek sonrası azot', share: '1/2', short: 'Çiçek sonrası', nitrogen: true, spring: true, detail: 'Kalan azot.' },
       { from: 10, to: 11, what: 'Sonbahar fosfor–potasyum', nitrogen: false, detail: 'Fosfor, potasyum (analize göre) ve ahır gübresi.' },
     ],
     stopFrom: 7, stopText: 'Temmuz’dan sonra azot verilmez.',
@@ -98,12 +99,54 @@ export const FERT_CALENDARS: FertCalendar[] = [
   {
     key: 'domates', label: 'Domates', match: /domates/,
     steps: [
-      { from: 4, to: 5, what: 'Dikim öncesi taban gübresi', nitrogen: true, spring: true, detail: '15-15-15 ya da DAP (analize göre).' },
-      { from: 5, to: 6, what: 'Dikimden 3–4 hafta sonra azot', nitrogen: true, spring: true, detail: 'Azotlu gübre, sulamayla.' },
+      { from: 4, to: 5, what: 'Dikim öncesi taban gübresi', share: 'Taban', short: 'Dikimle', nitrogen: true, spring: true, detail: '15-15-15 ya da DAP (analize göre).' },
+      { from: 5, to: 6, what: 'Dikimden 3–4 hafta sonra azot', share: 'Üst', short: '3–4 hafta sonra', nitrogen: true, spring: true, detail: 'Azotlu gübre, sulamayla.' },
       { from: 6, to: 8, what: 'Meyve tutumundan sonra', nitrogen: false, detail: 'Potasyum ağırlıklı gübre, sulamayla.' },
     ],
   },
+  // Aşağıdaki beş ürünün zamanları yetiştiricilik rehberlerinden (Bakanlık patates broşürü, Trakya ve Pamuk Araştırma, ziraat odaları, şeker fabrikaları).
+  {
+    key: 'misir', label: 'Mısır', match: /mısır|misir/, not: /şeker m|seker m/,
+    steps: [
+      { from: 4, to: 5, what: 'Ekimle taban azotu (1. kısım)', share: '1/2', short: 'Ekimle', nitrogen: true, detail: 'Yıllık azotun yarısı ve fosforun tamamı ekimle.' },
+      { from: 6, to: 6, what: 'Üst gübre (2. kısım)', share: '1/2', short: 'Bitki 40–50 cm', nitrogen: true, detail: 'Kalan yarısı, bitki 40–50 cm (8–10 yaprak) olunca sıra arasına verip toprağa karıştır.' },
+    ],
+  },
+  {
+    key: 'pamuk', label: 'Pamuk', match: /pamu/,
+    steps: [
+      { from: 4, to: 5, what: 'Ekimle taban azotu (1. kısım)', share: '1/2', short: 'Ekimle', nitrogen: true, detail: 'Yıllık azotun yarısı ve fosforun tamamı ekimle.' },
+      { from: 6, to: 7, what: 'İlk su öncesi azot (2. kısım)', share: '1/2', short: 'İlk sudan önce', nitrogen: true, detail: 'Kalan yarısı, çiçeklenme başlangıcında ve ilk sudan önce.' },
+    ],
+  },
+  {
+    key: 'aycicegi', label: 'Ayçiçeği', match: /ayçiçe|aycice/,
+    steps: [
+      { from: 3, to: 4, what: 'Ekimle taban azotu', share: '1/2', short: 'Ekimle', nitrogen: true, spring: true, detail: 'Suluda yıllık azotun yarısı, kuruda tamamı ekimle.' },
+      { from: 5, to: 5, what: 'Ara çapa azotu (2. kısım)', share: '1/2', short: 'Bitki 25–30 cm', nitrogen: true, spring: true, irrigatedOnly: true, detail: 'Suluda kalan yarısı, bitki 25–30 cm olunca ara çapayla.' },
+    ],
+  },
+  {
+    key: 'seker-pancari', label: 'Şeker pancarı', match: /şeker pancar|seker pancar/,
+    steps: [
+      { from: 3, to: 4, what: 'Ekim öncesi azot (1. kısım)', share: '2/3', short: 'Ekim öncesi', nitrogen: true, spring: true, detail: 'Yıllık azotun üçte ikisi, tohum yatağı hazırlığında.' },
+      { from: 5, to: 5, what: 'Çapa azotu (2. kısım)', share: '1/3', short: 'Son çapadan önce', nitrogen: true, spring: true, detail: 'Kalan üçte biri, son çapadan önce ve en geç Haziran ortasında.' },
+    ],
+    stopFrom: 7, stopText: 'Haziran ortasından sonra azot verilmez; şeker oranını düşürür.',
+  },
+  {
+    key: 'patates', label: 'Patates', match: /patates/, not: /tatlı/,
+    steps: [
+      { from: 4, to: 5, what: 'Dikimle azot (1. kısım)', share: '1/2', short: 'Dikimle', nitrogen: true, detail: 'Yıllık azotun yarısı dikimle birlikte.' },
+      { from: 6, to: 6, what: 'Boğaz doldurma azotu (2. kısım)', share: '1/2', short: 'Boğaz doldurma', nitrogen: true, detail: 'Kalan yarısı, çıkıştan 3–4 hafta sonra boğaz doldururken.' },
+    ],
+  },
 ];
+
+const findCalendar = (cropName: string) => {
+  const crop = cropName.toLocaleLowerCase('tr-TR');
+  return FERT_CALENDARS.find((c) => c.match.test(crop) && !c.not?.test(crop));
+};
 
 const inRange = (m: number, from: number, to: number) => (from <= to ? m >= from && m <= to : m >= from || m <= to);
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -116,11 +159,11 @@ export function regionShift(lat: number | null, lon: number | null) {
 }
 
 /** Ürünün şu anki ya da sıradaki azot dönemi (azot içermeyen adımlar atlanır). */
-export function nitrogenTiming(cropName: string, month: number, lat: number | null, lon: number | null) {
-  const cal = FERT_CALENDARS.find((c) => c.match.test(cropName.toLocaleLowerCase('tr-TR')));
+export function nitrogenTiming(cropName: string, month: number, lat: number | null, lon: number | null, rainfed = false) {
+  const cal = findCalendar(cropName);
   if (!cal) return null;
   const shift = regionShift(lat, lon);
-  const steps = cal.steps.filter((s) => s.nitrogen).map((s) => {
+  const steps = cal.steps.filter((s) => s.nitrogen && !(rainfed && s.irrigatedOnly)).map((s) => {
     const from = s.spring ? shiftMonth(s.from, shift) : s.from;
     const to = s.spring ? shiftMonth(s.to, shift) : s.to;
     return { step: s.what, label: from === to ? MONTHS[from - 1] : `${MONTHS[from - 1]}–${MONTHS[to - 1]}`, monthsUntil: inRange(month, from, to) ? 0 : (from - month + 12) % 12 };
@@ -129,13 +172,14 @@ export function nitrogenTiming(cropName: string, month: number, lat: number | nu
 }
 
 /** Yıllık azotun aylara dağılımı (gübre şeridi için). */
-export function nitrogenSchedule(cropName: string, lat: number | null, lon: number | null) {
-  const cal = FERT_CALENDARS.find((c) => c.match.test(cropName.toLocaleLowerCase('tr-TR')));
+export function nitrogenSchedule(cropName: string, lat: number | null, lon: number | null, rainfed = false) {
+  const cal = findCalendar(cropName);
+  const whole = rainfed && (cal?.steps.some((s) => s.irrigatedOnly) ?? false);
   const shift = regionShift(lat, lon);
-  return (cal?.steps ?? []).filter((s) => s.nitrogen).map((s) => {
+  return (cal?.steps ?? []).filter((s) => s.nitrogen && !(rainfed && s.irrigatedOnly)).map((s) => {
     const from = s.spring ? shiftMonth(s.from, shift) : s.from;
     const to = s.spring ? shiftMonth(s.to, shift) : s.to;
-    return { from, to, share: s.share ?? '', name: s.short ?? s.what, label: from === to ? MONTHS[from - 1] : `${MONTHS[from - 1]}–${MONTHS[to - 1]}` };
+    return { from, to, share: whole ? 'Tamamı' : s.share ?? '', name: s.short ?? s.what, label: from === to ? MONTHS[from - 1] : `${MONTHS[from - 1]}–${MONTHS[to - 1]}` };
   });
 }
 
@@ -152,15 +196,15 @@ export function buildFertilizerDecision(input: {
   phSource: 'analiz' | 'tahmin' | null;
   phosphorus: number | null; // analizden, ppm (Olsen)
   hasLabAnalysis: boolean;
+  rainfed?: boolean;
 }): FertDecision {
-  const crop = input.crop.toLocaleLowerCase('tr-TR');
-  const cal = FERT_CALENDARS.find((c) => c.match.test(crop));
+  const cal = findCalendar(input.crop);
   const facts: FertDecision['facts'] = [];
   if (!cal) {
     return { tone: 'info', short: 'Bu ürün için gübre takvimi henüz yok', text: `${input.crop} için gübre takvimi eklenmedi. Toprak analizine göre uzman önerisi al.`, facts };
   }
   const shift = regionShift(input.lat, input.lon);
-  const steps = cal.steps.map((s) => (s.spring && shift ? { ...s, from: shiftMonth(s.from, shift), to: shiftMonth(s.to, shift) } : s));
+  const steps = cal.steps.filter((s) => !(input.rainfed && s.irrigatedOnly)).map((s) => (s.spring && shift ? { ...s, from: shiftMonth(s.from, shift), to: shiftMonth(s.to, shift) } : s));
   const active = steps.find((s) => inRange(input.month, s.from, s.to)) ?? null;
   const next = active ? null : [...steps].sort((a, b) => ((a.from - input.month + 12) % 12) - ((b.from - input.month + 12) % 12))[0];
 
