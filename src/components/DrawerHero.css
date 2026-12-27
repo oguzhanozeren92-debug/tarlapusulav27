@@ -1,12 +1,10 @@
 /* Genel temadaki "menü düğmesi" ve metin rengi kurallarını aşmak için seçiciler bilerek uzundur. */
 html body .tp-premium-drawer .tp-dh {
   position: relative; isolation: isolate; flex: 0 0 auto; display: grid; gap: 16px; overflow: hidden;
-  margin: -16px -18px 14px; padding: 14px 18px 18px; border-bottom: 1px solid rgba(255, 255, 255, .12); background: #050607; color: #fff;
+  margin: -16px -18px 14px; padding: 14px 18px 18px; border-bottom: 1px solid rgba(255, 255, 255, .12); background: #000; color: #fff;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-.tp-dh-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.tp-dh-sat { animation: tpDhSat 7s ease-in-out infinite alternate; }
-@keyframes tpDhSat { from { opacity: .55; } to { opacity: 1; } }
+.tp-dh-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: right top; pointer-events: none; }
 .tp-dh-bar { display: flex; align-items: center; justify-content: space-between; }
 html body .tp-premium-drawer .tp-dh .tp-dh-word { color: #fff !important; font-size: 15px; font-weight: 750; letter-spacing: -.01em; }
 html body .tp-premium-drawer .tp-dh .tp-dh-x:not(#_) {
@@ -14,13 +12,13 @@ html body .tp-premium-drawer .tp-dh .tp-dh-x:not(#_) {
   background: rgba(10, 12, 14, .55) !important; color: #fff !important; box-shadow: none !important; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .tp-dh-x::after { content: ''; position: absolute; inset: -6px; } /* 48 px dokunma alanı */
-.tp-dh-who { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; }
+.tp-dh-who { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 38px; }
 .tp-dh-who img { display: block; width: 64px; height: 64px; animation: tpDhIn .5s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes tpDhIn { from { opacity: 0; transform: rotate(-14deg) scale(.9); } }
 html body .tp-premium-drawer .tp-dh .tp-dh-who small { display: block; color: #c3cad1 !important; font-size: 13px; font-weight: 550; }
 html body .tp-premium-drawer .tp-dh .tp-dh-who strong {
   display: -webkit-box; overflow: hidden; margin-top: 2px; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  color: #fff !important; font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere;
+  color: #fff !important; font-size: 22px; text-shadow: 0 1px 10px #000, 0 0 3px #000c !important; font-weight: 800; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere;
 }
 html body .tp-premium-drawer .tp-dh .tp-dh-points:not(#_) {
   display: grid; gap: 11px; width: 100%; margin: 0; padding: 13px 14px; border: 1px solid rgba(255, 255, 255, .18) !important; border-radius: 18px; background: #14181b !important; color: #fff !important;
@@ -41,4 +39,4 @@ html body .tp-premium-drawer .tp-dh .tp-dh-points:not(#_) .tp-dh-star svg { colo
 .tp-dh-steps s { display: block; height: 100%; border-radius: 9px; background: #fff; }
 .tp-dh-hint { font-size: 12px; font-weight: 550; opacity: .8; }
 @media (max-width: 520px) { html body .tp-premium-drawer .tp-dh { margin: -13px -14px 12px; padding: 12px 14px 16px; } }
-@media (prefers-reduced-motion: reduce) { .tp-dh-sat, .tp-dh-who img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-dh-who img { animation: none; } }
