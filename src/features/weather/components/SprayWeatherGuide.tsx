@@ -1,4 +1,5 @@
 // İlaçlama saati penceresi: sonuç → saat saat neden → günün koşulları → sonraki günler.
+import { DELTA_T_IDEAL_MAX, DELTA_T_LIMIT, deltaT } from '../../spray-decision/deltaT';
 import { useState } from 'react';
 import { CalendarPlus, Check, CloudRain, Droplets, Hourglass, RefreshCw, Snowflake, Sun, ThermometerSun, TriangleAlert, Wind, X, type LucideIcon } from 'lucide-react';
 import type { WeatherForecastDay } from '../../../types';
@@ -42,12 +43,12 @@ export default function SprayWeatherGuide({ fieldName, forecast, hourly, onRefre
   };
   const span = (r: { min: number; max: number }) => (r.min === r.max ? `${r.min}` : `${r.min} – ${r.max}`);
   const wind = range((h) => h.windKmh); const gust = range((h) => h.gustKmh); const temp = range((h) => h.temperatureC);
-  const wet = range((h) => h.humidity); const rain = range((h) => h.rainChance);
+  const dry = Math.max(-1, ...(day?.hours ?? []).map((h) => deltaT(h.temperatureC, h.humidity) ?? -1)); const rain = range((h) => h.rainChance);
   const limits: Limit[] = [
     wind && { key: 'wind', icon: Wind, label: 'Rüzgâr', value: `${span(wind)} km/sa`, want: '5–15 olmalı', ok: wind.min >= 5 && wind.max <= 15 },
     gust && { key: 'gust', icon: Wind, label: 'Ani rüzgâr', value: `en çok ${gust.max} km/sa`, want: 'En çok 20', ok: gust.max <= 20 },
     temp && { key: 'temp', icon: ThermometerSun, label: 'Sıcaklık', value: `${span(temp)}°C`, want: '10–28 olmalı', ok: temp.min >= 10 && temp.max <= 28 },
-    wet && { key: 'wet', icon: Droplets, label: 'Nem', value: `en az %${wet.min}`, want: 'En az %40', ok: wet.min >= 40 },
+    dry >= 0 && { key: 'dry', icon: Droplets, label: 'Damla kuruması', value: dry > DELTA_T_LIMIT ? 'Hava çok kuru' : dry > DELTA_T_IDEAL_MAX ? 'Çabuk kurur' : 'Sorun yok', want: `Delta T ${Math.round(dry)}, en çok ${DELTA_T_LIMIT}`, ok: dry <= DELTA_T_LIMIT },
     rain && { key: 'rain', icon: CloudRain, label: 'Yağış ihtimali', value: `en çok %${rain.max}`, want: '%25 altı olmalı', ok: rain.max < 25 },
   ].filter((x): x is Limit => Boolean(x));
 

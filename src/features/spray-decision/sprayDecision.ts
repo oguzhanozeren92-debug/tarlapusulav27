@@ -3,6 +3,7 @@
 // Not: Takvim (Bakanlık Zirai Mücadele Teknik Talimatları) "ne zaman izle, eşik ne" der; ilaç adı ve
 // doz yoktur. Karar da "önce say/izle, eşik aşılırsa ilaçla" mantığıyla kurulur, reçete yerine geçmez.
 import type { PestEntry } from '../pest-calendar/data/pestCalendar';
+import { DELTA_T_IDEAL_MAX, DELTA_T_LIMIT, deltaT } from './deltaT';
 
 export type SprayHourIn = {
   time: string; // yerel ISO, ör. 2026-12-09T07:00
@@ -11,12 +12,13 @@ export type SprayHourIn = {
   rainChance: number | null;
   rainMm: number | null;
   tempC: number | null;
+  humidity?: number | null;
   isDay: boolean | null;
 };
 
-export type SprayWindow = { from: string; to: string; maxWind: number };
+export type SprayWindow = { from: string; to: string; maxWind: number; maxDeltaT: number | null };
 
-/** Ard arda en az 2 saat: rüzgâr ≤ 12 km/sa, hamle ≤ 20, yağış yok (ve sonraki 2 saat de kuru), 5–28 °C, gündüz. */
+/** Ard arda en az 2 saat: rüzgâr ≤ 12 km/sa, hamle ≤ 20, yağış yok (ve sonraki 2 saat de kuru), 5–28 °C, Delta T ≤ 10, gündüz. */
 export function findSprayWindows(hours: SprayHourIn[]): SprayWindow[] {
   const ok = (h: SprayHourIn, i: number) => {
     if (h.isDay === false) return false;
@@ -24,6 +26,7 @@ export function findSprayWindows(hours: SprayHourIn[]): SprayWindow[] {
     if ((h.gustKmh ?? 0) > 20) return false;
     if ((h.rainChance ?? 0) > 30 || (h.rainMm ?? 0) > 0.1) return false;
     if (h.tempC === null || h.tempC < 5 || h.tempC > 28) return false;
+    if ((deltaT(h.tempC, h.humidity) ?? 0) > DELTA_T_LIMIT) return false;
     const after = hours.slice(i + 1, i + 3);
     return after.every((a) => (a.rainMm ?? 0) <= 0.2 && (a.rainChance ?? 0) <= 50);
   };
@@ -32,8 +35,9 @@ export function findSprayWindows(hours: SprayHourIn[]): SprayWindow[] {
   let len = 0;
   hours.forEach((h, i) => {
     if (ok(h, i)) {
-      if (cur && len > 0) { cur.to = h.time; cur.maxWind = Math.max(cur.maxWind, h.windKmh ?? 0); len++; }
-      else { cur = { from: h.time, to: h.time, maxWind: h.windKmh ?? 0 }; len = 1; }
+      const dt = deltaT(h.tempC, h.humidity);
+      if (cur && len > 0) { cur.to = h.time; cur.maxWind = Math.max(cur.maxWind, h.windKmh ?? 0); if (dt !== null) cur.maxDeltaT = Math.max(cur.maxDeltaT ?? 0, dt); len++; }
+      else { cur = { from: h.time, to: h.time, maxWind: h.windKmh ?? 0, maxDeltaT: dt }; len = 1; }
     } else {
       if (cur && len >= 2) out.push(cur);
       cur = null; len = 0;
@@ -105,7 +109,12 @@ export function buildSprayDecision(input: {
     value: !input.hours ? 'Tahmin okunuyor…' : window ? `${dayHourLabel(window.from, now)}–${window.to.slice(11, 16)} · rüzgâr ≤ ${Math.round(window.maxWind)} km/sa` : 'Uygun pencere yok',
   });
 
-  const windowText = window ? `Uygun hava: ${dayHourLabel(window.from, now)}–${window.to.slice(11, 16)}.` : 'Önümüzdeki 48 saatte rüzgâr ya da yağış nedeniyle uygun ilaçlama saati görünmüyor.';
+  if (window && window.maxDeltaT !== null) facts.push({
+    label: 'Damla kuruması',
+    value: window.maxDeltaT > DELTA_T_IDEAL_MAX ? 'Hava kuru, damla çabuk kurur' : 'Sorun yok',
+  });
+
+  const windowText = window ? `Uygun hava: ${dayHourLabel(window.from, now)}–${window.to.slice(11, 16)}.` : 'Önümüzdeki 48 saatte rüzgâr, yağış ya da kuru hava nedeniyle uygun ilaçlama saati görünmüyor.';
 
   if (!input.calendarName) {
     return { tone: 'info', short: 'Bu ürün için takvim yok · hava penceresi var', text: `${input.crop} için resmî izleme takvimi bulunmuyor. ${windowText}`, facts, pests, window };

@@ -1,3 +1,5 @@
+import { DELTA_T_LIMIT, deltaT } from '../../spray-decision/deltaT';
+
 export type SprayHour = {
   time: number;
   windKmh: number | null;
@@ -125,7 +127,7 @@ export function screenedHour(hour: SprayHour, following: SprayHour[]): boolean {
   // İhtiyatlı meteorolojik ön eleme: ürün etiketi ve parsel ölçümü bu eşiklerden üstündür.
   if (hour.windKmh < 5 || hour.windKmh > 15 || hour.gustKmh > 20 ||
       hour.rainChance >= 25 || hour.rainMm >= 0.2 ||
-      hour.temperatureC < 10 || hour.temperatureC > 28 || hour.humidity < 40) return false;
+      hour.temperatureC < 10 || hour.temperatureC > 28 || (deltaT(hour.temperatureC, hour.humidity) ?? 0) > DELTA_T_LIMIT) return false;
 
   return following.every((next, index) => next.time === hour.time + (index + 1) * 3600000 &&
     next.rainChance !== null && next.rainChance < 45 && next.rainMm !== null && next.rainMm < 0.2);
@@ -142,7 +144,7 @@ function blockingCondition(hour: SprayHour): string | null {
   if (hour.rainChance >= 25) return `Yağış olasılığı %${Math.round(hour.rainChance)}`;
   if (hour.rainMm >= 0.2) return `Yağış ${hour.rainMm.toFixed(1)} mm`;
   if (hour.temperatureC < 10 || hour.temperatureC > 28) return `Sıcaklık ${Math.round(hour.temperatureC)}°C`;
-  if (hour.humidity < 40) return `Nem %${Math.round(hour.humidity)}`;
+  if ((deltaT(hour.temperatureC, hour.humidity) ?? 0) > DELTA_T_LIMIT) return `Hava çok kuru (nem %${Math.round(hour.humidity)}); damla yere inmeden kurur`;
   return null;
 }
 

@@ -1,3 +1,4 @@
+import { DELTA_T_LIMIT, deltaT } from '../../spray-decision/deltaT';
 // Hava ekranının tek bakışta okunan özeti. Yalnız gerçek tahmin değerlerini kullanır; eksik veri uydurulmaz.
 import type { WeatherForecastDay } from '../../../types';
 import {
@@ -65,7 +66,7 @@ export function dayName(date: string, today: string): string {
 export type SprayBlock = 'missing' | 'rain' | 'wind' | 'cold' | 'hot' | 'dry' | 'calm' | 'rainSoon' | 'short';
 const BLOCK_TEXT: Record<SprayBlock, string> = {
   missing: 'Saatlik veri eksik', rain: 'Yağış ihtimali var', wind: 'Rüzgâr sert', cold: 'Hava soğuk, 10°C altı', hot: 'Hava sıcak, 28°C üstü',
-  dry: 'Nem düşük', calm: 'Rüzgâr çok hafif, ilaç asılı kalır', rainSoon: 'Ardından yağış geliyor', short: 'Uygun saatler çok kısa',
+  dry: 'Hava çok kuru, damla kurur', calm: 'Rüzgâr çok hafif, ilaç asılı kalır', rainSoon: 'Ardından yağış geliyor', short: 'Uygun saatler çok kısa',
 };
 
 function ownBlock(h: SprayHour): SprayBlock | null {
@@ -74,7 +75,7 @@ function ownBlock(h: SprayHour): SprayBlock | null {
   if (h.windKmh > 15 || h.gustKmh > 20) return 'wind';
   if (h.temperatureC < 10) return 'cold';
   if (h.temperatureC > 28) return 'hot';
-  if (h.humidity < 40) return 'dry';
+  if ((deltaT(h.temperatureC, h.humidity) ?? 0) > DELTA_T_LIMIT) return 'dry';
   if (h.windKmh < 5) return 'calm';
   return null;
 }

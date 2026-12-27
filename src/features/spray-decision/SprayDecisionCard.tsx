@@ -48,7 +48,7 @@ export default function SprayDecisionCard({ field, perennial, stageKey, stageLab
         const now = Date.now() - 3600_000;
         setHours(data.hours.filter((h) => h.time >= now).slice(0, 48).map((h) => ({
           time: localIso(h.time), windKmh: h.windKmh, gustKmh: h.gustKmh, rainChance: h.rainChance,
-          rainMm: h.rainMm, tempC: h.temperatureC, isDay: h.isDay,
+          rainMm: h.rainMm, tempC: h.temperatureC, humidity: h.humidity, isDay: h.isDay,
         })));
       })
       .catch(() => { if (alive) setHours([]); });
