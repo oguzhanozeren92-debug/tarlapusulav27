@@ -1,6 +1,6 @@
 import { withSatelliteCache, HOUR } from './cache.ts';
 import { copernicusToken } from './env.ts';
-import { handleSpaceAction, handleSpaceCron } from './spaceLayers.ts';
+import { handleSpaceAction, handleSpaceCron, storedSeries } from './spaceLayers.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -91,7 +91,17 @@ const __handler = async (req: Request): Promise<Response> => {
     if ((body as any)?.action) return await handleSpaceAction(req, body as Record<string, unknown>);
     const geometry = normalizeGeometry(body.geometry);
     if (!geometry) return jsonResponse({ success: false, error: 'invalid_geometry', message: 'NDVI zaman serisi için geçerli Polygon/MultiPolygon parsel geometrisi gerekli.' }, 400);
-    const daysBack = clamp(Number(body.daysBack ?? 90), 14, 180); const maxCloudCoverage = clamp(Number(body.maxCloudCoverage ?? 35), 0, 100); const period = buildPeriod(daysBack); const token = await copernicusToken(); const raw = await fetchStatistics(token, geometry, period, maxCloudCoverage); const points = extractPoints(raw); const trend = calculateTrend(points);
+    const daysBack = clamp(Number(body.daysBack ?? 90), 14, 180); const maxCloudCoverage = clamp(Number(body.maxCloudCoverage ?? 35), 0, 100); const period = buildPeriod(daysBack);
+    // Kayıtlı tarla: ücretsiz arşivden bir kez ölçülüp saklanan seri. Copernicus yalnız bu yol veremezse.
+    const stored = await storedSeries(req, geometry.geometry).catch((error) => { console.warn('[history] seri', error); return null; });
+    if (stored && (stored.points.length || !stored.more)) {
+      const own = stored.points.filter((p) => p.date >= period.from.slice(0, 10)); const ownTrend = calculateTrend(own);
+      return jsonResponse({
+        success: true, source: 'Sentinel-2 L2A · AWS açık arşivi', period, points: own, trend: ownTrend, more: stored.more, noStore: true, generatedAt: new Date().toISOString(),
+        message: !own.length ? 'Seçilen dönemde kullanılabilir bulutsuz NDVI gözlemi bulunamadı.' : ownTrend.quality === 'insufficient' ? 'NDVI gözlemi var ancak trend yönü için veri henüz yetersiz.' : null,
+      });
+    }
+    const token = await copernicusToken(); const raw = await fetchStatistics(token, geometry, period, maxCloudCoverage); const points = extractPoints(raw); const trend = calculateTrend(points);
     let message: string | null = null; if (!points.length) message = 'Seçilen dönemde kullanılabilir bulutsuz NDVI gözlemi bulunamadı.'; else if (trend.quality === 'insufficient') message = 'NDVI gözlemi var ancak trend yönü için veri henüz yetersiz.';
     return jsonResponse({ success: true, source: 'Copernicus Data Space · Sentinel-2 L2A', period, points, trend, generatedAt: new Date().toISOString(), message });
   } catch (error) { console.error('satellite-ndvi-timeseries:', error); return jsonResponse({ success: false, error: 'ndvi_timeseries_error', message: error instanceof Error ? error.message : 'NDVI zaman serisi sırasında teknik hata oluştu.' }, 200); }

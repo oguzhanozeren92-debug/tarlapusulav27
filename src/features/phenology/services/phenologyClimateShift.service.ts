@@ -255,7 +255,24 @@ function normalizeCurrentDate(
  * bir gerçeklik üretmez. Termal çıktı yine yalnız iklim kaydırma sinyalidir;
  * BBCH/gelişim evresi bu servis tarafından uydurulmaz.
  */
+const CLIMATE_KEEP_MS = 6 * 3_600_000;
+const climateJobs = new Map<string, { at: number; job: Promise<PhenologyClimateShiftResult> }>();
+
+/** Isı takvimi günde bir değişir: aynı tarla ve gün için 6 saat boyunca bir kez sorulur. */
 export async function fetchPhenologyClimateShift(
+  field: any,
+  options?: { currentDate?: string | Date | null },
+): Promise<PhenologyClimateShiftResult> {
+  const key = `${fieldId(field)}|${normalizeCurrentDate(options?.currentDate) ?? new Date().toDateString()}|${String(field?.crop ?? '')}`;
+  const known = climateJobs.get(key);
+  if (known && Date.now() - known.at < CLIMATE_KEEP_MS) return known.job;
+  const job = requestPhenologyClimateShift(field, options);
+  climateJobs.set(key, { at: Date.now(), job });
+  void job.catch(() => { climateJobs.delete(key); });
+  return job;
+}
+
+async function requestPhenologyClimateShift(
   field: any,
   options?: {
     currentDate?:

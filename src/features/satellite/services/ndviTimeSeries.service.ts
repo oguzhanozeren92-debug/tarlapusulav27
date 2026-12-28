@@ -1,5 +1,6 @@
 import { supabase } from '../../../supabaseClient';
-import { isSatelliteServiceBusy } from '../../../services/satelliteServiceStatus';
+import { trendOf } from '../../../lib/ndviTrend';
+import { seriesKey, sharedSeries } from './ndviSeriesStore';
 
 import type {
   NdviTimeSeriesPoint,
@@ -10,6 +11,9 @@ import type {
 
 const DEFAULT_DAYS_BACK = 90;
 const DEFAULT_MAX_CLOUD_COVERAGE = 35;
+const FULL_DAYS = 180;
+/** Sunucu yeni bir tarlanın geçmişini parça parça ölçer; en çok bu kadar kez sorulur. */
+const MAX_ROUNDS = 16;
 
 function numberOrNull(value: unknown): number | null {
   if (
@@ -178,7 +182,46 @@ function normalizeTrend(
   };
 }
 
+/** İstenen döneme ait bölüm; yön aynı kuralla o bölümden hesaplanır. */
+export function cutSeries(full: NdviTimeSeriesResult, daysBack: number, now = Date.now()): NdviTimeSeriesResult {
+  const from = new Date(now - daysBack * 86_400_000).toISOString().slice(0, 10);
+  const points = full.points.filter((point) => point.date >= from);
+  const trend = trendOf(points);
+  return {
+    ...full,
+    points,
+    trend,
+    period: { from: `${from}T00:00:00Z`, to: full.period?.to ?? new Date(now).toISOString() },
+    message: !points.length
+      ? 'Seçilen dönemde kullanılabilir bulutsuz NDVI gözlemi bulunamadı.'
+      : trend.quality === 'insufficient'
+        ? 'NDVI gözlemi var ancak güvenilir trend yönü için veri yetersiz.'
+        : undefined,
+  };
+}
+
+/** Hep 180 gün istenir ve saklanır; ekranlar kendi dönemini bu tek cevaptan alır. */
 export async function fetchFieldNdviTimeSeries(
+  geometry: any,
+  options?: {
+    daysBack?: number;
+    maxCloudCoverage?: number;
+  },
+): Promise<NdviTimeSeriesResult> {
+  const parcelGeometry = normalizeParcelGeometry(geometry);
+  if (!parcelGeometry) {
+    throw new Error('NDVI zaman serisi için gerçek Polygon/MultiPolygon parsel geometrisi bulunamadı.');
+  }
+  const asked = Number(options?.daysBack ?? DEFAULT_DAYS_BACK);
+  const daysBack = Math.max(14, Math.min(FULL_DAYS, Number.isFinite(asked) ? asked : DEFAULT_DAYS_BACK));
+  const full = await sharedSeries(
+    seriesKey(parcelGeometry),
+    () => requestNdviTimeSeries(parcelGeometry, { daysBack: FULL_DAYS, maxCloudCoverage: options?.maxCloudCoverage }),
+  );
+  return cutSeries(full, daysBack);
+}
+
+async function requestNdviTimeSeries(
   geometry: any,
   options?: {
     daysBack?: number;
@@ -228,24 +271,18 @@ export async function fetchFieldNdviTimeSeries(
       ),
     );
 
-  const {
-    data,
-    error,
-  } =
-    // Kota az önce dolu çıktıysa sunucu beklenmez, aşağıdaki açık arşiv kullanılır.
-    isSatelliteServiceBusy()
-      ? { data: null as any, error: new Error('Uydu servisi şu an yoğun, biraz sonra tekrar dene.') }
-      : await supabase.functions.invoke(
-      'satellite-ndvi-timeseries',
-      {
-        body: {
-          geometry:
-            parcelGeometry,
-          daysBack,
-          maxCloudCoverage,
-        },
-      },
-    );
+  let data: any = null;
+  let error: any = null;
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    const answer = await supabase.functions.invoke('satellite-ndvi-timeseries', {
+      body: { geometry: parcelGeometry, daysBack, maxCloudCoverage },
+    });
+    // Ara turda bağlantı koparsa o ana kadar ölçülen günler kullanılır.
+    if (data?.success && (answer.error || !answer.data?.success)) break;
+    data = answer.data;
+    error = answer.error;
+    if (error || !data?.success || data.more !== true) break;
+  }
 
   if (error || !data?.success) {
     // Copernicus kotası doluyken aynı uydunun açık arşivinden birkaç kare okunur.

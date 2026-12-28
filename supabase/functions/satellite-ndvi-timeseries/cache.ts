@@ -181,7 +181,8 @@ export function withSatelliteCache(
     const ok = out.status === 200 && parsed && parsed.success !== false && parsed.blocked !== true;
 
     if (ok && !out.quotaHit) {
-      await writeCache(key, slug, userId, parsed, ttlSeconds(body));
+      // noStore: kendi kalıcı kaydı olan yanıt burada ikinci kez saklanmaz.
+      if (!parsed.noStore) await writeCache(key, slug, userId, parsed, ttlSeconds(body));
       return raw(out);
     }
 

@@ -527,7 +527,22 @@ function cachedFieldObservationMatches(
     fieldObservationSignature(current);
 }
 
+const snapshotJobs = new Map<string, Promise<FieldPhenologySnapshot>>();
+
+/** Aynı tarla için aynı anda gelen istekler tek hesabı paylaşır. */
 export async function getFieldPhenologySnapshot(
+  field: any,
+  options?: { forceRefresh?: boolean; cacheMs?: number; currentDate?: string | Date | null },
+): Promise<FieldPhenologySnapshot> {
+  const key = `${fieldKey(field)}|${options?.forceRefresh ? 'yeni' : ''}|${String(options?.currentDate ?? '')}`;
+  const known = snapshotJobs.get(key);
+  if (known) return known;
+  const job = buildFieldPhenologySnapshot(field, options).finally(() => { snapshotJobs.delete(key); });
+  snapshotJobs.set(key, job);
+  return job;
+}
+
+async function buildFieldPhenologySnapshot(
   field: any,
   options?: {
     forceRefresh?:

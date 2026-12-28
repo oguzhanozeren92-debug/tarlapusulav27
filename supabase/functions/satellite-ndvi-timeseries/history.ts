@@ -122,7 +122,7 @@ export async function findDates(g: Geometry, old: DateState | null, now = Date.n
   };
 }
 
-export async function historyDates(db: any, field: any, geometry: Geometry) {
+async function dateState(db: any, field: any, geometry: Geometry): Promise<DateState> {
   const key = `${field.id}:${shapeKey(geometry)}`;
   const { data } = await db.from('field_map_layer_cache').select('payload')
     .eq('user_id', field.user_id).eq('field_id', field.id).eq('namespace', LIST_NAMESPACE).eq('cache_key', key).maybeSingle();
@@ -132,7 +132,7 @@ export async function historyDates(db: any, field: any, geometry: Geometry) {
       state = await findDates(geometry, state);
     } catch (error) {
       if (!state) throw error;
-      console.warn('[history] liste', error); return { success: true, dates: state.dates, more: false };
+      console.warn('[history] liste', error); return { ...state, olderFrom: null };
     }
     const now = new Date();
     const { error } = await db.from('field_map_layer_cache').upsert({
@@ -141,7 +141,78 @@ export async function historyDates(db: any, field: any, geometry: Geometry) {
     }, { onConflict: 'user_id,field_id,namespace,cache_key' });
     if (error) console.warn('[history] kayıt', error.message);
   }
+  return state;
+}
+export async function historyDates(db: any, field: any, geometry: Geometry) {
+  const state = await dateState(db, field, geometry);
   return { success: true, dates: state.dates, more: Boolean(state.olderFrom) };
+}
+
+const SERIES_NAMESPACE = 'history-series-v1';
+const SERIES_GAP = 5 * DAY;
+const SERIES_BATCH = 4;
+/** gün → [ortalama, en az, en çok, hücre sayısı, görünen hücre]; ölçülemeyen gün null. */
+type Stats = Record<string, [number, number, number, number, number] | null>;
+
+/** Henüz ölçülmemiş günler, yeniden eskiye. En yeni gün hep dahil; aralarda en az 5 gün olur. */
+export function pendingDays(dates: string[], done: string[]): string[] {
+  const taken = done.map((d) => Date.parse(d)), out: string[] = [];
+  dates.forEach((d, i) => {
+    const t = Date.parse(d);
+    if (done.includes(d) || (i > 0 && taken.some((x) => Math.abs(x - t) < SERIES_GAP))) return;
+    taken.push(t); out.push(d);
+  });
+  return out;
+}
+
+export async function dayStats(g: Geometry, date: string): Promise<Stats[string]> {
+  const scenes = await search(g, date, date, 100);
+  const seen = await Promise.all(scenes.slice(0, 4).map(async (s) => ({ s, ...(await clearShare(s, g)) })));
+  const best = seen.sort((a, b) => b.share - a.share)[0];
+  if (!best?.scl || best.share < 0.1) return null;
+  const { s, grid, scl } = best;
+  const [red, nir] = await Promise.all([readWindow(open, s.red, grid, 10), readWindow(open, s.nir, grid, 10)]);
+  let n = 0, sum = 0, min = 1, max = -1;
+  for (let i = 0; i < grid.mask.length; i++) {
+    if (!grid.mask[i] || BAD_SCL.has(scl[(Math.floor(i / grid.width) >> 1) * (grid.width / 2) + ((i % grid.width) >> 1)])) continue;
+    const R = Math.max(0, red[i] - s.offset), N = Math.max(0, nir[i] - s.offset);
+    if (R + N === 0) continue;
+    const v = (N - R) / (N + R); n++; sum += v; min = Math.min(min, v); max = Math.max(max, v);
+  }
+  const r = (v: number) => Number(v.toFixed(4));
+  return n ? [r(sum / n), r(min), r(max), grid.count, n] : null;
+}
+
+/** 180 günlük NDVI serisi: her gün bir kez ölçülür. `more` doğruysa eski günlerin ölçümü sürüyor. */
+export async function historySeries(db: any, field: any, geometry: Geometry) {
+  const state = await dateState(db, field, geometry);
+  const key = `${field.id}:${shapeKey(geometry)}`;
+  const read = async (): Promise<Stats> => (await db.from('field_map_layer_cache').select('payload')
+    .eq('user_id', field.user_id).eq('field_id', field.id).eq('namespace', SERIES_NAMESPACE).eq('cache_key', key).maybeSingle()).data?.payload?.stats ?? {};
+  let stats = await read();
+  const todo = pendingDays(state.dates, Object.keys(stats)), now = todo.slice(0, SERIES_BATCH);
+  if (now.length) {
+    const made = await Promise.all(now.map((d) => dayStats(geometry, d)));
+    // Aynı anda gelen başka bir isteğin ölçtüğü günler kaybolmasın diye yeniden okunup birleştirilir.
+    stats = { ...(await read()), ...Object.fromEntries(now.map((d, i) => [d, made[i]])) };
+    const oldest = new Date(Date.now() - 190 * DAY).toISOString().slice(0, 10), at = new Date();
+    for (const d of Object.keys(stats)) if (d < oldest) delete stats[d];
+    const { error } = await db.from('field_map_layer_cache').upsert({
+      user_id: field.user_id, field_id: field.id, namespace: SERIES_NAMESPACE, cache_key: key, payload: { stats },
+      saved_at: at.toISOString(), updated_at: at.toISOString(), expires_at: new Date(at.getTime() + 365 * DAY).toISOString(),
+    }, { onConflict: 'user_id,field_id,namespace,cache_key' });
+    if (error) console.warn('[history] seri', error.message);
+  }
+  const points = Object.entries(stats).flatMap(([date, s]) => (s ? [{ date, average: s[0], min: s[1], max: s[2], sampleCount: s[3], noDataCount: s[3] - s[4] }] : []))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return { points, more: Boolean(state.olderFrom) || todo.length > now.length };
+}
+
+/** İstekteki sınır kullanıcının kayıtlı tarlasıysa o tarla (köşeler ~10 cm içinde aynı). */
+export function sameShape(a: any, b: any): boolean {
+  if (!a?.coordinates || !b?.coordinates) return false;
+  const x = (a.coordinates as any[]).flat(Infinity).map(Number), y = (b.coordinates as any[]).flat(Infinity).map(Number);
+  return x.length > 5 && x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) < 1e-6);
 }
 
 export async function historyImage(db: any, field: any, geometry: Geometry, date: string) {

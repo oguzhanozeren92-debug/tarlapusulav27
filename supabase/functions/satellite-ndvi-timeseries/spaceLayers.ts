@@ -5,7 +5,7 @@
 // Kullanıcı rotası yalnız { action, field_id } kabul eder; geometri sunucudan okunur.
 import { createClient } from 'npm:@supabase/supabase-js@2.112.4';
 import { ANON_KEY, copernicusToken, matchesCronKey, SERVICE_KEY, SUPABASE_URL } from './env.ts';
-import { historyDates, historyImage } from './history.ts';
+import { historyDates, historyImage, historySeries, sameShape } from './history.ts';
 import { fieldZones } from './zoneAction.ts';
 import { alphaEarthForField, fieldYearVector, importTurkeyTiles, AEF_LATEST_YEAR, lastDebug } from './alphaearth.ts';
 import { soilLayers } from './soil.ts';
@@ -315,6 +315,20 @@ async function userAndField(req: Request, fieldId: string) {
   if (fErr) throw fErr;
   if (!field) throw Object.assign(new Error('Tarla bulunamadı.'), { status: 404 });
   return field;
+}
+
+/** Kayıtlı tarlanın NDVI serisi kotasız arşivden; tarla eşleşmezse null (eski yol çalışır). */
+export async function storedSeries(req: Request, geometry: any) {
+  const { data } = await createClient(SUPABASE_URL, ANON_KEY, {
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } }, auth: { persistSession: false, autoRefreshToken: false },
+  }).auth.getUser();
+  if (!data?.user) return null;
+  const { data: rows } = await admin().from('fields').select('id,user_id,parcel_geometry').eq('user_id', data.user.id);
+  for (const field of rows ?? []) {
+    const saved = rawGeometry(field.parcel_geometry);
+    if (saved && sameShape(saved, geometry)) return historySeries(admin(), field, saved);
+  }
+  return null;
 }
 
 export async function handleSpaceAction(req: Request, body: Record<string, unknown>): Promise<Response> {
