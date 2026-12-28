@@ -5,6 +5,7 @@
 // Kullanıcı rotası yalnız { action, field_id } kabul eder; geometri sunucudan okunur.
 import { createClient } from 'npm:@supabase/supabase-js@2.112.4';
 import { ANON_KEY, copernicusToken, matchesCronKey, SERVICE_KEY, SUPABASE_URL } from './env.ts';
+import { historyDates, historyImage } from './history.ts';
 import { fieldZones } from './zoneAction.ts';
 import { alphaEarthForField, fieldYearVector, importTurkeyTiles, AEF_LATEST_YEAR, lastDebug } from './alphaearth.ts';
 import { soilLayers } from './soil.ts';
@@ -319,7 +320,7 @@ async function userAndField(req: Request, fieldId: string) {
 export async function handleSpaceAction(req: Request, body: Record<string, unknown>): Promise<Response> {
   const action = String(body.action ?? '');
   const fieldId = String(body.field_id ?? '').trim();
-  if (Object.keys(body).some((k) => !['action', 'field_id'].includes(k))) {
+  if (Object.keys(body).some((k) => !['action', 'field_id'].includes(k) && !(action === 'history_image' && k === 'date'))) {
     return json({ success: false, error: 'server_derived_only', message: 'Yalnız action ve field_id kabul edilir.' }, 400);
   }
   if (!fieldId) return json({ success: false, error: 'field_id_required', message: 'field_id gerekli.' }, 400);
@@ -333,6 +334,8 @@ export async function handleSpaceAction(req: Request, body: Record<string, unkno
     }
     const geometry = rawGeometry(field.parcel_geometry);
     if (!geometry) return json({ success: false, error: 'no_geometry', message: 'Bu tarla için kayıtlı parsel sınırı yok.' }, 200);
+    if (action === 'history_dates') return json(await historyDates(admin(), field, geometry));
+    if (action === 'history_image') return json(await historyImage(admin(), field, geometry, String(body?.date ?? '')));
     if (action === 'zones') return json(await fieldZones(admin(), field, geometry));
     if (action === 'landsat') return json(await landsatLayers(geometry, num(field.area_decare)));
     if (action === 'alphaearth') {

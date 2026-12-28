@@ -99,7 +99,7 @@ const __handler = async (req: Request): Promise<Response> => {
 
 const cachedHandler = withSatelliteCache(
   'satellite-ndvi-timeseries',
-  (body: any) => (body?.action === 'zones' ? 0 : body?.action === 'alphaearth' ? 7 * 24 * HOUR : body?.action === 'landsat' ? 24 * HOUR : body?.action === 'soil' ? 6 * HOUR : 12 * HOUR),
+  (body: any) => (body?.action === 'zones' || String(body?.action ?? '').startsWith('history_') ? 0 : body?.action === 'alphaearth' ? 7 * 24 * HOUR : body?.action === 'landsat' ? 24 * HOUR : body?.action === 'soil' ? 6 * HOUR : 12 * HOUR),
   __handler,
 );
 // x-cron-secret: yangın taraması / selftest (sunucu içi, kullanıcı akışı değil).

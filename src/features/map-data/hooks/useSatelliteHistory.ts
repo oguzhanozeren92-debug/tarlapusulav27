@@ -4,10 +4,12 @@ import {
   clearSatelliteHistoryPreviewCache,
   fetchHistoricalSatellite,
   fetchHistoricalSatellitePreview,
-  listSatelliteDates,
+  listFieldHistoryDates,
 } from '../services/satelliteHistory';
 
+/** İlk günler hemen istenir; kalanı şeritte görününce gelir. */
 const PREVIEW_LIMIT = 6;
+const PARALLEL = 3;
 
 export function useSatelliteHistory(
   fieldId: string | undefined,
@@ -24,7 +26,10 @@ export function useSatelliteHistory(
     data: SatelliteHealthResult;
   } | null>(null);
 
+  const [missing, setMissing] = useState<string[]>([]);
   const request = useRef(0);
+  const activeField = useRef(fieldId);
+  activeField.current = fieldId;
   const cache = useRef(new Map<string, SatelliteHealthResult>());
   const previewInflight = useRef(new Map<string, Promise<string>>());
 
@@ -34,6 +39,7 @@ export function useSatelliteHistory(
     setSelection(null);
     setDates([]);
     setPreviews({});
+    setMissing([]);
     setError(null);
     setLoading(false);
     setPreviewLoading(false);
@@ -63,7 +69,7 @@ export function useSatelliteHistory(
       let pending = previewInflight.current.get(date);
 
       if (!pending) {
-        pending = fetchHistoricalSatellitePreview(geometry, date);
+        pending = fetchHistoricalSatellitePreview(geometry, date, fieldId);
         previewInflight.current.set(date, pending);
         void pending.finally(() => {
           previewInflight.current.delete(date);
@@ -72,13 +78,16 @@ export function useSatelliteHistory(
 
       try {
         const image = await pending;
+        if (activeField.current !== fieldId) return null;
         setPreviews((current) => ({ ...current, [date]: image }));
+        setMissing((current) => (current.includes(date) ? current.filter((d) => d !== date) : current));
         return image;
       } catch {
+        if (activeField.current === fieldId) setMissing((current) => (current.includes(date) ? current : [...current, date]));
         return null;
       }
     },
-    [geometry, previews],
+    [fieldId, geometry, previews],
   );
 
   useEffect(() => {
@@ -101,10 +110,10 @@ export function useSatelliteHistory(
 
       setPreviewLoading(true);
       try {
-        for (const date of items.slice(0, PREVIEW_LIMIT)) {
-          if (id !== request.current) return;
-          await ensurePreview(date);
-        }
+        const queue = items.slice(0, PREVIEW_LIMIT);
+        await Promise.all(Array.from({ length: PARALLEL }, async () => {
+          while (queue.length && id === request.current) await ensurePreview(queue.shift()!);
+        }));
       } finally {
         if (id === request.current) {
           setPreviewLoading(false);
@@ -157,12 +166,15 @@ export function useSatelliteHistory(
     setLoading(true);
 
     try {
-      const result = await listSatelliteDates(geometry);
-      if (id !== request.current) return;
-
-      setDates(result);
-      setLoading(false);
-      void warmPreviews(result, id);
+      let warmed = false;
+      const put = (part: string[]) => {
+        if (id !== request.current) return false;
+        setDates(part);
+        setLoading(false);
+        if (!warmed && part.length) { warmed = true; void warmPreviews(part, id); }
+        return true;
+      };
+      put(await listFieldHistoryDates(fieldId, geometry, put));
     } catch (caught) {
       if (id === request.current) {
         setError(
@@ -225,6 +237,7 @@ export function useSatelliteHistory(
     open,
     dates,
     previews,
+    missing,
     loading,
     previewLoading,
     error,

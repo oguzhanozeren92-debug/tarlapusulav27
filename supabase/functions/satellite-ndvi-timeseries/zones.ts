@@ -17,7 +17,7 @@ export type ZoneResult = {
   points: Array<{ n: number; zone: 1 | 2 | 3; lon: number; lat: number }>;
 };
 type Scene = { id: string; year: number; cloud: number; grid: string; offset: number; red: string; nir: string; scl: string };
-type Tiff = { getImage(): Promise<any> };
+export type Tiff = { getImage(): Promise<any> };
 
 const STAC = 'https://earth-search.aws.element84.com/v1/search';
 const PIXEL_DA = 0.1;
@@ -49,8 +49,8 @@ function fromUtm(x: number, y: number, zone: number, near: [number, number]): [n
   return [Number(lon.toFixed(6)), Number(lat.toFixed(6))];
 }
 
-const polygons = (g: Geometry): Ring[][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
-function inRing(x: number, y: number, ring: Ring) {
+export const polygons = (g: Geometry): Ring[][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+export function inRing(x: number, y: number, ring: Ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [xi, yi] = ring[i], [xj, yj] = ring[j];
@@ -93,7 +93,7 @@ async function findScenes(bbox: number[], [from, to]: [string, string], years: n
 }
 
 type Grid = { zone: number; x0: number; y0: number; width: number; height: number; mask: Uint8Array; count: number };
-function makeGrid(g: Geometry, epsg: number): Grid {
+export function makeGrid(g: Geometry, epsg: number): Grid {
   const zone = epsg % 100;
   const polys = polygons(g).map((p) => p.map((ring) => ring.map(([lo, la]) => toUtm(la, lo, zone)) as Ring));
   const outer = polys.flatMap((p) => p[0]);
@@ -108,7 +108,7 @@ function makeGrid(g: Geometry, epsg: number): Grid {
   return { zone, x0, y0, width, height, mask, count };
 }
 
-async function readWindow(open: (url: string) => Promise<Tiff>, url: string, g: Grid, size: 10 | 20): Promise<ArrayLike<number>> {
+export async function readWindow(open: (url: string) => Promise<Tiff>, url: string, g: Grid, size: 10 | 20): Promise<ArrayLike<number>> {
   const img = await (await open(url)).getImage();
   const [ox, oy] = img.getOrigin();
   const c0 = Math.round((g.x0 - ox) / size), r0 = Math.round((oy - g.y0) / size), w = (g.width * 10) / size, h = (g.height * 10) / size;

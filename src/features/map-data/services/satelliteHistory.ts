@@ -2,6 +2,8 @@ import { supabase } from '../../../supabaseClient';
 import type { SatelliteHealthResult } from '../../../lib/satelliteService';
 
 const HISTORY_PREVIEW_CACHE = new Map<string, string>();
+/** Tarla değişince artar; önceki tarladan geç gelen resim yeni tarlaya yazılmaz. */
+let round = 0;
 
 export function cacheSatelliteHistoryPreview(date: string, image: string) {
   if (!date || !image) return;
@@ -13,6 +15,7 @@ export function getSatelliteHistoryPreview(date: string) {
 }
 
 export function clearSatelliteHistoryPreviewCache() {
+  round += 1;
   HISTORY_PREVIEW_CACHE.clear();
 }
 
@@ -60,6 +63,28 @@ async function requestSceneList(geometry: unknown) {
   return normalizeDates(data.dates);
 }
 
+/** Sunucudaki kalıcı arşiv: kotasız, bir kez üretilir, sonra kayıttan okunur. */
+async function requestStored(body: Record<string, unknown>): Promise<any> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.functions.invoke('satellite-ndvi-timeseries', { body });
+  return error ? null : data;
+}
+
+/**
+ * Tarlanın gerçekten göründüğü günler (bulutlu ve karlı günler listelenmez). İlk seferde liste
+ * parça parça gelir; `onPart` her parçada çağrılır ki ekran beklemesin.
+ */
+export async function listFieldHistoryDates(fieldId: string, geometry: unknown, onPart: (dates: string[]) => boolean): Promise<string[]> {
+  let dates: string[] = [];
+  for (let step = 0; step < 8; step += 1) {
+    const data = await requestStored({ action: 'history_dates', field_id: fieldId }).catch(() => null);
+    if (!data?.success) break;
+    dates = normalizeDates(data.dates);
+    if (!data.more || (dates.length && !onPart(dates))) return dates.length ? dates : listSatelliteDates(geometry);
+  }
+  return dates.length ? dates : listSatelliteDates(geometry);
+}
+
 export async function listSatelliteDates(geometry: unknown): Promise<string[]> {
   // Geçmiş galerisi için bağımsız scene-list servisi kanonik kaynaktır. Bu servis
   // 180 günlük katalog sonuçlarını sayfalayarak toplar; analiz endpoint'i yalnızca
@@ -86,22 +111,31 @@ export async function listSatelliteDates(geometry: unknown): Promise<string[]> {
   }
 }
 
-export async function fetchHistoricalSatellitePreview(geometry: unknown, date: string): Promise<string> {
+export async function fetchHistoricalSatellitePreview(geometry: unknown, date: string, fieldId?: string): Promise<string> {
   const existing = getSatelliteHistoryPreview(date);
   if (existing) return existing;
+  const mine = round;
+  if (fieldId) {
+    const stored = await requestStored({ action: 'history_image', field_id: fieldId, date }).catch(() => null);
+    if (stored?.success && stored.date === date && String(stored.image ?? '').startsWith('data:image/')) {
+      if (mine === round) cacheSatelliteHistoryPreview(date, stored.image);
+      return stored.image;
+    }
+    if (stored?.code === 'field_hidden') throw new Error('Bu gün tarla bulut ya da kar altındaydı.');
+  }
   if (!supabase) throw new Error('Uydu servisine bağlanılamadı.');
   const { data, error } = await supabase.functions.invoke('satellite-history-preview', {
     body: { geometry: normalizeParcelGeometry(geometry), imageDate: date, maxCloudCoverage: 35 },
   });
   if (error || !data?.success || !data?.ndviImage) {
     const open = await openHistorical(geometry, date);
-    if (open?.ndviImage) { cacheSatelliteHistoryPreview(date, open.ndviImage); return open.ndviImage; }
+    if (open?.ndviImage) { if (mine === round) cacheSatelliteHistoryPreview(date, open.ndviImage); return open.ndviImage; }
   }
   if (error) throw new Error('Uydu önizlemesi alınamadı.');
   if (!data?.success || data.latestImageDate !== date || typeof data.ndviImage !== 'string' || !data.ndviImage) {
     throw new Error(data?.message ?? 'Bu tarihin uydu önizlemesi bulunamadı.');
   }
-  cacheSatelliteHistoryPreview(date, data.ndviImage);
+  if (mine === round) cacheSatelliteHistoryPreview(date, data.ndviImage);
   return data.ndviImage;
 }
 

@@ -20,6 +20,8 @@ import './SatelliteHistorySheet.css';
 type Props = {
   open: boolean;
   dates: string[];
+  /** Resmi alınamayan günler. */
+  missing?: string[];
   loading: boolean;
   error: string | null;
   fieldName: string;
@@ -193,6 +195,7 @@ function estimateNdviFromImage(src: string): Promise<ImageNdviEstimate | null> {
 export default function SatelliteHistorySheet(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
+  const gallery = useRef<HTMLDivElement>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [historyListOpen, setHistoryListOpen] = useState(false);
   const [compareDates, setCompareDates] = useState<string[]>([]);
@@ -347,6 +350,20 @@ export default function SatelliteHistorySheet(props: Props) {
       }),
     );
   };
+
+  // Şeritte görünen her günün resmi istenir; görünmeyen için veri harcanmaz.
+  useEffect(() => {
+    const strip = gallery.current;
+    if (!props.open || !strip || typeof IntersectionObserver === 'undefined') return;
+    const watch = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      const date = (entry.target as HTMLElement).dataset.date;
+      if (!entry.isIntersecting || !date) return;
+      watch.unobserve(entry.target);
+      if (!getSatelliteHistoryPreview(date)) requestPreview(date);
+    }), { root: null, rootMargin: '0px 80px' });
+    strip.querySelectorAll('[data-date]').forEach((card) => watch.observe(card));
+    return () => watch.disconnect();
+  }, [props.open, props.dates]);
 
   const zoomIn = () => {
     setZoom((current) => Math.min(3, Number((current + 0.25).toFixed(2))));
@@ -544,7 +561,7 @@ export default function SatelliteHistorySheet(props: Props) {
                 <strong>{props.selectedDate ? formatDate(activeDate) : 'Son ölçüm'}</strong>
                 <span>{formatDate(activeDate)}</span>
               </div>
-              {!props.selectedDate ? <em>Güncel</em> : null}
+              {!props.selectedDate && activeImage ? <em>Güncel</em> : null}
             </div>
 
             <div className="tp-satellite-history-featured-image">
@@ -556,8 +573,9 @@ export default function SatelliteHistorySheet(props: Props) {
                   style={{ transform: `scale(${zoom})` }}
                 />
               ) : (
-                <div className="tp-satellite-history-featured-placeholder">
+                <div className="tp-satellite-history-featured-placeholder" role="status">
                   <ImageIcon size={24} />
+                  <strong>{props.missing?.includes(activeDate) ? 'Bu günün resmi alınamadı' : 'Resim geliyor…'}</strong>
                 </div>
               )}
 
@@ -780,7 +798,7 @@ export default function SatelliteHistorySheet(props: Props) {
             </div>
           ) : null}
 
-          <div className="tp-satellite-history-gallery" aria-label="Uydu görüntüsü tarihleri">
+          <div className="tp-satellite-history-gallery" ref={gallery} aria-label="Uydu görüntüsü tarihleri">
             {props.dates.map((date, index) => {
               const preview = getSatelliteHistoryPreview(date);
               const isCurrent = index === 0;
@@ -794,6 +812,7 @@ export default function SatelliteHistorySheet(props: Props) {
                 <button
                   type="button"
                   key={date}
+                  data-date={date}
                   className={`tp-satellite-history-card ${isSelected ? 'selected' : ''} ${compareMode ? 'compare-mode' : ''}`}
                   aria-pressed={isSelected}
                   disabled={props.loading}

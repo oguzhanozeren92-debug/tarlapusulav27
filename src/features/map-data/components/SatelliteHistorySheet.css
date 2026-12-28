@@ -159,8 +159,11 @@
   display:grid;
   place-items:center;
   color:#999;
-  background:linear-gradient(145deg,#e6e6e6,#f2f2f2)
+  background:linear-gradient(145deg,#e6e6e6,#f2f2f2);
+  align-content:center;
+  gap:8px
 }
+.tp-satellite-history-featured-placeholder strong{color:#4b5563;font-size:15px;font-weight:700}
 
 .tp-satellite-compare-prompt{
   min-height:56px;

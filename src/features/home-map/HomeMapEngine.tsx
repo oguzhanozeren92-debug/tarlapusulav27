@@ -9677,6 +9677,7 @@ export function HomeInlineLayerMap({
       <SatelliteHistorySheet
         open={history.open}
         dates={history.dates}
+        missing={history.missing}
         loading={history.loading}
         error={history.error}
         fieldName={String(field?.name ?? 'Tarlan')}
