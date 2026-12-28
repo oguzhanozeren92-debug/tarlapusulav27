@@ -4692,7 +4692,14 @@ export function HomeInlineLayerMap({
     void requestMapLayerPersistentStorage();
   }, []);
 
-  const parcelGeometry = field?.parcelGeometry ?? null;
+  // Tarlalar yeniden okununca aynı sınır yeni bir nesne olarak gelir. İçerik aynıysa eski nesne
+  // kullanılır; yoksa harita baştan kurulur ve üstündeki renk katmanı kaybolur.
+  const incomingGeometry = field?.parcelGeometry ?? null;
+  const geometryText = useMemo(() => JSON.stringify(incomingGeometry), [incomingGeometry]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const parcelGeometry = useMemo(() => incomingGeometry, [geometryText]);
+  // Harita gerçekten yeniden kurulursa renk katmanı da yeniden çizilir.
+  const [mapEpoch, setMapEpoch] = useState(0);
   const fieldCenter = useMemo(
     () => homeFieldCenter(parcelGeometry, field),
     [parcelGeometry, field?.id]
@@ -5707,6 +5714,7 @@ export function HomeInlineLayerMap({
     // Yeni MapLibre örneği eskisinin render key'ini devralamaz.
     renderedLayerRequestKeyRef.current = '';
     renderedNdviFieldKeyRef.current = '';
+    setMapEpoch((epoch) => epoch + 1);
     const stopMapRecovery = installMapLifecycleRecovery(map);
     const stopOpening = (event: { originalEvent?: unknown }) => {
       if (event.originalEvent) {
@@ -8549,6 +8557,7 @@ export function HomeInlineLayerMap({
     agroCacheKey,
     activeRadarImage?.imageDataUrl,
     activeMapVisualKey,
+    mapEpoch,
   ]);
 
   const fitParcel = () => {

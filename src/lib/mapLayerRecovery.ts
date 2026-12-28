@@ -6,6 +6,7 @@ type MapLike = {
   removeSource: (id: string) => void;
   removeLayer: (id: string) => void;
   isStyleLoaded: () => boolean | void;
+  getStyle?: () => { layers?: unknown[] } | undefined;
   once: (event: string, listener: (...args: any[]) => void) => any;
   on: (event: string, listener: (...args: any[]) => void) => any;
   off: (event: string, listener: (...args: any[]) => void) => any;
@@ -114,6 +115,16 @@ function wait(ms: number) {
   return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 }
 
+/** isStyleLoaded karolar inerken de false döner; katman eklemek için stilin kurulmuş olması yeter. */
+function styleUsable(map: MapLike): boolean {
+  if (map.isStyleLoaded()) return true;
+  try {
+    return Boolean(map.getStyle?.()?.layers?.length);
+  } catch {
+    return false;
+  }
+}
+
 function waitForStyle(map: MapLike, timeoutMs = 5000) {
   if (map.isStyleLoaded()) return Promise.resolve(true);
 
@@ -131,7 +142,7 @@ function waitForStyle(map: MapLike, timeoutMs = 5000) {
       resolve(value);
     };
     const onLoad = () => done(true);
-    const timer = window.setTimeout(() => done(Boolean(map.isStyleLoaded())), timeoutMs);
+    const timer = window.setTimeout(() => done(styleUsable(map)), timeoutMs);
     try {
       map.once('load', onLoad);
     } catch {
