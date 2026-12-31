@@ -169,7 +169,17 @@ export function screen(crop: Crop, c: Climate, ph: number | null, water: Water) 
 // ---- Çeşit ----
 export type SeasonDay = { md: string; cu: number; gdh: number; min: number };
 export type SeasonRow = { start_year: number; days: SeasonDay[] };
-export type Requirement = { variety_key: string | null; chill_cu: number; heat_gdh: number | null; confidence: string | null };
+export type Requirement = { variety_key: string | null; chill_cu: number; heat_gdh: number | null; confidence: string | null; label?: string; offsetDays?: number };
+/** Badem: yalnız TTSM listesinde tescilli çeşitler. Çiçek farkı Gaziantep'te ölçüldü (Atlı 2019, TÜTAD 6(2):222-229, 2012–2013),
+ *  Nonpareil = 0. Tarih, yerel gözlemle ayarlanan Ferragnes modelinden bu farkla bulunur. */
+const ALMOND_DAYS: Array<[string, string, number]> = [
+  ['peerless', 'Peerless', -1], ['nonpareil', 'Nonpareil', 0], ['texas', 'Texas', 2], ['ferrastar', 'Ferrastar', 2], ['bozkurt', 'Bozkurt', 4],
+  ['ne plus ultra', 'Ne Plus Ultra', 6], ['halitbey', 'Halitbey', 6], ['ferragnes', 'Ferragnes', 8], ['yaltinski', 'Yaltinski', 9], ['ferraduel', 'Ferraduel', 10],
+];
+export function almondRequirements(rows: Requirement[]): Requirement[] {
+  const base = rows.find((x) => x.variety_key === 'ferragnes');
+  return base ? ALMOND_DAYS.map(([variety_key, label, d]) => ({ ...base, variety_key, label, offsetDays: d - 8 })) : [];
+}
 /** Tam çiçek ve küçük meyvede %10 kayıp sıcaklığı: UC (badem), WSU/MSU (kiraz, kayısı). */
 export const FROST_LIMITS: Record<string, { bloom: number; fruit: number }> = {
   badem: { bloom: -2.2, fruit: -1.1 }, kiraz: { bloom: -2.2, fruit: -2.2 }, kayisi: { bloom: -2.8, fruit: -2.2 },
@@ -192,7 +202,9 @@ export function rankVarieties(cropKey: string, reqs: Requirement[], seasons: Sea
   const items = reqs.filter((q) => q.variety_key).map((q) => {
     let chillYears = 0; let frostYears = 0; let points = 0; const blooms: string[] = [];
     for (const s of seasons) {
-      const { met, bloom } = runSeason(s.days, q);
+      const run = runSeason(s.days, q);
+      const met = run.met;
+      const bloom = run.bloom < 0 ? -1 : Math.max(0, Math.min(s.days.length - 1, run.bloom + (q.offsetDays ?? 0)));
       if (met >= 0) chillYears++;
       if (met < 0) continue;
       if (q.heat_gdh === null || !limit) { points += 100; continue; }
@@ -208,7 +220,7 @@ export function rankVarieties(cropKey: string, reqs: Requirement[], seasons: Sea
     }
     const sorted = [...blooms].sort();
     return {
-      key: q.variety_key!, score: seasons.length ? Math.round(points / seasons.length) : null,
+      key: q.variety_key!, label: q.label ?? null, score: seasons.length ? Math.round(points / seasons.length) : null,
       bloomEarliest: sorted[0] ?? null, bloomMedian: sorted[Math.floor((sorted.length - 1) / 2)] ?? null, bloomLatest: sorted.at(-1) ?? null,
       frostYears: limit && q.heat_gdh !== null ? frostYears : null, chillYears, years: seasons.length, confidence: q.confidence,
     };

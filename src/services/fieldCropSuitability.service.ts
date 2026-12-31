@@ -73,7 +73,7 @@ export type CropFit = { score: number | null; label: string; limit: string | nul
 export type CropAlternative = { key: string; label: string; perennial: boolean; irrigated: CropFit; rainfed: CropFit };
 /** Tarihler ay-gün (MM-DD); yıllar son tamamlanan kışlardır. */
 export type CropVarietyFit = {
-  key: string; score: number | null; bloomEarliest: string | null; bloomMedian: string | null; bloomLatest: string | null;
+  key: string; label?: string | null; score: number | null; bloomEarliest: string | null; bloomMedian: string | null; bloomLatest: string | null;
   frostYears: number | null; chillYears: number; years: number; confidence: string | null;
 };
 

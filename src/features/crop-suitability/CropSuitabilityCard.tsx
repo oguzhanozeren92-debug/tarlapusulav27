@@ -101,11 +101,11 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, loadi
           {vKey ? (
             <>
               <ol className="tp-suit-list">
-                {varieties[vKey].map((v) => <Row key={v.key} name={title(v.key)} score={v.score} note={varietyNote(v)} mine={mine === v.key} />)}
+                {varieties[vKey].map((v) => <Row key={v.key} name={v.label ?? title(v.key)} score={v.score} note={varietyNote(v)} mine={mine === v.key} />)}
               </ol>
               <More>
                 <p>Tarlanın son {varieties[vKey][0].years} kışı her çeşit için yeniden hesaplandı: soğuklaması doldu mu, ne zaman çiçek açardı, o günlerde don oldu mu.</p>
-                <p>Çiçek tarihi tahmindir; bademde ortalama 11 gün yanılabilir. Tozlayıcı uyumu, verim ve hastalık dahil değildir. Yalnız soğuklama ölçümü bulunan çeşitler listelenir.</p>
+                <p>Çiçek tarihi tahmindir; bademde ortalama 11 gün yanılabilir. Tozlayıcı uyumu, verim ve hastalık dahil değildir. {vKey === 'almond' ? 'Yalnız tescilli ve çiçek zamanı Türkiye’de ölçülmüş çeşitler listelenir (Gaziantep, 2012–2013; Atlı 2019).' : 'Yalnız soğuklama ölçümü bulunan çeşitler listelenir.'}</p>
               </More>
             </>
           ) : null}

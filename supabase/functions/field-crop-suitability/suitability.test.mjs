@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CROPS, cropFor, rankVarieties, screen, waterOf } from './suitability.ts';
+import { CROPS, almondRequirements, cropFor, rankVarieties, screen, waterOf } from './suitability.ts';
 
 // Yaklaşık uzun dönem aylık ortalamalar (yalnız sınama için).
 const elazig = { monthlyC: [-1, 1, 6, 12, 17, 23, 27.5, 27, 22, 14.5, 7, 1.5], annualRainMm: 410, winterMinsC: [-13, -15, -11, -14, -12] };
@@ -42,4 +42,13 @@ test('geç çiçeklenen çeşit don yılında öne geçer', () => {
     { variety_key: 'gec', chill_cu: 200, heat_gdh: 2500, confidence: 'low' },
   ], [{ start_year: 2025, days }]);
   assert.deepEqual(r.map((x) => [x.key, x.frostYears]), [['gec', 0], ['erken', 1]]);
+});
+test('badem listesi tescilli çeşitlerden oluşur ve ölçülen çiçek farkını korur', () => {
+  const reqs = almondRequirements([{ variety_key: 'ferragnes', chill_cu: 50, heat_gdh: 1500, confidence: 'low' }, { variety_key: 'achaak', chill_cu: 20, heat_gdh: 1500, confidence: 'low' }]);
+  assert.equal(reqs.some((x) => x.variety_key === 'achaak'), false);
+  const days = Array.from({ length: 90 }, (_, i) => ({ md: String(i).padStart(2, '0'), cu: 10, gdh: 50, min: 5 }));
+  const r = rankVarieties('badem', reqs, [{ start_year: 2025, days }]);
+  const at = (k) => Number(r.find((x) => x.key === k).bloomMedian);
+  assert.equal(at('ferragnes') - at('nonpareil'), 8);
+  assert.equal(at('ferraduel') - at('ferragnes'), 2);
 });

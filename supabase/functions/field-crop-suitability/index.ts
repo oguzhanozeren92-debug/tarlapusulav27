@@ -1,7 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.4';
 import {
-  BLOOM_KEYS, CROPS, cropFor, rankVarieties, screen, waterOf,
+  almondRequirements, BLOOM_KEYS, CROPS, cropFor, rankVarieties, screen, waterOf,
   type Climate, type Requirement, type SeasonRow, type Water,
 } from './suitability.ts';
 
@@ -201,10 +201,11 @@ Deno.serve(async (req: Request) => {
     if (base.seasons.length) {
       const { data: reqs } = await service.from('bloom_requirements').select('crop_key,variety_key,chill_cu,heat_gdh,confidence');
       for (const [key, bloomKey] of Object.entries(BLOOM_KEYS)) {
-        const rows = (reqs ?? []).filter((q: any) => q.crop_key === bloomKey && q.variety_key)
+        const measured = (reqs ?? []).filter((q: any) => q.crop_key === bloomKey && q.variety_key)
           .map((q: any): Requirement => ({ variety_key: q.variety_key, chill_cu: Number(q.chill_cu), heat_gdh: q.heat_gdh === null ? null : Number(q.heat_gdh), confidence: q.confidence }));
+        const rows = bloomKey === 'badem' ? almondRequirements(measured) : measured;
         // Bütün çeşitlerin değeri aynıysa (kayısı) sıralama yanıltıcı olur.
-        if (new Set(rows.map((q) => `${q.chill_cu}|${q.heat_gdh}`)).size < 2) continue;
+        if (new Set(rows.map((q) => `${q.chill_cu}|${q.heat_gdh}|${q.offsetDays ?? 0}`)).size < 2) continue;
         varieties[key] = rankVarieties(bloomKey, rows, base.seasons, Number(finite(field.terrain?.frost_adjust_c) ?? 0));
       }
     }
