@@ -149,6 +149,12 @@ export const VARIETY_TRIALS: VarietyTrial[] = [
 export const TRIAL_MAX_KM = 250;
 const FAR_KM = 600;
 
+/** Çeşit denemesi seçicisi; etiketler trialCrop ile aynı ürüne çözülür. */
+export const TRIAL_CROPS: Array<{ key: VarietyTrial['crop']; label: string }> = [
+  { key: 'wheat', label: 'Buğday' }, { key: 'barley', label: 'Arpa' }, { key: 'chickpea', label: 'Nohut' }, { key: 'lentil', label: 'Mercimek' }, { key: 'almond', label: 'Badem' },
+  { key: 'pistachio', label: 'Antep fıstığı' }, { key: 'walnut', label: 'Ceviz' }, { key: 'cherry', label: 'Kiraz' }, { key: 'apple', label: 'Elma' }, { key: 'grape', label: 'Üzüm' },
+];
+
 export function trialCrop(name: unknown): VarietyTrial['crop'] | null {
   const n = String(name ?? '').toLocaleLowerCase('tr-TR');
   return /buğday|bugday/.test(n) ? 'wheat' : /arpa/.test(n) ? 'barley' : /nohut/.test(n) ? 'chickpea' : /mercimek/.test(n) ? 'lentil'

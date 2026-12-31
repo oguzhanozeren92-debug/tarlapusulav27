@@ -18,6 +18,7 @@
 .tp-suit-list li > i span { display: block; height: 100%; border-radius: inherit; background: var(--suit-fg); }
 .tp-suit-list li > small { font-size: 13px; line-height: 1.35; color: #3b4550; }
 .tp-suit-switch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.tp-suit-switch.is-many { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 .tp-v .tp-suit-switch button { min-height: 44px; padding: 0 8px; border: 1px solid #f4dfbb; border-radius: 11px; background: #fff; color: #a85d07; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
 .tp-v .tp-suit-switch button[aria-pressed='true'] { border-color: #a85d07; background: #a85d07; color: #fff; }
 .tp-v .tp-suit-switch.is-water button { border-color: #cddff3; color: #1d5fa8; }

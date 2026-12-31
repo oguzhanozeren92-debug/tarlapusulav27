@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Chips, Gauge, More, Tips, Visual, VisualHead, type Tone } from '../../components/visual/VisualKit';
 import type { CropSuitabilityResponse, CropVarietyFit } from '../../services/fieldCropSuitability.service';
 import FieldLongTermClimate from '../climate-normals/FieldLongTermClimate';
-import { TRIAL_MAX_KM, ageWarning, bloomLag, nearbyTrials } from './varietyTrials';
+import { TRIAL_CROPS, TRIAL_MAX_KM, ageWarning, bloomLag, nearbyTrials, trialCrop } from './varietyTrials';
 import './CropSuitabilityCard.css';
 
 const tone = (score: number | null): Tone => (score === null ? 'info' : score >= 55 ? 'ok' : score >= 35 ? 'watch' : 'bad');
@@ -58,6 +58,7 @@ export default function CropSuitabilityCard({ fieldId, data, cropName, varietyNa
   const [group, setGroup] = useState<'fruit' | 'field' | null>(null);
   const [all, setAll] = useState(false);
   const [varietyCrop, setVarietyCrop] = useState<string | null>(null);
+  const [pickedTrial, setPickedTrial] = useState<string | null>(null);
 
   const s = data?.screening ?? null;
   const irrigated = watered ?? (data?.water ? data.water !== 'rainfed' : false);
@@ -76,7 +77,10 @@ export default function CropSuitabilityCard({ fieldId, data, cropName, varietyNa
   const cropLabel = (key: string) => (data?.crop?.key === key ? data.crop.label : others.find((c) => c.key === key)?.label ?? key);
   const mine = String(varietyName ?? '').toLocaleLowerCase('tr-TR').trim();
 
-  const trials = nearbyTrials(cropName, latitude, longitude);
+  // Tarlanın ürünü seçili gelir; kullanıcı başka ürünün denenmiş çeşitlerine de bakabilir.
+  const ownTrial = trialCrop(cropName);
+  const trialKey = pickedTrial ?? ownTrial ?? 'wheat';
+  const trials = nearbyTrials(trialKey === ownTrial ? cropName : TRIAL_CROPS.find((c) => c.key === trialKey)?.label, latitude, longitude);
 
   return (
     <>
@@ -120,7 +124,16 @@ export default function CropSuitabilityCard({ fieldId, data, cropName, varietyNa
         </Visual>
       ) : null}
 
-      {trials.map((t) => <TrialCard key={t.id} trial={t} mine={mine} plantingYear={plantingYear} />)}
+      {latitude !== null && longitude !== null ? (
+        <Visual label="Denenmiş çeşitler">
+          <VisualHead kicker="DENENMİŞ ÇEŞİTLER" title="Hangi ürünün çeşitlerine bakalım?" />
+          <div className="tp-suit-switch is-many" role="group" aria-label="Çeşit denemesine bakılacak ürün">
+            {TRIAL_CROPS.map((c) => <button key={c.key} type="button" aria-pressed={c.key === trialKey} onClick={() => setPickedTrial(c.key)}>{c.label}</button>)}
+          </div>
+          {trials.length ? null : <p>Bu ürün için yakında yayımlanmış çeşit denemesi yok.</p>}
+        </Visual>
+      ) : null}
+      {trials.map((t) => <TrialCard key={t.id} trial={t} mine={trialKey === ownTrial ? mine : ''} plantingYear={trialKey === ownTrial ? plantingYear : null} />)}
 
       {varietyKeys.length ? (
         <Visual label="Çeşit uygunluğu">

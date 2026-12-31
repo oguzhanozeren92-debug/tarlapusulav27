@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VARIETY_TRIALS, ageWarning, bloomLag, nearbyTrials } from './varietyTrials.ts';
+import { TRIAL_CROPS, trialCrop, VARIETY_TRIALS, ageWarning, bloomLag, nearbyTrials } from './varietyTrials.ts';
 
 test('en yakın deneme önce gelir, uzaktaki gösterilmez', () => {
   const elazig = [38.67, 39.22];
@@ -30,4 +30,9 @@ test('ağaç yaşı farkı uyarılır', () => {
   assert.match(ageWarning(kiraz, 2020, 2026), /6 yaşında, denemedekiler 17–18/);
   assert.equal(ageWarning(kiraz, 2010, 2026), null);
   assert.equal(ageWarning(kiraz, null, 2026), null);
+});
+
+test('seçicideki her ürün kendi denemelerine çözülür', () => {
+  for (const c of TRIAL_CROPS) assert.equal(trialCrop(c.label), c.key, c.label);
+  assert.deepEqual([...new Set(VARIETY_TRIALS.map((t) => t.crop))].sort(), TRIAL_CROPS.map((c) => c.key).sort());
 });
