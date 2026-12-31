@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Gauge, More, Tips, Visual, VisualHead, type Tone } from '../../components/visual/VisualKit';
+import { Chips, Gauge, More, Tips, Visual, VisualHead, type Tone } from '../../components/visual/VisualKit';
 import type { CropSuitabilityResponse, CropVarietyFit } from '../../services/fieldCropSuitability.service';
+import { bloomLag, nearbyTrials } from './varietyTrials';
 import './CropSuitabilityCard.css';
 
 const tone = (score: number | null): Tone => (score === null ? 'info' : score >= 55 ? 'ok' : score >= 35 ? 'watch' : 'bad');
 const word = (score: number | null) => (score === null ? 'Veri yok' : score >= 75 ? 'Çok uygun' : score >= 55 ? 'Uygun' : score >= 35 ? 'Sınırlı' : 'Zayıf');
 const title = (key: string) => key.split(' ').map((w) => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1)).join(' ');
-const dayMonth = (md: string) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }).format(new Date(`2025-${md === '02-29' ? '02-28' : md}T12:00:00`));
 
 function Row({ name, note, score, mine }: { name: string; note?: string | null; score: number | null; mine?: boolean }) {
   return (
@@ -18,15 +18,39 @@ function Row({ name, note, score, mine }: { name: string; note?: string | null; 
   );
 }
 
-function varietyNote(v: CropVarietyFit) {
+function varietyNote(v: CropVarietyFit, items: CropVarietyFit[]) {
   if (v.chillYears < v.years) return `Kış soğuklaması ${v.years} yılın ${v.chillYears} tanesinde doldu`;
-  if (!v.bloomEarliest || !v.bloomLatest) return 'Kış soğuklaması her yıl doldu';
+  const lag = bloomLag(items, v);
+  if (!lag) return 'Kış soğuklaması her yıl doldu';
   const frost = v.frostYears === null ? '' : v.frostYears === 0 ? ' · çiçekte don yok' : ` · ${v.years} yılın ${v.frostYears} tanesinde don`;
-  return `Çiçek ${dayMonth(v.bloomEarliest)} – ${dayMonth(v.bloomLatest)}${frost}`;
+  return `${lag}${frost}`;
 }
 
-export default function CropSuitabilityCard({ data, cropName, varietyName, loading, error, onRefresh }: {
-  data: CropSuitabilityResponse | null; cropName: string; varietyName?: string | null; loading: boolean; error: string; onRefresh: () => void;
+function TrialCard({ trial, mine }: { trial: ReturnType<typeof nearbyTrials>[number]; mine: string }) {
+  const [all, setAll] = useState(false);
+  const top = trial.yields[0][1];
+  const shown = all ? trial.yields : trial.yields.slice(0, 5);
+  return (
+    <Visual label={`${trial.place} ${trial.title} denemesi`}>
+      <VisualHead kicker="YAKININDA DENENMİŞ ÇEŞİTLER" title={`${trial.title} · ${trial.place}`} />
+      <Chips items={[trial.km < 15 ? 'Aynı bölge' : `${trial.km} km uzakta`, trial.years, trial.condition]} />
+      <ol className="tp-suit-list">
+        {shown.map(([name, kg]) => (
+          <li key={name} className={`is-ok${mine === name.toLocaleLowerCase('tr-TR') ? ' is-mine' : ''}`}>
+            <div><b>{name}{mine === name.toLocaleLowerCase('tr-TR') ? <em>Senin çeşidin</em> : null}</b><strong>{kg}<small>kg/da</small></strong></div>
+            <i aria-hidden="true"><span style={{ width: `${Math.round((kg / top) * 100)}%` }} /></i>
+          </li>
+        ))}
+      </ol>
+      {trial.yields.length > 5 ? <button type="button" className="tp-v-btn is-wide" onClick={() => setAll((v) => !v)}>{all ? 'Kısalt' : `Tümünü gör (${trial.yields.length})`}</button> : null}
+      <Tips items={[trial.note, 'Deneme verimidir; senin tarlanda alacağın verim değildir.']} />
+      <More title="Kaynak"><p>{trial.source}</p><p>Yalnız Bakanlık listesinde tescilli çeşitler gösterilir. Başka denemenin verimiyle karşılaştırılmaz.</p></More>
+    </Visual>
+  );
+}
+
+export default function CropSuitabilityCard({ data, cropName, varietyName, latitude, longitude, loading, error, onRefresh }: {
+  data: CropSuitabilityResponse | null; cropName: string; varietyName?: string | null; latitude: number | null; longitude: number | null; loading: boolean; error: string; onRefresh: () => void;
 }) {
   const [watered, setWatered] = useState<boolean | null>(null);
   const [group, setGroup] = useState<'fruit' | 'field' | null>(null);
@@ -49,6 +73,8 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, loadi
   const vKey = varietyCrop && varieties[varietyCrop] ? varietyCrop : data?.crop && varieties[data.crop.key] ? data.crop.key : null;
   const cropLabel = (key: string) => (data?.crop?.key === key ? data.crop.label : others.find((c) => c.key === key)?.label ?? key);
   const mine = String(varietyName ?? '').toLocaleLowerCase('tr-TR').trim();
+
+  const trials = nearbyTrials(cropName, latitude, longitude);
 
   return (
     <>
@@ -92,6 +118,8 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, loadi
         </Visual>
       ) : null}
 
+      {trials.map((t) => <TrialCard key={t.id} trial={t} mine={mine} />)}
+
       {varietyKeys.length ? (
         <Visual label="Çeşit uygunluğu">
           <VisualHead kicker="ÇEŞİT UYGUNLUĞU" title={vKey ? `Hangi ${cropLabel(vKey).toLocaleLowerCase('tr-TR')} çeşidi?` : 'Ürün seç'} />
@@ -101,11 +129,11 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, loadi
           {vKey ? (
             <>
               <ol className="tp-suit-list">
-                {varieties[vKey].map((v) => <Row key={v.key} name={v.label ?? title(v.key)} score={v.score} note={varietyNote(v)} mine={mine === v.key} />)}
+                {varieties[vKey].map((v) => <Row key={v.key} name={v.label ?? title(v.key)} score={v.score} note={varietyNote(v, varieties[vKey])} mine={mine === v.key} />)}
               </ol>
               <More>
                 <p>Tarlanın son {varieties[vKey][0].years} kışı her çeşit için yeniden hesaplandı: soğuklaması doldu mu, ne zaman çiçek açardı, o günlerde don oldu mu.</p>
-                <p>Çiçek tarihi tahmindir; bademde ortalama 11 gün yanılabilir. Tozlayıcı uyumu, verim ve hastalık dahil değildir. {vKey === 'almond' ? 'Yalnız tescilli ve çiçek zamanı Türkiye’de ölçülmüş çeşitler listelenir (Gaziantep, 2012–2013; Atlı 2019).' : 'Yalnız soğuklama ölçümü bulunan çeşitler listelenir.'}</p>
+                <p>Gün farkları yaklaşıktır, yıldan yıla ve yere göre değişir. Tozlayıcı uyumu, verim ve hastalık dahil değildir. {vKey === 'almond' ? 'Yalnız tescilli ve çiçek zamanı Türkiye’de ölçülmüş çeşitler listelenir (Gaziantep, 2012–2013; Atlı 2019).' : 'Yalnız soğuklama ölçümü bulunan çeşitler listelenir.'}</p>
               </More>
             </>
           ) : null}
