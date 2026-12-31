@@ -69,7 +69,18 @@ export type CropSuitabilitySharedEvidence = {
   } | null;
 };
 
+export type CropFit = { score: number | null; label: string; limit: string | null };
+export type CropAlternative = { key: string; label: string; perennial: boolean; irrigated: CropFit; rainfed: CropFit };
+/** Tarihler ay-gün (MM-DD); yıllar son tamamlanan kışlardır. */
+export type CropVarietyFit = {
+  key: string; score: number | null; bloomEarliest: string | null; bloomMedian: string | null; bloomLatest: string | null;
+  frostYears: number | null; chillYears: number; years: number; confidence: string | null;
+};
+
 export type CropSuitabilityResponse = {
+  water?: 'irrigated' | 'partial' | 'rainfed';
+  alternatives?: CropAlternative[];
+  varieties?: Record<string, CropVarietyFit[]>;
   ok: boolean;
   status:
     | 'ready'
@@ -96,36 +107,6 @@ export type CropSuitabilityResponse = {
   client_supplied_coordinates_accepted?: boolean;
   production_authority?: boolean;
   note?: string | null;
-  warnings?: string[];
-  generated_at?: string;
-  error?: string;
-};
-
-export type CropSuitabilityComparisonItem = {
-  crop: CropSuitabilityCrop;
-  screening: CropSuitabilityScreening;
-};
-
-export type CropSuitabilityComparisonResponse = {
-  ok: boolean;
-  status: 'ready' | 'partial' | 'unavailable';
-  mode: 'compare_all';
-  field_id: string;
-  field?: {
-    name: string | null;
-    registeredCrop: string | null;
-  };
-  comparisons: CropSuitabilityComparisonItem[];
-  supportedCrops: Array<{
-    key: string;
-    label: string;
-    scientificName: string;
-  }>;
-  evidence?: CropSuitabilitySharedEvidence;
-  location_source?: string | null;
-  input_authority?: string;
-  client_supplied_coordinates_accepted?: boolean;
-  production_authority?: boolean;
   warnings?: string[];
   generated_at?: string;
   error?: string;
@@ -223,23 +204,4 @@ export async function fetchFieldCropSuitability(
   return invokeCropSuitability<CropSuitabilityResponse>(
     body,
   );
-}
-
-export async function fetchFieldCropSuitabilityComparison(
-  fieldIdInput: string | number,
-): Promise<CropSuitabilityComparisonResponse> {
-  const fieldId = String(
-    fieldIdInput ?? '',
-  ).trim();
-
-  if (!fieldId) {
-    throw new Error(
-      'Ürün karşılaştırması için tarla seçilmedi.',
-    );
-  }
-
-  return invokeCropSuitability<CropSuitabilityComparisonResponse>({
-    field_id: fieldId,
-    mode: 'compare_all',
-  });
 }

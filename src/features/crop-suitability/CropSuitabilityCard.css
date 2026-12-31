@@ -1,0 +1,25 @@
+.tp-v ul.tp-suit-factors, .tp-v ol.tp-suit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.tp-v ul.tp-suit-factors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tp-suit-factors li { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 10px 11px; border-radius: 12px; background: var(--suit-bg); }
+.tp-suit-factors span { font-size: 13px; line-height: 1.3; color: #3b4550; }
+.tp-suit-factors b { font-size: 15px; font-weight: 850; color: var(--suit-fg); font-variant-numeric: tabular-nums; }
+.tp-suit-factors li, .tp-suit-list li { --suit-bg: #eef1f4; --suit-fg: #4b5563; }
+.tp-suit-factors .is-ok, .tp-suit-list .is-ok { --suit-bg: #e8f5ec; --suit-fg: #1f7a3d; }
+.tp-suit-factors .is-watch, .tp-suit-list .is-watch { --suit-bg: #fdf1de; --suit-fg: #a85d07; }
+.tp-suit-factors .is-bad, .tp-suit-list .is-bad { --suit-bg: #fdeaea; --suit-fg: #b42323; }
+.tp-suit-list li { display: grid; gap: 5px; padding: 10px 11px; border-radius: 12px; background: var(--suit-bg); }
+.tp-suit-list li.is-mine { box-shadow: inset 0 0 0 2px var(--suit-fg); }
+.tp-suit-list li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tp-suit-list b { min-width: 0; font-size: 15px; font-weight: 800; color: #171a1f; }
+.tp-suit-list b em { display: inline-block; margin-left: 7px; font-size: 12.5px; font-style: normal; font-weight: 700; color: var(--suit-fg); }
+.tp-suit-list strong { flex: 0 0 auto; font-size: 19px; font-weight: 850; line-height: 1; color: var(--suit-fg); font-variant-numeric: tabular-nums; }
+.tp-suit-list strong small { margin-left: 6px; font-size: 13px; font-weight: 700; }
+.tp-suit-list li > i { display: block; height: 8px; border-radius: 999px; background: #fff; overflow: hidden; }
+.tp-suit-list li > i span { display: block; height: 100%; border-radius: inherit; background: var(--suit-fg); }
+.tp-suit-list li > small { font-size: 13px; line-height: 1.35; color: #3b4550; }
+.tp-suit-switch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.tp-v .tp-suit-switch button { min-height: 44px; padding: 0 8px; border: 1px solid #f4dfbb; border-radius: 11px; background: #fff; color: #a85d07; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.tp-v .tp-suit-switch button[aria-pressed='true'] { border-color: #a85d07; background: #a85d07; color: #fff; }
+.tp-v .tp-suit-switch.is-water button { border-color: #cddff3; color: #1d5fa8; }
+.tp-v .tp-suit-switch.is-water button[aria-pressed='true'] { border-color: #1d5fa8; background: #1d5fa8; color: #fff; }
+.tp-v[aria-label='Ürün uygunluğu'] .tp-v-gauge.is-ok .tp-v-gauge-bar i { background: #1f7a3d; }

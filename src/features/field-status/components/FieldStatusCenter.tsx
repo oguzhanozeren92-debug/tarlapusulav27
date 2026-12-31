@@ -74,6 +74,7 @@ import {
 import { buildFieldBiophysicsInsight } from '../../../services/fieldBiophysicsInsight.service';
 import type { HybrisFieldEvent } from '../../../services/hybrisFieldEvents.service';
 import { fieldEventCandidateKey } from '../../field-events/services/fieldEventCandidateFeedback.service';
+import CropSuitabilityCard from '../../crop-suitability/CropSuitabilityCard';
 import {
   fetchFieldCropSuitability,
   type CropSuitabilityResponse,
@@ -403,6 +404,17 @@ function suitabilityDiagnostic(response: CropSuitabilityResponse | null, loading
   return `${Math.round(score)}/100${limiting ? ` · sınır: ${limiting}` : ''}`;
 }
 
+
+function suitabilityTile(response: CropSuitabilityResponse | null, loading: boolean, error: string, cropName: string) {
+  if (loading && !response) return 'Hesaplanıyor…';
+  if (error) return 'Şu an alınamadı';
+  const score = finite(response?.screening?.score);
+  const water = response?.water === 'rainfed' ? 'rainfed' : 'irrigated';
+  const best = [...(response?.alternatives ?? [])].sort((a, b) => (b[water].score ?? -1) - (a[water].score ?? -1))[0];
+  const other = best && (best[water].score ?? 0) >= 55 ? ` · ${best.label} ${best[water].score}` : '';
+  if (score !== null) return `${cropName || 'Ürün'} ${Math.round(score)}/100${other}`;
+  return other ? `Uygun ürünleri gör${other}` : 'Uygunluğa bak';
+}
 
 function riskTone(item: { severity?: string; source?: string; title?: string }) {
   if (item.severity === 'danger') return 'danger';
@@ -2177,6 +2189,11 @@ export default function FieldStatusCenter({
                     </span>
                     <ChevronRight className={workabilityOpen ? 'is-open' : ''} size={17} />
                   </button>
+                  <button data-tone="amber" type="button" onClick={() => setTab('crop')} aria-label="Bu tarlaya ne uygun? Ürün ve çeşit uygunluğunu aç">
+                    <Sprout size={18} />
+                    <span><TileArt name="ekim" /><small>Ne uygun?</small><TileText text={suitabilityTile(cropSuitability, cropLoading, cropError, cropName)} /></span>
+                    <ChevronRight size={17} />
+                  </button>
                 </div>
 
                 {workabilityOpen ? (
@@ -2446,6 +2463,9 @@ export default function FieldStatusCenter({
 
           {tab === 'crop' && (
             <div className="tp-field-status-stack is-tone-amber">
+              {field?.demo ? null : (
+                <CropSuitabilityCard key={fieldId} data={cropSuitability} cropName={cropName} varietyName={field?.varietyName} loading={cropLoading} error={cropError} onRefresh={() => void loadSuitability()} />
+              )}
               <section className="tp-field-status-result-card">
                 <div>
                   <span>VERİM • HASAT • KALİTE</span>
@@ -2529,48 +2549,6 @@ export default function FieldStatusCenter({
                 </p>
                 {yieldHarvest.error ? <p className="tp-field-status-inline-message">{yieldHarvest.error}</p> : null}
               </section>
-
-              <section className="tp-field-status-section-head">
-                <div>
-                  <span>ÜRÜN UYGUNLUĞU</span>
-                  <strong>{cropName || 'Kayıtlı ürün'}</strong>
-                </div>
-                <button type="button" disabled={cropLoading || field?.demo} onClick={() => void loadSuitability()}>
-                  <RefreshCw size={16} className={cropLoading ? 'is-spinning' : ''} />
-                  {cropLoading ? 'Bakılıyor' : 'Yenile'}
-                </button>
-              </section>
-
-              {cropLoading && !cropSuitability ? (
-                <div className="tp-field-status-empty">Ürün uygunluğu hesaplanıyor…</div>
-              ) : cropError ? (
-                <div className="tp-field-status-empty error">{cropError}</div>
-              ) : cropSuitability?.screening ? (
-                <>
-                  <section className="tp-field-status-suitability-score">
-                    <div>
-                      <span>UYGUNLUK</span>
-                      <strong>{finite(cropSuitability.screening.score) === null ? '—' : Math.round(Number(cropSuitability.screening.score))}</strong>
-                    </div>
-                    <div>
-                      <b>{cropSuitability.screening.label}</b>
-                      <p>Güven: {confidenceLabel(cropSuitability.screening.confidence)}</p>
-                      {cropSuitability.screening.limitingFactor ? <small>Sınırlayan: {cropSuitability.screening.limitingFactor.label}</small> : null}
-                    </div>
-                  </section>
-
-                  <div className="tp-field-status-factor-list tp-zebra-list">
-                    {cropSuitability.screening.factors.map((factor) => (
-                      <article key={factor.key}>
-                        <div><span>{factor.label}</span><small>{factor.value == null ? 'Veri yok' : `${Number(factor.value).toFixed(1)} ${factor.unit}`}</small></div>
-                        <strong>{factor.score == null ? '—' : `${Math.round(factor.score)}/100`}</strong>
-                      </article>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <div className="tp-field-status-empty">{cropSuitability?.status === 'unsupported_crop' ? `${cropName || 'Bu ürün'} için uygunluk kuralı henüz tanımlı değil.` : 'Ürün uygunluk sonucu henüz hazır değil.'}</div>
-              )}
 
               <button type="button" className="tp-field-status-records" onClick={() => setTab('input')}>
                 <div><span>ÜRETİM KAYITLARI</span><strong>Ürün tipi, sezon, yıllık verim ve tarla bölümleri</strong></div>

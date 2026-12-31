@@ -57,7 +57,6 @@
 .tp-field-status-model-card span,
 .tp-field-status-confidence-card span,
 .tp-field-status-hero > div:first-child > span,
-.tp-field-status-suitability-score span,
 .tp-field-status-irrigation-card span {
   font-size: 12px;
   font-weight: 850;
@@ -409,31 +408,6 @@
 }
 .tp-field-status-irrigation-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .tp-field-status-irrigation-meta span { padding: 4px 6px; border-radius: 999px; background: #f1f3f4; color: #4f5963; font-size: 12px; letter-spacing: 0; }
-
-.tp-field-status-suitability-score {
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 11px;
-  border: 1px solid #dfe3e7;
-  border-radius: 14px;
-  background: #fff;
-}
-.tp-field-status-suitability-score > div:first-child {
-  min-height: 68px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  border-radius: 12px;
-  background: #111418;
-  color: #fff;
-}
-.tp-field-status-suitability-score > div:first-child span { color: #bfc5cb; }
-.tp-field-status-suitability-score > div:first-child strong { font-size: 25px; line-height: 1; }
-.tp-field-status-suitability-score b { font-size: 13px; }
-.tp-field-status-suitability-score p { margin: 3px 0 2px; color: #6e7882; font-size: 12.5px; }
-.tp-field-status-suitability-score small { color: #6e7882; font-size: 12.5px; }
 
 .tp-field-status-factor-list,
 .tp-field-status-data-list,
