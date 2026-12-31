@@ -1,0 +1,18 @@
+.tp-normals { width: 100%; border-collapse: collapse; color: #171a1f; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.tp-normals th, .tp-normals td { padding: 6px 4px; text-align: left; vertical-align: middle; border-bottom: 1px solid #eceff2; }
+.tp-normals thead th { color: #5d6771; font-size: 13px; font-weight: 700; }
+.tp-normals tbody th { width: 72px; font-weight: 750; }
+.tp-normals td:nth-child(2) { width: 82px; }
+.tp-normals tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.tp-normals td > span { display: inline-block; min-width: 66px; padding: 3px 7px; border-radius: 8px; font-weight: 800; text-align: center; white-space: nowrap; }
+.tp-normals .is-cold { background: #e7f0fb; color: #1d5fa8; }
+.tp-normals .is-mild { background: #e8f5ec; color: #1f7a3d; }
+.tp-normals .is-warm { background: #fdf1de; color: #a85d07; }
+.tp-normals .is-hot { background: #fdeaea; color: #b42323; }
+.tp-normals td > div { display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center; gap: 8px; }
+.tp-normals i { display: block; height: 10px; border-radius: 999px; background: #eef1f4; overflow: hidden; }
+.tp-normals i b { display: block; height: 100%; border-radius: inherit; background: #2f7fd0; }
+.tp-normals em { font-style: normal; font-weight: 750; text-align: right; white-space: nowrap; }
+.tp-normals .is-now :is(th, td) { background: #f0f6fd; }
+.tp-normals .is-now th { color: #1d5fa8; font-weight: 850; border-radius: 9px 0 0 9px; }
+.tp-normals .is-now td:last-child { border-radius: 0 9px 9px 0; }

@@ -1,8 +1,10 @@
 // Yayımlanmış tarla denemeleri. Yalnız TTSM listesinde tescilli çeşitler alındı (Aralık 2026 kontrolü).
 // Verimler kg/da ve yalnız kendi denemesi içinde karşılaştırılabilir.
 export type VarietyTrial = {
-  id: string; crop: 'wheat' | 'barley' | 'chickpea' | 'lentil'; title: string; place: string; years: string; condition: string;
-  sites: Array<[lat: number, lng: number]>; source: string; url: string; note?: string; yields: Array<[name: string, kgDa: number]>;
+  id: string; crop: 'wheat' | 'barley' | 'chickpea' | 'lentil' | 'almond' | 'walnut' | 'pistachio' | 'cherry' | 'apple' | 'grape'; title: string; place: string; years: string; condition: string;
+  sites: Array<[lat: number, lng: number]>; source: string; url: string; note?: string;
+  /** Verilmezse kg/da. */
+  unit?: string; tree?: { age?: [number, number]; rootstock?: string }; placeUnknown?: boolean; yields: Array<[name: string, kgDa: number]>;
 };
 
 export const VARIETY_TRIALS: VarietyTrial[] = [
@@ -106,6 +108,41 @@ export const VARIETY_TRIALS: VarietyTrial[] = [
     sites: [[41.73, 27.22], [41.68, 26.56]], source: 'Güngör ve ark. 2021, Ziraat Mühendisliği 373', url: 'https://dergipark.org.tr/tr/download/article-file/1609167', note: 'Tek yıllık deneme.',
     yields: [['Azkan', 150], ['Aksu', 135], ['Akçin-91', 126], ['Sarı 98', 120], ['Uzunlu 99', 115]],
   },
+  {
+    id: 'malatya-badem', crop: 'almond', title: 'Badem (kabuklu)', place: 'Malatya', years: 'İki yılın ortalaması', condition: 'Sulama ve gübre denemesi',
+    sites: [[38.35, 38.31]], source: 'İnönü Üniversitesi tezi, 2018', url: 'https://abakus.inonu.edu.tr/bitstreams/329088c6-0a01-4116-b007-4f906b0ef048/download', unit: 'kg/ağaç', tree: {},
+    yields: [['Ferragnes', 15.3], ['Ferraduel', 12.5]],
+  },
+  {
+    id: 'yalova-ceviz', crop: 'walnut', title: 'Ceviz', place: 'Yalova', years: '2008–2011', condition: 'Dört yılın toplamı',
+    sites: [[40.66, 29.28]], source: 'Orman ve ark. 2017, Bahçe 46 Özel Sayı 2', url: 'https://dergipark.org.tr/tr/download/article-file/5286131', unit: 'kg/ağaç', tree: { age: [5, 8] }, note: 'Yıllık değil, dört yılın toplam verimidir.',
+    yields: [['Chandler', 38.9], ['Fernor', 34.3], ['Fernette', 31.8], ['Sunland', 24.6], ['Howard', 24.6], ['Ashley', 21.1], ['Maraş-18', 18.4], ['Rendede-38', 14.9], ['Vina', 11.6], ['Regio', 11.5]],
+  },
+  {
+    id: 'antep-fistigi', crop: 'pistachio', title: 'Antep fıstığı', place: 'Ders notu', years: 'Yıl belirtilmemiş', condition: 'Sulu',
+    sites: [[37.07, 37.38]], source: 'Ankara Üniversitesi Açık Ders, Antepfıstığı', url: 'https://acikders.ankara.edu.tr/mod/resource/view.php?id=89619', tree: {}, placeUnknown: true, note: 'Kaynakta deneme yeri ve ağaç yaşı yazmıyor.',
+    yields: [['Siirt', 262], ['Uzun', 190]],
+  },
+  {
+    id: 'amasya-kiraz', crop: 'cherry', title: 'Kiraz', place: 'Amasya Taşova', years: '2019–2020', condition: 'Üretici bahçesi',
+    sites: [[40.76, 36.33]], source: 'Çakır Üstün ve Bostan 2022, Akademik Ziraat Dergisi 11(2)', url: 'https://dergipark.org.tr/en/download/article-file/2380273', unit: 'kg/ağaç', tree: { age: [17, 18], rootstock: 'Kuş kirazı' },
+    yields: [['Lambert', 75.8], ['0900 Ziraat', 64.2], ['Early Burlat', 42.5]],
+  },
+  {
+    id: 'karaman-elma', crop: 'apple', title: 'Elma', place: 'Karaman', years: '2012', condition: 'Üretici bahçesi',
+    sites: [[37.2, 33.1]], source: 'Ünüvar ve Pırlak 2016, Nevşehir Bilim ve Tek. Dergisi', url: 'https://dergipark.org.tr/download/article-file/184821', unit: 'kg/ağaç', tree: { age: [4, 4], rootstock: 'M9' }, note: 'Tek yıllık deneme.',
+    yields: [['Granny Smith', 16.3], ['Fuji', 13.5], ['Scarlet Spur', 11.3], ['Galaxy Gala', 10.8]],
+  },
+  {
+    id: 'samsun-elma', crop: 'apple', title: 'Elma', place: 'Samsun Çarşamba', years: '2015–2016', condition: 'İki yılın ortalaması',
+    sites: [[41.2, 36.72]], source: 'Samsun M9 elma çalışması, DergiPark 1052166', url: 'https://dergipark.org.tr/en/download/article-file/1052166', unit: 'kg/ağaç', tree: { age: [5, 6], rootstock: 'M9' },
+    yields: [['Galaxy Gala', 18.9], ['Granny Smith', 11.3]],
+  },
+  {
+    id: 'erzincan-uzum', crop: 'grape', title: 'Üzüm', place: 'Erzincan', years: '2022–2023', condition: 'Damla sulama',
+    sites: [[39.75, 39.36]], source: 'Bozkurt ve ark. 2024, Akademik Ziraat Dergisi 13(1)', url: 'https://dergipark.org.tr/en/download/article-file/3678231', unit: 'kg/omca', tree: { age: [8, 8] },
+    yields: [['Karaerik', 9.6], ['Narince', 9.2], ['Köhnü', 8.1], ['Michele Palieri', 7.4], ['Hamburg Misketi', 6.8], ['Italia', 5.8], ['Alphonse Lavallee', 5.2], ['Cardinal', 5.2], ['Superior Seedless', 5.1], ['Sultani Çekirdeksiz', 4.4], ['Crimson Seedless', 2.9], ['Trakya İlkeren', 2.9], ['Flame Seedless', 2.4]],
+  },
 ];
 
 /** Bu uzaklığa kadar "yakın"; hiç yoksa FAR_KM içindeki tek en yakın deneme uyarıyla gösterilir. */
@@ -114,7 +151,8 @@ const FAR_KM = 600;
 
 export function trialCrop(name: unknown): VarietyTrial['crop'] | null {
   const n = String(name ?? '').toLocaleLowerCase('tr-TR');
-  return /buğday|bugday/.test(n) ? 'wheat' : /arpa/.test(n) ? 'barley' : /nohut/.test(n) ? 'chickpea' : /mercimek/.test(n) ? 'lentil' : null;
+  return /buğday|bugday/.test(n) ? 'wheat' : /arpa/.test(n) ? 'barley' : /nohut/.test(n) ? 'chickpea' : /mercimek/.test(n) ? 'lentil'
+    : /badem/.test(n) ? 'almond' : /ceviz/.test(n) ? 'walnut' : /fıstı/.test(n) && !/yer ?fıstı/.test(n) ? 'pistachio' : /kiraz/.test(n) ? 'cherry' : /elma/.test(n) ? 'apple' : /üzüm|asma/.test(n) ? 'grape' : null;
 }
 
 export function distanceKm(a: [number, number], b: [number, number]) {
@@ -133,7 +171,7 @@ export function nearbyTrials(cropName: unknown, lat: number | null, lng: number 
     .map((t) => ({ ...t, km: Math.round(Math.min(...t.sites.map((x) => distanceKm([lat, lng], x)))) }))
     .sort((a, b) => a.km - b.km);
   const near = all.filter((t) => t.km <= TRIAL_MAX_KM).slice(0, 3);
-  return near.length ? near : all.filter((t) => t.km <= FAR_KM && t.yields.length >= 4).slice(0, 1);
+  return near.length ? near : all.filter((t) => t.km <= FAR_KM && t.yields.length >= 2).slice(0, 1);
 }
 
 /** Çiçek farkı: Nonpareil varsa ona, yoksa en erken çeşide göre gün. */
@@ -146,4 +184,13 @@ export function bloomLag(items: Array<{ key: string; label?: string | null; bloo
   const isNonpareil = base.key === 'nonpareil';
   if (days === 0) return isNonpareil ? (item === base ? 'Karşılaştırma çeşidi' : 'Nonpareil ile aynı zamanda') : 'Listedeki en erken çiçek';
   return `${isNonpareil ? 'Nonpareil’den' : 'En erken çeşitten'} yaklaşık ${Math.abs(days)} gün ${days > 0 ? 'geç' : 'erken'} açar`;
+}
+
+/** Ağaç yaşı denemeninkinden 3 yıldan fazla farklıysa uyarı. */
+export function ageWarning(trial: VarietyTrial, plantingYear: number | null | undefined, year = new Date().getFullYear()) {
+  const age = trial.tree?.age;
+  if (!age || !plantingYear || plantingYear > year || plantingYear < 1850) return null;
+  const mine = year - plantingYear;
+  if (mine >= age[0] - 3 && mine <= age[1] + 3) return null;
+  return `Senin ağacın ${mine} yaşında, denemedekiler ${age[0] === age[1] ? age[0] : `${age[0]}–${age[1]}`} yaşında; verim farklı olur.`;
 }

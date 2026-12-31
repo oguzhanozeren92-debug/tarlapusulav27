@@ -10,6 +10,7 @@ import {
 } from '../services/fieldWeatherView';
 import WeatherScene from '../../../components/weather-scene/WeatherScene';
 import { skyKind, skyPhase } from '../../../components/weather-scene/skyScene';
+import FieldLongTermClimate from '../../climate-normals/FieldLongTermClimate';
 import './FieldWeatherBoard.css';
 
 const ART = import.meta.glob<string>('../../../assets/weather/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -252,6 +253,8 @@ export default function FieldWeatherBoard({ fields, fieldId, crop, onField, days
           </div>
         </section>
       ) : null}
+
+      {center && /^[0-9a-f-]{36}$/i.test(fieldId) ? <FieldLongTermClimate fieldId={fieldId} latitude={center.latitude} longitude={center.longitude} /> : null}
 
       {hourly ? <p className="tp-wb-src">Open-Meteo · {formatForecastHour(hourly.updatedAt, zone)} güncellendi</p> : null}
     </div>

@@ -2464,7 +2464,7 @@ export default function FieldStatusCenter({
           {tab === 'crop' && (
             <div className="tp-field-status-stack is-tone-amber">
               {field?.demo ? null : (
-                <CropSuitabilityCard key={fieldId} data={cropSuitability} cropName={cropName} varietyName={field?.varietyName} latitude={latitude} longitude={longitude} loading={cropLoading} error={cropError} onRefresh={() => void loadSuitability()} />
+                <CropSuitabilityCard key={fieldId} data={cropSuitability} cropName={cropName} varietyName={field?.varietyName} plantingYear={field?.plantingYear ?? field?.planting_year} latitude={latitude} longitude={longitude} loading={cropLoading} error={cropError} onRefresh={() => void loadSuitability()} />
               )}
               <section className="tp-field-status-result-card">
                 <div>

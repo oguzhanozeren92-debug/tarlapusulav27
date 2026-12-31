@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Chips, Gauge, More, Tips, Visual, VisualHead, type Tone } from '../../components/visual/VisualKit';
 import type { CropSuitabilityResponse, CropVarietyFit } from '../../services/fieldCropSuitability.service';
-import { TRIAL_MAX_KM, bloomLag, nearbyTrials } from './varietyTrials';
+import LongTermClimateCard from '../climate-normals/LongTermClimateCard';
+import { TRIAL_MAX_KM, ageWarning, bloomLag, nearbyTrials } from './varietyTrials';
 import './CropSuitabilityCard.css';
 
 const tone = (score: number | null): Tone => (score === null ? 'info' : score >= 55 ? 'ok' : score >= 35 ? 'watch' : 'bad');
@@ -26,31 +27,32 @@ function varietyNote(v: CropVarietyFit, items: CropVarietyFit[]) {
   return `${lag}${frost}`;
 }
 
-function TrialCard({ trial, mine }: { trial: ReturnType<typeof nearbyTrials>[number]; mine: string }) {
+function TrialCard({ trial, mine, plantingYear }: { trial: ReturnType<typeof nearbyTrials>[number]; mine: string; plantingYear?: number | null }) {
+  const age = trial.tree?.age;
   const [all, setAll] = useState(false);
   const top = trial.yields[0][1];
   const shown = all ? trial.yields : trial.yields.slice(0, 5);
   return (
     <Visual label={`${trial.place} ${trial.title} denemesi`}>
-      <VisualHead kicker={trial.km > TRIAL_MAX_KM ? 'EN YAKIN DENEME' : 'YAKININDA DENENMİŞ ÇEŞİTLER'} title={`${trial.title} · ${trial.place}`} />
-      <Chips items={[trial.km < 15 ? 'Aynı bölge' : `${trial.km} km uzakta`, trial.years, trial.condition]} />
+      <VisualHead kicker={trial.placeUnknown ? 'ÇEŞİT VERİMLERİ' : trial.km > TRIAL_MAX_KM ? 'EN YAKIN DENEME' : 'YAKININDA DENENMİŞ ÇEŞİTLER'} title={trial.placeUnknown ? trial.title : `${trial.title} · ${trial.place}`} />
+      <Chips items={[!trial.placeUnknown && (trial.km < 15 ? 'Aynı bölge' : `${trial.km} km uzakta`), age && `${age[0] === age[1] ? age[0] : `${age[0]}–${age[1]}`} yaşında ağaç`, trial.tree?.rootstock && `Anaç: ${trial.tree.rootstock}`, trial.years, trial.condition]} />
       <ol className="tp-suit-list">
         {shown.map(([name, kg]) => (
           <li key={name} className={`is-ok${mine === name.toLocaleLowerCase('tr-TR') ? ' is-mine' : ''}`}>
-            <div><b>{name}{mine === name.toLocaleLowerCase('tr-TR') ? <em>Senin çeşidin</em> : null}</b><strong>{kg}<small>kg/da</small></strong></div>
+            <div><b>{name}{mine === name.toLocaleLowerCase('tr-TR') ? <em>Senin çeşidin</em> : null}</b><strong>{kg.toLocaleString('tr-TR')}<small>{trial.unit ?? 'kg/da'}</small></strong></div>
             <i aria-hidden="true"><span style={{ width: `${Math.round((kg / top) * 100)}%` }} /></i>
           </li>
         ))}
       </ol>
       {trial.yields.length > 5 ? <button type="button" className="tp-v-btn is-wide" onClick={() => setAll((v) => !v)}>{all ? 'Kısalt' : `Tümünü gör (${trial.yields.length})`}</button> : null}
-      <Tips items={[trial.km > TRIAL_MAX_KM && 'Yakınında deneme kaydı yok; iklimin farklı olabilir.', trial.note, 'Deneme verimidir; senin tarlanda alacağın verim değildir.']} />
-      <More title="Kaynak"><p>{trial.source}</p><p>Yalnız Bakanlık listesinde tescilli çeşitler gösterilir. Başka denemenin verimiyle karşılaştırılmaz.</p></More>
+      <Tips items={[ageWarning(trial, plantingYear), !trial.placeUnknown && trial.km > TRIAL_MAX_KM && 'Yakınında deneme kaydı yok; iklimin farklı olabilir.', trial.note, trial.tree ? 'Verim ağacın yaşına, anacına ve dikim aralığına göre çok değişir.' : 'Deneme verimidir; senin tarlanda alacağın verim değildir.']} />
+      <More title="Kaynak"><p>{trial.source}</p><p>{trial.crop === 'walnut' ? 'Ceviz çeşitlerinin tescil durumu kontrol edilmedi.' : 'Yalnız Bakanlık listesinde tescilli çeşitler gösterilir.'} Başka denemenin verimiyle karşılaştırılmaz.</p></More>
     </Visual>
   );
 }
 
-export default function CropSuitabilityCard({ data, cropName, varietyName, latitude, longitude, loading, error, onRefresh }: {
-  data: CropSuitabilityResponse | null; cropName: string; varietyName?: string | null; latitude: number | null; longitude: number | null; loading: boolean; error: string; onRefresh: () => void;
+export default function CropSuitabilityCard({ data, cropName, varietyName, plantingYear, latitude, longitude, loading, error, onRefresh }: {
+  data: CropSuitabilityResponse | null; cropName: string; varietyName?: string | null; plantingYear?: number | null; latitude: number | null; longitude: number | null; loading: boolean; error: string; onRefresh: () => void;
 }) {
   const [watered, setWatered] = useState<boolean | null>(null);
   const [group, setGroup] = useState<'fruit' | 'field' | null>(null);
@@ -118,7 +120,7 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, latit
         </Visual>
       ) : null}
 
-      {trials.map((t) => <TrialCard key={t.id} trial={t} mine={mine} />)}
+      {trials.map((t) => <TrialCard key={t.id} trial={t} mine={mine} plantingYear={plantingYear} />)}
 
       {varietyKeys.length ? (
         <Visual label="Çeşit uygunluğu">
@@ -139,6 +141,8 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, latit
           ) : null}
         </Visual>
       ) : null}
+
+      {data?.longTerm ? <LongTermClimateCard climate={data.longTerm} /> : null}
     </>
   );
 }
