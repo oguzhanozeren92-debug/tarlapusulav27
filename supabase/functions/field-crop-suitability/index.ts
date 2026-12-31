@@ -4,6 +4,7 @@ import {
   almondRequirements, BLOOM_KEYS, CROPS, cropFor, rankVarieties, screen, waterOf,
   type Climate, type Requirement, type SeasonRow, type Water,
 } from './suitability.ts';
+import { longTerm, recentMonths, type Day, type LongTerm, type RecentMonth } from './climate.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -11,6 +12,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const POWER = 'https://power.larc.nasa.gov/api/temporal/climatology/point';
+const POWER_DAILY = 'https://power.larc.nasa.gov/api/temporal/daily/point';
 const ARCHIVE = 'https://archive-api.open-meteo.com/v1/archive';
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const DAYS = [31, 28.2425, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -56,10 +58,56 @@ async function normals(lat: number, lon: number, elevationM: number | null) {
   const rain = MONTHS.map((m) => finite(p?.PRECTOTCORR?.[m]));
   return {
     monthlyC: temps.some((x) => x === null) ? null : temps.map((x) => r1(x! + shift)),
-    monthlyRainMm: rain.some((x) => x === null) ? null : rain.map((x, i) => Math.round(x! * DAYS[i])),
-    elevationAdjusted: shift !== 0,
     annualRainMm: rain.some((x) => x === null) ? null : rain.reduce<number>((s, x, i) => s + x! * DAYS[i], 0),
   };
+}
+
+/** NASA POWER günlük; sıcaklık rakım farkına göre düzeltilir. Bu yıl ve uzun yıllar aynı kaynaktan gelir ki karşılaştırma tutarlı olsun. */
+async function powerDays(lat: number, lon: number, elevationM: number | null, start: string, end: string) {
+  const u = new URL(POWER_DAILY);
+  u.search = new URLSearchParams({ parameters: 'T2M,T2M_MIN,T2M_MAX,PRECTOTCORR', community: 'AG', longitude: String(lon), latitude: String(lat), format: 'JSON', start: start.replaceAll('-', ''), end: end.replaceAll('-', '') }).toString();
+  const payload = await getJson(u, {}, 60_000);
+  const p = payload?.properties?.parameter;
+  if (!p?.T2M || !p?.PRECTOTCORR) throw new Error('NASA POWER günlük veri boş');
+  const gridM = finite(payload?.geometry?.coordinates?.[2]);
+  const shift = elevationM === null || gridM === null ? 0 : (gridM - elevationM) * 0.0065;
+  const t = (v: unknown) => { const n = finite(v); return n === null ? null : n + shift; };
+  const days: Day[] = Object.keys(p.T2M).sort().map((k) => ({
+    date: `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`, mean: t(p.T2M[k]), min: t(p.T2M_MIN?.[k]), max: t(p.T2M_MAX?.[k]), rain: finite(p.PRECTOTCORR[k]),
+  }));
+  return { days, adjusted: shift !== 0 };
+}
+
+/** Uzun yıllar yılda bir, son 12 ay beş günde bir yenilenir; ikisi de tarla başına saklanır (kota). */
+async function loadClimate(service: any, field: any, l: { lat: number; lon: number }): Promise<{ longTerm: LongTerm | null; recent: RecentMonth[] }> {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const elevation = finite(field.terrain?.elevation_m);
+  const place = `${l.lat.toFixed(4)},${l.lon.toFixed(4)}|${elevation ?? ''}`;
+  const cached = async <T>(kind: string, key: string, make: () => Promise<T | null>): Promise<T | null> => {
+    const { data: hit } = await service.from('bloom_cache').select('cache_key,data').eq('field_id', field.id).eq('kind', kind).maybeSingle();
+    if (hit?.cache_key === key) return hit.data;
+    try {
+      const data = await make();
+      if (data) await service.from('bloom_cache').upsert({ field_id: field.id, kind, cache_key: key, data, updated_at: now.toISOString() });
+      return data;
+    } catch (e) {
+      console.warn('[field-crop-suitability]', kind, String(e));
+      return null;
+    }
+  };
+  const from = `${year - 1}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
+  const [long, recent] = await Promise.all([
+    cached('climate_long', `v1|${year}|${place}`, async () => {
+      const { days, adjusted } = await powerDays(l.lat, l.lon, elevation, '1991-01-01', `${year - 1}-12-31`);
+      return longTerm(days, { normalFrom: 1991, normalTo: 2020, elevationAdjusted: adjusted });
+    }),
+    cached('climate_recent', `v1|${Math.floor(now.getTime() / (5 * 86_400_000))}|${place}`, async () => {
+      const months = recentMonths((await powerDays(l.lat, l.lon, elevation, from, now.toISOString().slice(0, 10))).days);
+      return months.length ? months : null;
+    }),
+  ]);
+  return { longTerm: long, recent: recent ?? [] };
 }
 
 const utah = (t: number) => (t <= 1.4 ? 0 : t <= 2.4 ? 0.5 : t <= 9.1 ? 1 : t <= 12.4 ? 0.5 : t <= 15.9 ? 0 : t <= 18 ? -0.5 : -1);
@@ -112,8 +160,7 @@ async function soilPh(url: string, anon: string, auth: string, lat: number, lon:
   return finite(p?.properties?.ph?.topsoil0To30);
 }
 
-type LongTerm = { monthlyC: number[]; monthlyRainMm: number[]; elevationAdjusted: boolean; period: string };
-type Base = { climate: Climate; longTerm: LongTerm | null; ph: number | null; seasons: SeasonRow[] };
+type Base = { climate: Climate; ph: number | null; seasons: SeasonRow[] };
 
 /** İklim yılda bir değişir: tarla başına bir kez hesaplanır, sonuç saklanır (kota). */
 async function loadBase(service: any, field: any, l: { lat: number; lon: number }, soilArgs: [string, string, string]): Promise<Base> {
@@ -128,9 +175,7 @@ async function loadBase(service: any, field: any, l: { lat: number; lon: number 
   const [n, y, s] = await Promise.allSettled([normals(l.lat, l.lon, finite(field.terrain?.elevation_m)), recentYears(l.lat, l.lon, startYear, offset), soilPh(...soilArgs, l.lat, l.lon)]);
   for (const x of [n, y, s]) if (x.status === 'rejected') console.warn('[field-crop-suitability]', String(x.reason));
   const recent = y.status === 'fulfilled' ? y.value : null;
-  const nv = n.status === 'fulfilled' ? n.value : null;
   const base: Base = {
-    longTerm: nv?.monthlyC && nv.monthlyRainMm ? { monthlyC: nv.monthlyC, monthlyRainMm: nv.monthlyRainMm, elevationAdjusted: nv.elevationAdjusted, period: '1991–2020' } : null,
     climate: {
       monthlyC: recent?.monthlyC ?? (n.status === 'fulfilled' ? n.value.monthlyC : null),
       annualRainMm: n.status === 'fulfilled' ? n.value.annualRainMm : null,
@@ -173,8 +218,8 @@ Deno.serve(async (req: Request) => {
     if (!l) return json({ ok: true, status: 'unavailable', field_id: fieldId, missing_inputs: ['field_location'], production_authority: false });
 
     const service = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (body?.mode === 'climate') return json({ ok: true, field_id: fieldId, ...(await loadClimate(service, field, l)) });
     const base = await loadBase(service, field, l, [url, anon, auth]);
-    if (body?.mode === 'climate') return json({ ok: true, field_id: fieldId, longTerm: base.longTerm });
     const water = waterOf(field.irrigation_status);
     const cropInfo = (c: typeof CROPS[number]) => ({
       key: c.key, label: c.label, scientificName: c.scientificName, ecocropId: c.ecocropId, requirementsSource: 'FAO ECOCROP',
@@ -220,7 +265,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const extra = { longTerm: base.longTerm, water, alternatives, varieties, supportedCrops, ...common };
+    const extra = { water, alternatives, varieties, supportedCrops, ...common };
     if (!crop) return json({ ok: true, status: 'unsupported_crop', requestedCrop: field.crop ?? null, note: 'Bu ürün için kaynaklı iklim aralığı henüz eklenmedi.', ...extra });
     const screening = screen(crop, base.climate, base.ph, water);
     return json({ ok: true, status: screening.score === null ? 'partial' : 'ready', crop: cropInfo(crop), screening, ...extra });

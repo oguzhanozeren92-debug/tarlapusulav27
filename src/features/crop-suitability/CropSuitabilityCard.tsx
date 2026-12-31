@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Chips, Gauge, More, Tips, Visual, VisualHead, type Tone } from '../../components/visual/VisualKit';
 import type { CropSuitabilityResponse, CropVarietyFit } from '../../services/fieldCropSuitability.service';
-import LongTermClimateCard from '../climate-normals/LongTermClimateCard';
+import FieldLongTermClimate from '../climate-normals/FieldLongTermClimate';
 import { TRIAL_MAX_KM, ageWarning, bloomLag, nearbyTrials } from './varietyTrials';
 import './CropSuitabilityCard.css';
 
@@ -51,8 +51,8 @@ function TrialCard({ trial, mine, plantingYear }: { trial: ReturnType<typeof nea
   );
 }
 
-export default function CropSuitabilityCard({ data, cropName, varietyName, plantingYear, latitude, longitude, loading, error, onRefresh }: {
-  data: CropSuitabilityResponse | null; cropName: string; varietyName?: string | null; plantingYear?: number | null; latitude: number | null; longitude: number | null; loading: boolean; error: string; onRefresh: () => void;
+export default function CropSuitabilityCard({ fieldId, data, cropName, varietyName, plantingYear, latitude, longitude, loading, error, onRefresh }: {
+  fieldId?: string; data: CropSuitabilityResponse | null; cropName: string; varietyName?: string | null; plantingYear?: number | null; latitude: number | null; longitude: number | null; loading: boolean; error: string; onRefresh: () => void;
 }) {
   const [watered, setWatered] = useState<boolean | null>(null);
   const [group, setGroup] = useState<'fruit' | 'field' | null>(null);
@@ -142,7 +142,7 @@ export default function CropSuitabilityCard({ data, cropName, varietyName, plant
         </Visual>
       ) : null}
 
-      {data?.longTerm ? <LongTermClimateCard climate={data.longTerm} /> : null}
+      {fieldId && latitude !== null && longitude !== null ? <FieldLongTermClimate fieldId={fieldId} latitude={latitude} longitude={longitude} /> : null}
     </>
   );
 }

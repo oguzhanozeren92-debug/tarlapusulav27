@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { fetchLongTermClimate, type LongTermClimate } from '../../services/fieldCropSuitability.service';
+import { fetchFieldClimate, type FieldClimate } from '../../services/fieldCropSuitability.service';
 import LongTermClimateCard from './LongTermClimateCard';
 
-/** Hava ekranı için: veri gelmezse yer kaplamaz, tahminleri etkilemez. */
+/** Hava ve Ürün ekranları için: veri gelmezse yer kaplamaz, diğer kartları etkilemez. */
 export default function FieldLongTermClimate({ fieldId, latitude, longitude }: { fieldId: string; latitude: number; longitude: number }) {
-  const [loaded, setLoaded] = useState<{ id: string; climate: LongTermClimate | null } | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; climate: FieldClimate | null } | null>(null);
   useEffect(() => {
     let alive = true;
-    fetchLongTermClimate(fieldId, latitude, longitude)
+    fetchFieldClimate(fieldId, latitude, longitude)
       .then((climate) => { if (alive) setLoaded({ id: fieldId, climate }); })
       .catch(() => { if (alive) setLoaded({ id: fieldId, climate: null }); });
     return () => { alive = false; };
   }, [fieldId, latitude, longitude]);
-  return loaded?.id === fieldId && loaded.climate ? <LongTermClimateCard climate={loaded.climate} /> : null;
+  return loaded?.id === fieldId && loaded.climate ? <LongTermClimateCard climate={loaded.climate.longTerm} recent={loaded.climate.recent} /> : null;
 }

@@ -16,3 +16,12 @@
 .tp-normals .is-now :is(th, td) { background: #f0f6fd; }
 .tp-normals .is-now th { color: #1d5fa8; font-weight: 850; border-radius: 9px 0 0 9px; }
 .tp-normals .is-now td:last-child { border-radius: 0 9px 9px 0; }
+.tp-normals td > small { display: block; min-width: 66px; margin-top: 3px; color: #171a1f; font-size: 13px; font-weight: 750; text-align: center; }
+.tp-normals td:nth-child(2) > * { width: 72px; }
+.tp-normals td > div + div { margin-top: 4px; }
+.tp-normals .is-normal i b, .tp-normals-key i.is-normal { background: #a9cdf0; }
+.tp-normals .is-this i b, .tp-normals-key i.is-this { background: #1d5fa8; }
+.tp-normals .is-normal em { color: #5d6771; }
+.tp-normals-key { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 12.5px; font-weight: 650; }
+.tp-normals-key i { width: 9px; height: 9px; border-radius: 3px; }
+.tp-normals-key i + i, .tp-normals-key i.is-this { margin-left: 5px; }

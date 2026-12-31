@@ -77,11 +77,17 @@ export type CropVarietyFit = {
   frostYears: number | null; chillYears: number; years: number; confidence: string | null;
 };
 
-/** Aylar Ocak–Aralık. */
-export type LongTermClimate = { monthlyC: number[]; monthlyRainMm: number[]; elevationAdjusted: boolean; period: string };
+/** Aylık diziler Ocak–Aralık; ay-gün alanları MM-DD. */
+export type LongTermClimate = {
+  period: string; recordPeriod: string; elevationAdjusted: boolean; monthlyC: number[]; monthlyRainMm: number[]; rainByYear: Record<string, number[]>;
+  coldest: { value: number; date: string } | null; hottest: { value: number; date: string } | null;
+  wettestYear: { year: number; mm: number } | null; driestYear: { year: number; mm: number } | null;
+  lastFrost: { median: string; latest: string } | null; firstFrost: { median: string; earliest: string } | null; frostFreeDays: number | null;
+};
+export type RecentClimateMonth = { month: string; meanC: number | null; rainMm: number; complete: boolean; until: string };
+export type FieldClimate = { longTerm: LongTermClimate; recent: RecentClimateMonth[] };
 
 export type CropSuitabilityResponse = {
-  longTerm?: LongTermClimate | null;
   water?: 'irrigated' | 'partial' | 'rainfed';
   alternatives?: CropAlternative[];
   varieties?: Record<string, CropVarietyFit[]>;
@@ -210,17 +216,21 @@ export async function fetchFieldCropSuitability(
   );
 }
 
-const CLIMATE_KEY = 'tp_long_term_climate_v1:';
+const CLIMATE_KEY = 'tp_field_climate_v1:';
+const CLIMATE_TTL_MS = 3 * 86_400_000;
 
-/** 30 yıllık ortalama değişmez: cihazda saklanır, konum değişmedikçe yeniden istenmez. */
-export async function fetchLongTermClimate(fieldId: string, latitude: number, longitude: number): Promise<LongTermClimate | null> {
+/** Kota için cihazda üç gün saklanır. */
+export async function fetchFieldClimate(fieldId: string, latitude: number, longitude: number): Promise<FieldClimate | null> {
   const place = `${latitude.toFixed(3)},${longitude.toFixed(3)}`;
   try {
     const hit = JSON.parse(window.localStorage.getItem(CLIMATE_KEY + fieldId) ?? 'null');
-    if (hit?.place === place && hit.data?.monthlyC?.length === 12) return hit.data;
+    if (hit?.place === place && Date.now() - hit.at < CLIMATE_TTL_MS && hit.data?.longTerm?.monthlyC?.length === 12) return hit.data;
   } catch { /* bellek kapalıysa sunucudan alınır */ }
-  const { longTerm } = await invokeCropSuitability<{ longTerm?: LongTermClimate | null }>({ field_id: fieldId, mode: 'climate' });
+  const { longTerm, recent } = await invokeCropSuitability<{ longTerm?: LongTermClimate | null; recent?: RecentClimateMonth[] }>({ field_id: fieldId, mode: 'climate' });
   if (!longTerm) return null;
-  try { window.localStorage.setItem(CLIMATE_KEY + fieldId, JSON.stringify({ place, data: longTerm })); } catch { /* isteğe bağlı */ }
-  return longTerm;
+  const data: FieldClimate = { longTerm, recent: recent ?? [] };
+  if (data.recent.length) {
+    try { window.localStorage.setItem(CLIMATE_KEY + fieldId, JSON.stringify({ place, at: Date.now(), data })); } catch { /* isteğe bağlı */ }
+  }
+  return data;
 }
