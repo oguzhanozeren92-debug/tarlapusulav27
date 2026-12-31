@@ -20,7 +20,7 @@ test('yakından uzağa sıralar, ürünü karıştırmaz', () => {
   assert.ok(badem.liste.every((s, i, a) => s.km <= 250 && (!i || a[i - 1].km <= s.km)));
   assert.ok(nearbySurveys('Arpa', 38.4, 34).liste.every((s) => s.urunler.includes('Arpa')));
   assert.ok(nearbySurveys('Makarnalık Buğday', 38.4, 34).liste.length > 0);
-  assert.equal(nearbySurveys('Marul', 38, 39).liste.length, 0);
+  assert.equal(nearbySurveys('Çöven', 38, 39).liste.length, 0);
   assert.equal(nearbySurveys('Badem', null, null).liste.length, 0);
 });
 
