@@ -29,6 +29,8 @@ test('iklim ürünleri ayırır', () => {
   assert.ok(s('olive', antalya, 'rainfed') >= 55 && s('apple', antalya) < 35);
   assert.ok(s('wheat_bread', elazig, 'rainfed') >= 35 && s('cherry', elazig) >= 75);
   assert.equal(s('rice', elazig, 'rainfed'), 0);
+  assert.ok(s('wheat_durum', { ...urfa, annualRainMm: 360 }, 'rainfed') >= 45 && s('grape', { ...elazig, annualRainMm: 386 }, 'rainfed') >= 35);
+  assert.equal(s('apricot', { ...elazig, annualRainMm: 386 }, 'rainfed'), 0);
 });
 test('sulama yağış eksiğini kapatır, veri yoksa puan uydurulmaz', () => {
   assert.ok(s('maize', elazig, 'irrigated') > s('maize', elazig, 'partial'));

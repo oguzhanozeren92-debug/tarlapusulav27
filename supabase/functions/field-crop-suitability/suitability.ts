@@ -103,7 +103,9 @@ export function temperatureFit(crop: Crop, m: number[] | null): { value: number;
 export function waterScore(crop: Crop, rain: number | null, water: Water): number | null {
   if (rain === null || !Number.isFinite(rain)) return water === 'irrigated' ? 100 : null;
   if (rain >= crop.rain.optMin) return rain > crop.rain.absMax * 1.3 ? 40 : 75 + 0.25 * rangeScore(rain, crop.rain)!;
-  const dry = Math.sqrt(rangeScore(rain, crop.rain)! / 100) * 100;
+  // Kışlık ve ağaçlarda FAO alt sınırı %30 esnetilir: Urfa'da susuz makarnalık buğday 0 çıkıyordu. Yazlıklarda sınır aynen kalır.
+  const floor = crop.season === 'warm' ? crop.rain.absMin : crop.rain.absMin * 0.7;
+  const dry = Math.sqrt(Math.max(0, (rain - floor) / (crop.rain.optMin - floor))) * 100;
   return water === 'irrigated' ? 100 : water === 'partial' ? (dry + 100) / 2 : dry;
 }
 
