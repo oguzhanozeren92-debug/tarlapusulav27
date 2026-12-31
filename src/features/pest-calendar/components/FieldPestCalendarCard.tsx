@@ -9,6 +9,8 @@ import {
 import { dryDays } from '../services/pestReminder';
 import { More, Strip, Tiles, Tips, weekday } from '../../../components/visual/VisualKit';
 import { pestImageFor } from '../data/pestImages';
+import NearbySurveys from './NearbySurveys';
+import { nearbySurveys } from '../data/pestSurveys';
 import './FieldPestCalendarCard.css';
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -94,7 +96,20 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
     return () => { cancelled = true; };
   }, [needsWeather, lat, lng, earliestBiofix, today]);
 
-  if (!calendar) return null;
+  // Takvimi olmayan ürünlerde (nohut, mercimek) yalnız makale taramaları gösterilir.
+  if (!calendar) {
+    if (!nearbySurveys(field.crop, lat, lng).liste.length) return null;
+    return (
+      <section className="tp-pest-card" aria-label="Zararlı ve hastalıklar">
+        <div className="tp-pest-head">
+          <span aria-hidden="true"><Bug size={20} /></span>
+          <div><small>ZARARLI VE HASTALIKLAR</small><strong>{field.crop}</strong></div>
+        </div>
+        <NearbySurveys crop={field.crop} lat={lat} lng={lng} />
+        <p className="tp-pest-foot">İlaç adı ve doz burada yer almaz; reçeteyi yetkili ziraat mühendisi yazar.</p>
+      </section>
+    );
+  }
   const { thisMonth, phenology, other } = splitByMonth(calendar, month);
   const timeline = calendar.girdiler.filter((e) => entryMonths(e).length > 0);
   const todayIso = isoDay(today);
@@ -208,6 +223,8 @@ export default function FieldPestCalendarCard({ field }: { field: Field }) {
         );
       })}
       {weatherError && <p className="tp-pest-empty">{weatherError}</p>}
+
+      <NearbySurveys key={field.id} crop={field.crop} lat={lat} lng={lng} />
 
       {other.length > 0 && (
         <button type="button" className="tp-pest-more" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
