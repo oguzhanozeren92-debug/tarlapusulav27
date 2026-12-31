@@ -110,7 +110,7 @@ export const VARIETY_TRIALS: VarietyTrial[] = [
 
 /** Bu uzaklığa kadar "yakın"; hiç yoksa FAR_KM içindeki tek en yakın deneme uyarıyla gösterilir. */
 export const TRIAL_MAX_KM = 250;
-const FAR_KM = 450;
+const FAR_KM = 600;
 
 export function trialCrop(name: unknown): VarietyTrial['crop'] | null {
   const n = String(name ?? '').toLocaleLowerCase('tr-TR');
