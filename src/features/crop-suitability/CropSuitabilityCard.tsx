@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Chips, Gauge, More, Tips, Visual, VisualHead, type Tone } from '../../components/visual/VisualKit';
 import type { CropSuitabilityResponse, CropVarietyFit } from '../../services/fieldCropSuitability.service';
-import { bloomLag, nearbyTrials } from './varietyTrials';
+import { TRIAL_MAX_KM, bloomLag, nearbyTrials } from './varietyTrials';
 import './CropSuitabilityCard.css';
 
 const tone = (score: number | null): Tone => (score === null ? 'info' : score >= 55 ? 'ok' : score >= 35 ? 'watch' : 'bad');
@@ -32,7 +32,7 @@ function TrialCard({ trial, mine }: { trial: ReturnType<typeof nearbyTrials>[num
   const shown = all ? trial.yields : trial.yields.slice(0, 5);
   return (
     <Visual label={`${trial.place} ${trial.title} denemesi`}>
-      <VisualHead kicker="YAKININDA DENENMİŞ ÇEŞİTLER" title={`${trial.title} · ${trial.place}`} />
+      <VisualHead kicker={trial.km > TRIAL_MAX_KM ? 'EN YAKIN DENEME' : 'YAKININDA DENENMİŞ ÇEŞİTLER'} title={`${trial.title} · ${trial.place}`} />
       <Chips items={[trial.km < 15 ? 'Aynı bölge' : `${trial.km} km uzakta`, trial.years, trial.condition]} />
       <ol className="tp-suit-list">
         {shown.map(([name, kg]) => (
@@ -43,7 +43,7 @@ function TrialCard({ trial, mine }: { trial: ReturnType<typeof nearbyTrials>[num
         ))}
       </ol>
       {trial.yields.length > 5 ? <button type="button" className="tp-v-btn is-wide" onClick={() => setAll((v) => !v)}>{all ? 'Kısalt' : `Tümünü gör (${trial.yields.length})`}</button> : null}
-      <Tips items={[trial.note, 'Deneme verimidir; senin tarlanda alacağın verim değildir.']} />
+      <Tips items={[trial.km > TRIAL_MAX_KM && 'Yakınında deneme kaydı yok; iklimin farklı olabilir.', trial.note, 'Deneme verimidir; senin tarlanda alacağın verim değildir.']} />
       <More title="Kaynak"><p>{trial.source}</p><p>Yalnız Bakanlık listesinde tescilli çeşitler gösterilir. Başka denemenin verimiyle karşılaştırılmaz.</p></More>
     </Visual>
   );
