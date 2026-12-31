@@ -31,3 +31,11 @@ test('yakında yoksa tek uzak tarama; yıl yoksa söyler', () => {
   assert.equal(isOldSurvey({ yillar: [1992, 1993] }, 2026), true);
   assert.equal(isOldSurvey({ yillar: [2018, 2019] }, 2026), false);
 });
+
+test('benzer adlı ürünler karışmaz', () => {
+  for (const c of ['Yer Elması', 'Enginar', 'Biberiye', 'Kuş Üzümü', 'Tatlı Patates', 'Pancar', 'Pekan Cevizi']) assert.equal(nearbySurveys(c, 38.7, 39.2).liste.length, 0, c);
+  assert.ok(nearbySurveys('Çukurova Pamuğu', 37, 35.3).liste.length > 0);
+  assert.ok(nearbySurveys('Şeker Mısırı', 37, 35.3).liste.length > 0);
+  assert.equal(surveyYears({ kaynak: 'Altınok 2012, Derim 29' }), 'yayın 2012, tarama yılı doğrulanamadı');
+  assert.equal(surveyYears({ kaynak: 'DergiPark 201266' }), 'tarama yılı doğrulanamadı');
+});

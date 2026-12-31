@@ -19,6 +19,10 @@ const IL: Record<string, [number, number]> = {
   Denizli: [37.78, 29.09], Diyarbakır: [37.91, 40.24], Edirne: [41.68, 26.56], Elazığ: [38.67, 39.22], Eskişehir: [39.77, 30.52], Gaziantep: [37.07, 37.38],
   Isparta: [37.76, 30.55], Kahramanmaraş: [37.58, 36.93], Kilis: [36.72, 37.12], Kırıkkale: [39.85, 33.51], Kırklareli: [41.73, 27.22], Kırşehir: [39.15, 34.16],
   Konya: [37.87, 32.49], Kütahya: [39.42, 29.98], Malatya: [38.35, 38.31], Manisa: [38.61, 27.43], Mardin: [37.31, 40.74], Mersin: [36.8, 34.63], Muğla: [37.21, 28.36],
+  Afyonkarahisar: [38.76, 30.54], Ağrı: [39.72, 43.05], Ankara: [39.93, 32.86], Aydın: [37.85, 27.85], Balıkesir: [39.65, 27.88], Bartın: [41.63, 32.34], Batman: [37.88, 41.13],
+  Bitlis: [38.4, 42.11], Bolu: [40.74, 31.61], Bursa: [40.19, 29.06], Düzce: [40.84, 31.16], Erzincan: [39.75, 39.49], Giresun: [40.91, 38.39], Gümüşhane: [40.46, 39.48], Hatay: [36.4, 36.35],
+  İzmir: [38.42, 27.14], Karaman: [37.18, 33.22], Kastamonu: [41.38, 33.78], Kayseri: [38.73, 35.48], Nevşehir: [38.62, 34.71], Niğde: [37.97, 34.68], Ordu: [40.98, 37.88], Osmaniye: [37.07, 36.25],
+  Sakarya: [40.76, 30.4], Trabzon: [41.0, 39.72], Zonguldak: [41.45, 31.79],
   Samsun: [41.29, 36.33], Siirt: [37.93, 41.94], Şanlıurfa: [37.16, 38.79], Tekirdağ: [40.98, 27.51], Tokat: [40.31, 36.55], Uşak: [38.68, 29.41], Van: [38.5, 43.38], Yozgat: [39.82, 34.81],
 };
 const at = (...iller: string[]) => ({ yer: iller.join(', '), sites: iller.map((il) => IL[il]) });
@@ -156,6 +160,117 @@ export const PEST_SURVEYS: PestSurvey[] = [
   { id: 'mercimek-yozgat', urunler: ['Mercimek'], ...at('Yozgat'), yillar: [1990, 1990],
     bulgular: [z('Kapsülkurdu', 'Etiella zinckenella', 'Tarlaların tamamında'), z('Mercimek tohumböceği', 'Bruchus lentis', 'Baskın tür'), z('Mercimek hortumluböceği', 'Sitona crinitus', 'Yoğun')],
     kaynak: 'Tamer ve ark. 1998, Bitki Koruma Bülteni 38', url: dp(41490) },
+
+  // Buğday ve arpa, ek iller
+  { id: 'arpa-elazig', urunler: ['Arpa'], ...at('Elazığ'), bulgular: [h('Arpa ağbenek lekesi', 'Drechslera teres', 'En çok tarlada görülen'), h('Arpa yaprak yanıklığı', 'Rhynchosporium secalis', 'İkinci sırada')],
+    kaynak: 'Saraç ve ark., Elazığ arpa yaprak hastalıkları, DergiPark 747540', url: dp(747540) },
+  { id: 'bugday-diyarbakir-ot', urunler: ['Buğday'], ...at('Diyarbakır'), yillar: [2016, 2017], bulgular: [o('Yabani yulaf', 'Avena fatua', 'En sık rastlananlardan'), o('Yabani hardal', 'Sinapis arvensis', 'En sık rastlananlardan')],
+    not: '17 ilçede 106 tarla.', kaynak: 'Bitki Koruma Bülteni, DergiPark 322889', url: 'https://dergipark.org.tr/tr/pub/bitkorb/issue/33274/322889' },
+  { id: 'hububat-agri-sune', urunler: ['Buğday', 'Arpa'], ...at('Ağrı'), bulgular: [z('Süne', 'Eurygaster integriceps')],
+    kaynak: 'Alaserhat ve Canbay 2018, Harran Tarım ve Gıda Bil. Dergisi 22(3)', url: dp(535204) },
+
+  // Üzüm
+  { id: 'bag-diyarbakir', urunler: ['Üzüm'], ...at('Diyarbakır'), yillar: [2021, 2022], bulgular: [z('Salkım güvesi', 'Lobesia botrana', 'Ana zararlı')],
+    not: 'Hazro ilçesinde iki bağ.', kaynak: 'Sermen ve Kaplan 2024, DergiPark 2964812', url: dp(2964812) },
+
+  { id: 'bag-ege', urunler: ['Üzüm'], ...at('Manisa', 'İzmir', 'Denizli'), yillar: [2007, 2012], bulgular: [h('Kav hastalığı', undefined, 'Yaşlı bağlarda')],
+    not: 'Gelen şikâyet, örnek ve arazi kontrollerinden.', kaynak: 'Ege bağları kav ve petri hastalığı yazısı, DergiPark 409209', url: dp(409209) },
+
+  // Elma, armut, ayva
+  { id: 'elma-yozgat', urunler: ['Elma'], ...at('Yozgat'), yillar: [2018, 2018], bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık %70; bulunma oranı %0,9')],
+    kaynak: 'Öztürk ve ark. 2021, MKÜ Tarım Bil. Dergisi 26(1)', url: 'https://dergipark.org.tr/en/pub/mkutbd/article/844261' },
+  { id: 'armut-yozgat', urunler: ['Armut'], ...at('Yozgat'), yillar: [2018, 2018], bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık %91; bulunma oranı %20')],
+    kaynak: 'Öztürk ve ark. 2021, MKÜ Tarım Bil. Dergisi 26(1)', url: 'https://dergipark.org.tr/en/pub/mkutbd/article/844261' },
+  { id: 'elma-van', urunler: ['Elma'], ...at('Van', 'Bitlis'), yillar: [2015, 2015], bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık ortalama %36, Erciş’te %66,6')],
+    not: '41 bahçe; hastalık oranı düşükmüş (%0,23).', kaynak: 'Kıpçak ve Akköprü 2017, DergiPark 323692', url: dp(323692) },
+  { id: 'elma-kmaras', urunler: ['Elma'], ...at('Kahramanmaraş'), bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık %0,9')], kaynak: 'Harmanda ve ark. 2021, Ziraat Fakültesi Dergisi 16', url: dp(2039360) },
+  { id: 'armut-kmaras', urunler: ['Armut'], ...at('Kahramanmaraş'), bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık %4,3')], kaynak: 'Harmanda ve ark. 2021, Ziraat Fakültesi Dergisi 16', url: dp(2039360) },
+  { id: 'ayva-kmaras', urunler: ['Ayva'], ...at('Kahramanmaraş'), bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık %16,4')], kaynak: 'Harmanda ve ark. 2021, Ziraat Fakültesi Dergisi 16', url: dp(2039360) },
+  { id: 'elma-adana', urunler: ['Elma'], ...at('Adana'), yillar: [1990, 1990], bulgular: [h('Ateş yanıklığı', 'Erwinia amylovora', 'Yaygınlık %8,3')], kaynak: 'Bitki Koruma Bülteni, DergiPark 41602', url: dp(41602) },
+  { id: 'elma-erzincan', urunler: ['Elma'], ...at('Erzincan', 'Gümüşhane'), yillar: [1997, 1997], bulgular: [h('Karaleke', 'Venturia inaequalis', 'Önemli bulunmuş')], kaynak: 'Bitki Koruma Bülteni, DergiPark 41616', url: dp(41616) },
+  { id: 'ceviz-erzincan', urunler: ['Ceviz'], ...at('Erzincan', 'Gümüşhane'), yillar: [1997, 1997], bulgular: [h('Ceviz antraknozu', 'Gnomonia leptostyla', 'Önemli bulunmuş')], kaynak: 'Bitki Koruma Bülteni, DergiPark 41616', url: dp(41616) },
+  { id: 'seftali-erzincan', urunler: ['Şeftali'], ...at('Erzincan', 'Gümüşhane'), yillar: [1997, 1997], bulgular: [h('Yaprak kıvırcıklığı', 'Taphrina deformans', 'Önemli bulunmuş')], kaynak: 'Bitki Koruma Bülteni, DergiPark 41616', url: dp(41616) },
+  { id: 'ceviz-konya', urunler: ['Ceviz'], ...at('Konya'), yillar: [2015, 2016], bulgular: [h('Ceviz antraknozu', 'Gnomonia leptostyla')], not: 'Beyşehir’de çeşitler üzerinde izlenmiş.', kaynak: 'Beyşehir ceviz antraknozu çalışması, DergiPark 539810', url: dp(539810) },
+
+  // Kiraz ve vişne
+  { id: 'kiraz-elazig', urunler: ['Kiraz'], ...at('Elazığ'), bulgular: [z('Kiraz sineği', 'Rhagoletis cerasi')], not: 'Uçuş en geç haziranın üçüncü haftasında bitmiş.', kaynak: 'Kaplan 2019, EJOSAT 16', url: dp(729500) },
+  { id: 'kiraz-erzincan', urunler: ['Kiraz', 'Vişne'], ...at('Erzincan'), bulgular: [z('Kiraz sineği', 'Rhagoletis cerasi', 'Ana zararlı')], kaynak: 'Alaserhat ve ark. 2021, Akademik Ziraat Dergisi', url: dp(1105452) },
+  { id: 'kiraz-bolu', urunler: ['Kiraz', 'Vişne'], ...at('Bolu'), bulgular: [z('Kırmızıörümcekler', 'Panonychus ulmi, Tetranychus urticae', 'Yaygın')], kaynak: 'Kaçar ve Koca, Bolu kiraz–vişne çalışması, DergiPark 1089569', url: dp(1089569) },
+  { id: 'kiraz-orta-anadolu', urunler: ['Kiraz'], ...at('Afyonkarahisar', 'Ankara', 'Konya', 'Isparta'), bulgular: [h('Dal kanseri ve kuruma', 'Leucostoma spp.')], kaynak: 'Tanıker ve ark., Orta Anadolu kiraz çalışması, DergiPark 904640', url: dp(904640) },
+
+  // Zeytin
+  { id: 'zeytin-bursa', urunler: ['Zeytin'], ...at('Bursa'), bulgular: [h('Verticillium solgunluğu', 'Verticillium dahliae', 'Orhangazi: damızlık bahçede %50, fidanlıkta %44,4')], kaynak: 'Zeytin fidanlıkları çalışması, DergiPark 259715', url: dp(259715) },
+  { id: 'zeytin-tekirdag', urunler: ['Zeytin'], ...at('Tekirdağ'), bulgular: [h('Zeytin dal kanseri', 'Pseudomonas savastanoi')], kaynak: 'Bitgen ve Mirik 2021, DergiPark 1583698', url: dp(1583698) },
+
+  // Domates, biber, patlıcan
+  { id: 'domates-elazig', urunler: ['Domates'], ...at('Elazığ'), yillar: [2012, 2014], bulgular: [h('Kök çürüklükleri', 'Rhizoctonia solani, Fusarium solani', 'Yaygınlık %20,3 ve %17,4'), h('Yaprak lekesi', 'Alternaria alternata')],
+    kaynak: 'Mutlu ve Üstüner 2017, Türk Tarım ve Doğa Bil. Dergisi 4(4)', url: dp(354703) },
+  { id: 'domates-mersin', urunler: ['Domates'], ...at('Mersin'), bulgular: [z('Domates güvesi', 'Tuta absoluta', 'Bitki başına bulaşık meyve en çok %38,4')], not: 'Seralarda.', kaynak: 'Karut ve ark. 2011, Türk. Entomol. Derg. 35(2)', url: dp(1873292) },
+  { id: 'domates-orta-anadolu', urunler: ['Domates'], ...at('Ankara', 'Konya', 'Eskişehir', 'Zonguldak', 'Bartın'), yillar: [2011, 2012], bulgular: [z('Domates güvesi', 'Tuta absoluta', 'Hemen her ilde bulunmuş')], kaynak: 'Erdoğan ve ark. 2014, Bitki Koruma Bülteni 54(3)', url: dp(798789) },
+  { id: 'domates-denizli', urunler: ['Domates'], ...at('Denizli'), yillar: [2020, 2021], bulgular: [z('Domates güvesi', 'Tuta absoluta')], not: 'Çivril, açık tarla.', kaynak: 'Kılıçoğlu 2022, Pamukkale Üniversitesi yüksek lisans tezi', url: 'https://gcris.pau.edu.tr/bitstream/11499/45706/1/10343106.pdf' },
+  { id: 'domates-izmir', urunler: ['Domates'], ...at('İzmir'), yillar: [2021, 2022], bulgular: [z('Domates güvesi', 'Tuta absoluta')], not: 'Bayındır, tarla domatesi.', kaynak: 'Çayiçi ve Ünlü 2023, DergiPark 2750875', url: dp(2750875) },
+  { id: 'domates-usak', urunler: ['Domates'], ...at('Uşak'), bulgular: [z('Domates güvesi', 'Tuta absoluta', 'Sera ve açık alanda')], kaynak: 'SDÜ 2015, Uşak domates çalışması, DergiPark 194077', url: dp(194077) },
+  { id: 'domates-urfa', urunler: ['Domates'], ...at('Şanlıurfa'), bulgular: [z('Domates güvesi', 'Tuta absoluta')], kaynak: 'Şanlıurfa Tuta absoluta doğal düşmanları, DergiPark 1673135', url: dp(1673135) },
+  { id: 'domates-antalya', urunler: ['Domates'], ...at('Antalya'), bulgular: [z('Domates güvesi', 'Tuta absoluta', 'Ana zararlı; serada kışın da yaşıyor'), h('Kök çürüklüğü', 'Rhizoctonia solani', 'Kumluca seraları: %14,1–25,7'), h('Beyaz çürüklük', 'Sclerotinia sclerotiorum', 'Kumluca seraları: %2,4–12,1')],
+    not: 'Güve: Topuz ve Tekşam 2024, DergiPark 3766699.', kaynak: 'Kumluca sera hastalıkları, DergiPark 194122', url: dp(194122) },
+  { id: 'patlican-antalya', urunler: ['Patlıcan'], ...at('Antalya'), bulgular: [h('Gövde çürüklüğü', 'Sclerotium rolfsii', 'Yaygınlık %8–10')], not: 'Kumluca seraları.', kaynak: 'Kumluca sera hastalıkları, DergiPark 194122', url: dp(194122) },
+  { id: 'biber-antalya', urunler: ['Biber'], ...at('Antalya'), bulgular: [h('Kurşuni küf', 'Botrytis cinerea', 'Yaygın')], not: 'Kumluca seraları.', kaynak: 'Kumluca sera hastalıkları, DergiPark 194122', url: dp(194122) },
+
+  // Kabakgiller
+  { id: 'hiyar-antalya', urunler: ['Hıyar'], ...at('Antalya'), bulgular: [h('Fusarium hastalıkları', 'Fusarium sp.', 'Yaygınlık %20,3–57,4')], not: 'Kumluca seraları.', kaynak: 'Kumluca sera hastalıkları, DergiPark 194122', url: dp(194122) },
+  { id: 'kavun-antalya', urunler: ['Kavun'], ...at('Antalya'), bulgular: [h('Fusarium hastalıkları', 'Fusarium sp.', 'Yaygınlık %43,3–82,1')], not: 'Kumluca seraları.', kaynak: 'Kumluca sera hastalıkları, DergiPark 194122', url: dp(194122) },
+  { id: 'hiyar-elazig', urunler: ['Hıyar'], ...at('Elazığ'), yillar: [2011, 2014], bulgular: [h('Mildiyö', 'Pseudoperonospora cubensis', '%36,5'), h('Külleme', 'Erysiphe cichoracearum', '%20,3'), h('Antraknoz', 'Colletotrichum lagenarium', '%11,8')], not: 'Örtüaltı.', kaynak: 'Elazığ örtüaltı hıyar çalışması, DergiPark 712971', url: dp(712971) },
+  { id: 'kabakgil-diyarbakir', urunler: ['Kavun', 'Karpuz', 'Hıyar', 'Kabak'], ...at('Diyarbakır', 'Mardin'), yillar: [2013, 2013], bulgular: [h('Virüs hastalıkları', undefined, 'Yaygınlık: ilk dönem %38, ikinci dönem %52,3')], kaynak: 'YÖK tez kaydı 20.500.12812/113932', url: 'https://acikbilim.yok.gov.tr/handle/20.500.12812/113932' },
+  { id: 'kabakgil-ege', urunler: ['Kavun', 'Karpuz', 'Hıyar', 'Kabak', 'Bal Kabağı'], ...at('İzmir', 'Aydın', 'Manisa', 'Balıkesir'), yillar: [2003, 2004], bulgular: [h('Virüs hastalıkları', undefined, 'İllere göre tarlaların %5–15,6’sında')], not: '278 tarla.', kaynak: 'Bitki Koruma Bülteni, DergiPark 48890', url: 'https://dergipark.org.tr/tr/pub/bitkorb/article/48890' },
+  { id: 'kabakgil-eskisehir', urunler: ['Kavun', 'Karpuz', 'Hıyar', 'Kabak'], ...at('Eskişehir'), bulgular: [h('Virüs hastalıkları', undefined, 'Yaygınlık %4,1')], kaynak: 'Karabıyık ve Yeşil 2021, Ege Üniv. Ziraat Fak. Derg. 58(4)', url: dp(1446833) },
+  { id: 'kabak-yozgat', urunler: ['Çerezlik Kabak'], ...at('Yozgat'), bulgular: [h('Karpuz mozaik virüsü (WMV)', undefined, 'Örneklerin %57,9’unda'), h('Kabak sarı mozaik virüsü (ZYMV)', undefined, 'Örneklerin %53,6’sında')], kaynak: 'Yozgat çerezlik kabak çalışması, DergiPark 785923', url: dp(785923) },
+
+  // Patates
+  { id: 'patates-virus', urunler: ['Patates'], ...at('Afyonkarahisar', 'Bolu', 'Nevşehir', 'Niğde'), yillar: [2003, 2004], bulgular: [h('Virüs hastalıkları', undefined, 'Hastalık oranı %32,4 ve %34,1')], kaynak: 'Bitki Koruma Bülteni, DergiPark 41538', url: dp(41538) },
+  { id: 'patates-konya', urunler: ['Patates'], ...at('Konya', 'Karaman'), bulgular: [h('Yumuşak çürüklük bakterileri', 'Pectobacterium brasiliense, P. parmentieri')], kaynak: 'Hatay Mustafa Kemal Üniversitesi tezi, 2021', url: 'https://openaccess.mku.edu.tr/bitstreams/72b47f7f-19aa-4fde-9656-01e13bc52e77/download' },
+  { id: 'patates-guve', urunler: ['Patates'], ...at('Bolu'), bulgular: [z('Patates güvesi', 'Phthorimaea operculella', 'Depoda bulaşma %0,2–22')], not: 'Tarlada yeşil aksamda görülmemiş, depoda önemli.', kaynak: 'Bitki Koruma Bülteni 29, 1989', url: dp(41371) },
+
+  // Fındık
+  ...([['Sakarya', '7,3'], ['Düzce', '10,4'], ['Zonguldak', '10'], ['Samsun', '1,9'], ['Ordu', '1,2'], ['Giresun', '9'], ['Trabzon', '14,9']] as const).map(([il, y]): PestSurvey => ({
+    id: `findik-bakteri-${il}`, urunler: ['Fındık'], ...at(il), bulgular: [h('Fındık bakteriyel yanıklığı', 'Xanthomonas arboricola pv. corylina', `Yaygınlık %${y}`)], kaynak: 'Bitki Koruma Bülteni 53(3), 2013', url: dp(41683) })),
+  ...([['Ordu', '92'], ['Giresun', '85,7'], ['Trabzon', '64,9']] as const).map(([il, y]): PestSurvey => ({
+    id: `findik-botrytis-${il}`, urunler: ['Fındık'], ...at(il), yillar: [2008, 2010], bulgular: [h('Çotanak yanıklığı', 'Botrytis cinerea', `Yaygınlık %${y}`)], kaynak: 'Bitki Koruma Bülteni 52(1), 2012', url: dp(41651) })),
+  { id: 'findik-duzce', urunler: ['Fındık'], ...at('Düzce'), yillar: [2016, 2016], bulgular: [h('Külleme', 'Erysiphe sp.', 'O yıl salgın yapmış')], not: '62 bahçe.', kaynak: 'Altın 2017, Bitki Koruma Bülteni 57(2)', url: dp(318208) },
+  { id: 'findik-kokarca', urunler: ['Fındık'], ...at('Ordu', 'Giresun'), yillar: [2023, 2024], bulgular: [z('Kahverengi kokarca', 'Halyomorpha halys', 'Önemli kayıp; en çok sahil–300 m arası')], kaynak: 'Fındık Araştırma Enstitüsü, kahverengi kokarca belgesi', url: 'https://arastirma.tarimorman.gov.tr/findik/Belgeler/Kahverengi%20Kokarca%20-%20K%C3%B6keni%20Biyolojisi%20Zararlar%C4%B1%20ve%20M%C3%BCcadelesi.docx' },
+
+  // Turunçgil
+  ...([['Hatay', '78,6', '77,3'], ['Mersin', '57,7', '50,6'], ['Adana', '54,8', '52,9'], ['Osmaniye', '33,3', '53,3']] as const).map(([il, a, b]): PestSurvey => ({
+    id: `turuncgil-kabuklubit-${il}`, urunler: ['Portakal', 'Mandalina', 'Limon', 'Greyfurt'], ...at(il), yillar: [2012, 2013], bulgular: [z('Turunçgil beyaz kabuklubiti', 'Parlatoria pergandii', `Bulaşıklık %${a}, ertesi yıl %${b}`)],
+    kaynak: 'Doğu Akdeniz kabuklubit çalışması, DergiPark 615874', url: dp(615874) })),
+  ...([['Limon', '36'], ['Mandalina', '25,3'], ['Portakal', '17,6'], ['Greyfurt', '17,5']] as const).map(([urun, y]): PestSurvey => ({
+    id: `turuncgil-cuce-${urun}`, urunler: [urun], ...at('Adana', 'Mersin', 'Hatay'), bulgular: [h('Klorotik cüceleşme virüsü (CCDaV)', undefined, `Enfeksiyon %${y}`)], kaynak: 'Çukurova Tarım ve Gıda Bil. Dergisi, DergiPark 515925', url: dp(515925) })),
+
+  // Mısır, pamuk
+  { id: 'misir-tarsus', urunler: ['Mısır'], ...at('Mersin'), yillar: [2020, 2020], bulgular: [z('Yeşilkurt', 'Helicoverpa armigera', 'Üreticilerin %60’ı'), h('Mısır yaprak yanıklığı', 'Bipolaris maydis', 'Üreticilerin %60’ı'), o('Kanyaş', 'Sorghum halepense', 'Üreticilerin %69’u')],
+    not: 'Tarsus’ta üretici anketi: en çok karşılaştıkları sorunlar.', kaynak: 'Tarsus mısır anketi, DergiPark 2709227', url: dp(2709227) },
+  { id: 'misir-samsun', urunler: ['Mısır'], ...at('Samsun'), yillar: [2010, 2010], bulgular: [h('Koçan ve tane küfleri', 'Penicillium spp.', 'Tanelerde en çok bulunan küf (%69,3)')], not: '42 tarla ve çiftçi deposu.', kaynak: 'Samsun mısır küfleri çalışması, DergiPark 269048', url: dp(269048) },
+  { id: 'pamuk-gap', urunler: ['Pamuk'], ...at('Adıyaman', 'Batman', 'Diyarbakır', 'Mardin', 'Siirt', 'Şanlıurfa'), bulgular: [h('Verticillium solgunluğu', 'Verticillium dahliae', 'Yaygınlık %79,3; hastalık oranı %16,3')], kaynak: 'Sağır ve ark. 1995; aktaran DergiPark 52976', url: dp(52976) },
+  { id: 'pamuk-cukurova', urunler: ['Pamuk'], ...at('Hatay', 'Kahramanmaraş', 'Adana', 'Mersin', 'Osmaniye'), yillar: [2000, 2001], bulgular: [h('Verticillium solgunluğu', 'Verticillium dahliae', 'Yaygınlık %37,1')], not: '151 tarla.', kaynak: 'Derviş ve Biçici 2005; aktaran DergiPark 52976', url: dp(52976) },
+  { id: 'pamuk-ege', urunler: ['Pamuk'], ...at('Aydın', 'İzmir', 'Manisa'), bulgular: [h('Verticillium solgunluğu', 'Verticillium dahliae', 'Yakalanma oranı %27')], kaynak: 'Sezgin 1985; aktaran DergiPark 284960', url: dp(284960) },
+  { id: 'pamuk-antalya', urunler: ['Pamuk'], ...at('Antalya'), bulgular: [h('Verticillium solgunluğu', 'Verticillium dahliae', 'Yakalanma oranı %13,9')], kaynak: 'Esentepe 1979; aktaran DergiPark 41657', url: dp(41657) },
+  { id: 'pamuk-aydin-yesilkurt', urunler: ['Pamuk'], ...at('Aydın'), yillar: [2010, 2010], bulgular: [z('Yeşilkurt', 'Helicoverpa armigera', 'O yıl ildeki en önemli sorun')], kaynak: 'İzmir Ticaret Borsası Ege pamuk rekolte raporu 2010–2011', url: 'https://itb.org.tr/dosya/rekolteraporu/20102011-sezonu-ege-bolgesi-rekolte-tahmin-raporu--1.pdf' },
+
+  // Nar, erik
+  { id: 'nar-urfa', urunler: ['Nar'], ...at('Şanlıurfa'), yillar: [2011, 2012], bulgular: [z('Harnup güvesi', 'Apomyelois ceratoniae', 'En bulaşık ilçede %45, ertesi yıl %61')], kaynak: 'Şanlıurfa harnup güvesi çalışması, DergiPark 64149', url: dp(64149) },
+  { id: 'nar-aydin', urunler: ['Nar'], ...at('Aydın'), yillar: [2009, 2011], bulgular: [h('Solgunluk', undefined, 'Ağaçların %4,7’sinde')], not: '96 bahçe, 17.125 ağaç.', kaynak: 'Aydın nar hastalıkları, DergiPark 590332', url: dp(590332) },
+  { id: 'nar-cukurova', urunler: ['Nar'], ...at('Adana', 'Mersin'), bulgular: [h('Meyve çürüklüğü', undefined, '%4,4–11'), h('Gövde çürümesi', undefined, '%4,2')], not: '26 bahçe.', kaynak: 'Çetin ve Erkılıç 2007; aktaran DergiPark 1351128', url: dp(1351128) },
+  { id: 'erik-kayseri', urunler: ['Erik'], ...at('Kayseri'), bulgular: [h('Şarka', 'Plum pox virus')], not: 'Yahyalı’da bir erik bahçesinde saptanmış.', kaynak: 'Kayseri şarka çalışması, DergiPark 236086', url: dp(236086) },
+
+  // Şeker pancarı
+  ...([['Yozgat', '82,4'], ['Kırşehir', '75'], ['Kastamonu', '72,7']] as const).map(([il, y]): PestSurvey => ({
+    id: `pancar-cercospora-${il}`, urunler: ['Şeker Pancarı'], ...at(il), bulgular: [h('Cercospora yaprak lekesi', 'Cercospora beticola', `Tarlaların %${y}’inde`.replace('72,7’inde', '72,7’sinde').replace('82,4’inde', '82,4’ünde'))], kaynak: 'Fitopatoloji Dergisi 47(1), 2018', url: dp(590340) })),
+  { id: 'pancar-kirsehir', urunler: ['Şeker Pancarı'], ...at('Kırşehir'), bulgular: [h('Cercospora yaprak lekesi', 'Cercospora beticola', '60 tarlanın 9’unda')], kaynak: 'Kırşehir şeker pancarı çalışması, DergiPark 2333520', url: dp(2333520) },
+  { id: 'pancar-kayseri', urunler: ['Şeker Pancarı'], ...at('Kayseri'), bulgular: [h('Cercospora yaprak lekesi', 'Cercospora beticola', 'Yaygınlık: Sarıoğlan %80, Yeşilhisar %65')], kaynak: 'Altınok 2012, Derim 29', url: dp(53007) },
+  { id: 'pancar-isparta', urunler: ['Şeker Pancarı'], ...at('Isparta'), bulgular: [h('Külleme', undefined, 'En yaygın yaprak hastalığı'), h('Yaprak lekeleri', 'Alternaria, Cercospora'), h('Kök çürüklüğü', 'Rhizoctonia solani, Pythium spp.')], kaynak: 'Özgönen ve Çulal Kılıç, Isparta çalışması, DergiPark 308803', url: dp(308803) },
+
+  // Çilek, çeltik
+  { id: 'cilek-duzce', urunler: ['Çilek'], ...at('Düzce'), yillar: [2012, 2012], bulgular: [h('Kurşuni küf', 'Botrytis cinerea', 'Bütün tarlalarda'), h('Çilek yaprak lekesi', 'Mycosphaerella fragariae', 'Bütün tarlalarda')], kaynak: 'Sarıgül Ertek ve ark. 2018, Bitki Koruma Bülteni 58(3)', url: 'https://dergipark.org.tr/en/pub/bitkorb/article/449140' },
+  { id: 'cilek-aydin', urunler: ['Çilek'], ...at('Aydın'), yillar: [2009, 2011], bulgular: [h('Kök ve taç hastalıkları', 'Fusarium spp., Rhizoctonia spp.', 'Yeşil fidede %5,6 ve %3,5 (2010–2011)')], kaynak: 'Aydın çilek fidesi çalışması, DergiPark 409669', url: dp(409669) },
 ];
 
 export const SURVEY_NEAR_KM = 250;
@@ -163,14 +278,23 @@ const SURVEY_FAR_KM = 600;
 const OLD_YEARS = 15;
 const lower = (v: string) => v.trim().toLocaleLowerCase('tr-TR');
 
-export const isOldSurvey = (s: PestSurvey, year = new Date().getFullYear()) => !!s.yillar && year - s.yillar[1] > OLD_YEARS;
-export const surveyYears = (s: PestSurvey) => (s.yillar ? (s.yillar[0] === s.yillar[1] ? `${s.yillar[0]}` : `${s.yillar[0]}–${s.yillar[1]}`) : 'tarama yılı doğrulanamadı');
+/** Kaynak künyesindeki yayın yılı; tarama yılı bilinmiyorsa onun yerine söylenir. */
+const pubYear = (s: PestSurvey) => Number(s.kaynak?.match(/\b(?:19|20)\d{2}\b/)?.[0]) || null;
+export const isOldSurvey = (s: PestSurvey, year = new Date().getFullYear()) => { const y = s.yillar?.[1] ?? pubYear(s); return !!y && year - y > OLD_YEARS; };
+export const surveyYears = (s: PestSurvey) => {
+  if (s.yillar) return s.yillar[0] === s.yillar[1] ? `${s.yillar[0]}` : `${s.yillar[0]}–${s.yillar[1]}`;
+  const y = pubYear(s);
+  return y ? `yayın ${y}, tarama yılı doğrulanamadı` : 'tarama yılı doğrulanamadı';
+};
+/** Kelime eşleşir ("Makarnalık Buğday"), ek eşleşmez ("Yer Elması" elma, "Enginar" nar değildir). */
+const ALIAS: Record<string, string> = { 'çukurova pamuğu': 'pamuk', 'şeker mısırı': 'mısır', 'tatlı patates': '' };
+const cropMatches = (crop: string, urun: string) => { const c = ALIAS[crop] ?? crop; return c === urun || c.split(' ').includes(urun); };
 
 /** 250 km içindeki taramalar, yakından uzağa; hiç yoksa 600 km içindeki en yakın tek tarama (`uzak`). */
 export function nearbySurveys(crop: string | null | undefined, lat: number | null, lng: number | null) {
   if (!crop || lat === null || lng === null) return { uzak: false, liste: [] as Array<PestSurvey & { km: number }> };
   const c = lower(crop);
-  const all = PEST_SURVEYS.filter((s) => s.urunler.some((u) => c === lower(u) || (lower(u) !== 'arpa' && c.includes(lower(u)))))
+  const all = PEST_SURVEYS.filter((s) => s.urunler.some((u) => cropMatches(c, lower(u))))
     .map((s) => ({ ...s, km: Math.round(Math.min(...s.sites.map((p) => distanceKm([lat, lng], p)))) }))
     .sort((a, b) => a.km - b.km || (b.yillar?.[1] ?? 0) - (a.yillar?.[1] ?? 0));
   const near = all.filter((s) => s.km <= SURVEY_NEAR_KM);
