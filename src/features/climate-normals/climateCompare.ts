@@ -45,3 +45,25 @@ export function yearSoFar(recent: RecentClimateMonth[], long: LongTermClimate) {
   const normal = done.reduce((a, m) => a + long.monthlyRainMm[Number(m.month.slice(5)) - 1], 0);
   return { months: done.length, mm, normal, ...rainDiff(mm, normal) };
 }
+
+export type RainPoint = { month: string; label: string; normal: number; actual: number };
+const SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+/** 1 Ekim'den bugüne biriken yağış; yeni sezonda iki aydan azsa son 12 ay. Bitmemiş ayın normali gün sayısıyla orantılanır. */
+export function rainBuildUp(recent: RecentClimateMonth[], long: LongTermClimate): { from: string; points: RainPoint[] } | null {
+  const start = recent.map((m) => m.month.slice(5)).lastIndexOf('10');
+  const season = start >= 0 ? recent.slice(start) : [];
+  const used = season.length >= 2 ? season : recent;
+  if (used.length < 2) return null;
+  let normal = 0; let actual = 0;
+  const points = used.map((m) => {
+    const i = Number(m.month.slice(5)) - 1;
+    const days = new Date(Date.UTC(Number(m.month.slice(0, 4)), i + 1, 0)).getUTCDate();
+    normal += long.monthlyRainMm[i] * (m.complete ? 1 : Number(m.until.slice(8)) / days);
+    actual += m.rainMm;
+    return { month: m.month, label: SHORT[i], normal: Math.round(normal), actual: Math.round(actual) };
+  });
+  return { from: used[0].month, points };
+}
+
+export const shortMonth = (month: string) => SHORT[Number(month.slice(5)) - 1];

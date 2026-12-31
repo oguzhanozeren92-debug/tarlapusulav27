@@ -11,6 +11,8 @@ import { jsPDF } from 'jspdf';
 import type { PusulaPdfSnapshot } from '../types';
 import { buildPusulaPdfGuidance } from './pusulaPdfInsights.service';
 import { buildPeriodBrief } from './pusulaPdfPeriodBrief';
+import { drawClimateSection } from './pusulaPdfClimate';
+import { fetchFieldClimate } from '../../../services/fieldCropSuitability.service';
 import {
   pdfFmt as fmt, pdfValid as valid, pdfWd as wd, pdfNumTr as numTr,
   pdfIrrigationNeed, pdfYieldSummary, pdfPhotoDiagnosis, pdfLatestSoilValues,
@@ -273,12 +275,13 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     : ' Dönemde bulutsuz uydu ölçümü alınamadı.';
 
   // Görseller paralel yüklenir
-  const [logo, hero, photoImg, qrAndroid, qrIos] = await Promise.all([
+  const [logo, hero, photoImg, qrAndroid, qrIos, longClimate] = await Promise.all([
     imageData(null, { layers: [BRAND_BODY, BRAND_NEEDLE], maxSide: 240 }),
     imageData(imagePoint?.trueColorImage ?? imagePoint?.ndviImage, { maxSide: 1200, jpeg: true }),
     imageData(latestPhoto?.signedUrl, { maxSide: 1000, jpeg: true }),
     imageData(qrUrl(ANDROID_URL), { maxSide: 240 }),
     imageData(qrUrl(IOS_URL), { maxSide: 240 }),
+    loadClimate(snapshot),
   ]);
 
   // ── SAYFA 1: Başlık + özet + yapılacaklar + riskler ──────────────────
@@ -437,6 +440,9 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     pdf.tile(M + i * (tw + 3), pdf.y, tw, 21, waterAccents[i], label, value, sub, 13);
   });
   pdf.y += 29;
+
+  // Veri gelmezse bölüm hiç açılmaz; rapor beklemez.
+  if (longClimate) drawClimateSection(pdf, longClimate, M, CW, C.sky);
 
   // Soğuklama / verim
   if (brief.chill) {
@@ -600,6 +606,14 @@ export async function generatePusulaPdfVector(snapshot: PusulaPdfSnapshot) {
     subject: 'Dönemsel tarla raporu',
   });
   return doc;
+}
+
+/** İlk hesap uzun sürebilir: rapor en çok 25 sn bekler, sonuç sunucuda kaldığı için sonraki raporda hazır olur. */
+async function loadClimate(snapshot: PusulaPdfSnapshot) {
+  const { id, latitude, longitude } = snapshot.field;
+  if (latitude === null || longitude === null) return null;
+  const limit = new Promise<null>((resolve) => { setTimeout(() => resolve(null), 25_000); });
+  return Promise.race([fetchFieldClimate(id, latitude, longitude).catch(() => null), limit]);
 }
 
 function num(v: unknown) {
