@@ -3,13 +3,17 @@ import { supabase } from '../../supabaseClient';
 import { useAdminRole } from '../app-shell/hooks/useAdminRole';
 import ContentAdminPanel from '../content-admin/ContentAdminPanel';
 import SystemHealthPanel from '../system-health/SystemHealthPanel';
+import { FEATURES, featureCount } from './adminFeatures';
+import InsightsPanel from './InsightsPanel';
 import IssueInboxPanel from './IssueInboxPanel';
 import {
   fetchAdminAudit,
   fetchAdminOverview,
+  fetchAdminUsage,
   fetchAdminUserDetail,
   sendAdminBroadcast,
   type AdminAuditRow,
+  type AdminInsights,
   type AdminMetrics,
   type AdminOverviewResponse,
   type AdminUserDetailResponse,
@@ -85,6 +89,9 @@ export default function InAppAdminMode() {
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState('');
   const [userSort, setUserSort] = useState<UserSort>('last_seen');
+  const [insights, setInsights] = useState<AdminInsights | null>(null);
+  const [insightsError, setInsightsError] = useState('');
+  const [userFeature, setUserFeature] = useState('');
   const [selectedUser, setSelectedUser] = useState<AdminUserSummary | null>(null);
   const [userDetail, setUserDetail] = useState<AdminUserDetailResponse | null>(null);
   const [userLoading, setUserLoading] = useState(false);
@@ -131,7 +138,19 @@ export default function InAppAdminMode() {
     setOverviewLoading(true);
     setMessage('');
     try {
-      setOverview(await fetchAdminOverview());
+      // Kullanım özeti alınamazsa panelin kalanı yine de çalışsın.
+      const [next, usage] = await Promise.all([
+        fetchAdminOverview(),
+        fetchAdminUsage().catch((error: unknown) => {
+          console.warn('[admin] Kullanım özeti alınamadı:', error);
+          return null;
+        }),
+      ]);
+      setInsights(usage?.insights ?? null);
+      setInsightsError(usage ? '' : 'Kullanım özeti alınamadı. “Verileri yenile” ile tekrar dene.');
+      setOverview(usage
+        ? { ...next, users: next.users.map((user) => ({ ...user, features_30: usage.features[user.id] ?? {} })) }
+        : next);
     } catch (error: any) {
       setMessage(error?.message || 'Yönetim özeti alınamadı.');
     } finally {
@@ -154,8 +173,12 @@ export default function InAppAdminMode() {
         .filter(Boolean)
         .some((item) => String(item).toLocaleLowerCase('tr-TR').includes(value)),
     );
-    const sorted = [...matched];
+    const sorted = userFeature ? matched.filter((user) => featureCount(user, userFeature) > 0) : [...matched];
     sorted.sort((a, b) => {
+      if (userFeature) {
+        const difference = featureCount(b, userFeature) - featureCount(a, userFeature);
+        if (difference) return difference;
+      }
       if (userSort === 'most_active') {
         return (b.active_days_30 ?? 0) - (a.active_days_30 ?? 0)
           || (b.actions_30 ?? 0) - (a.actions_30 ?? 0)
@@ -166,7 +189,7 @@ export default function InAppAdminMode() {
       return timeValue(b.last_sign_in_at) - timeValue(a.last_sign_in_at);
     });
     return sorted;
-  }, [overview, search, userSort]);
+  }, [overview, search, userSort, userFeature]);
 
   // Son 30 günde uygulamayı en çok gün açanlar (hiç girmeyenler listeye alınmaz).
   const topVisitors = useMemo(
@@ -317,6 +340,7 @@ export default function InAppAdminMode() {
               <button onClick={() => changePanel('users')}><b>◎</b><span>Kullanıcıları gör</span><small>Tarla · ürün · faaliyet · puan</small></button>
               <button onClick={() => changePanel('broadcast')}><b>⌁</b><span>Bildirim gönder</span><small>Herkese veya seçili gruba</small></button>
             </div>
+            <InsightsPanel data={insights} error={insightsError} />
             <button className="tp-admin-refresh" disabled={overviewLoading} onClick={() => void loadOverview()}>{overviewLoading ? 'Yenileniyor…' : 'Verileri yenile'}</button>
           </div>
         )}
@@ -337,6 +361,7 @@ export default function InAppAdminMode() {
                 {userDetail && (
                   <>
                     <div className="tp-admin-profile-metrics"><article><strong>{numberText(selectedUser.total_decare, 1)}</strong><span>dekar</span></article><article><strong>{numberText(selectedUser.points)}</strong><span>puan</span></article><article><strong>{userDetail.activities.length}</strong><span>son faaliyet</span></article><article><strong>{userDetail.todos.filter((todo:any)=>!todo.completed&&!todo.dismissed).length}</strong><span>açık görev</span></article></div>
+                    <section><h4>Özellik kullanımı · son 30 gün</h4><div className="tp-admin-feature-grid">{FEATURES.map(({ kind, label }) => <div key={kind} className={featureCount(selectedUser, kind) ? 'used' : undefined}><span>{label}</span><b>{featureCount(selectedUser, kind) ? `${featureCount(selectedUser, kind)} kez` : 'Kullanmadı'}</b></div>)}</div></section>
                     <section><h4>Neler yaptı</h4><div className="tp-admin-detail-list">{userDetail.timeline?.length ? userDetail.timeline.slice(0,40).map((event,index)=><article key={`${event.at}-${index}`} className={event.url_type==='image'?'tp-admin-event-with-photo':undefined}>{event.url_type==='image' && event.url ? <a className="tp-admin-event-photo" href={event.url} target="_blank" rel="noopener noreferrer" title="Fotoğrafı büyük aç"><img src={event.url} alt={event.detail || event.label} loading="lazy" /></a> : null}<div><strong>{event.label}</strong>{event.detail ? <span className="tp-admin-event-detail">{event.detail}</span> : null}<span>{relativeText(event.at)}</span>{event.url_type==='pdf' && event.url ? <a className="tp-admin-event-link" href={event.url} target="_blank" rel="noopener noreferrer">Raporu aç</a> : null}</div><b>{dateText(event.at)}</b></article>) : <p>Son 6 ayda kayıtlı hareket yok.</p>}</div></section>
                     <section><h4>Tarlaları</h4><div className="tp-admin-detail-list">{userDetail.fields.length ? userDetail.fields.map((field:any)=><article key={field.id}><div><strong>{field.name || 'Tarla'}</strong><span>{field.crop || 'Ürün yok'} · {field.city || '—'} {field.district || ''}</span></div><b>{numberText(field.area_decare,1)} da</b></article>) : <p>Tarla kaydı yok.</p>}</div></section>
                     <section><h4>Son işlemleri</h4><div className="tp-admin-detail-list">{userDetail.activities.length ? userDetail.activities.slice(0,20).map((activity:any)=><article key={activity.id}><div><strong>{activity.title || activity.activity_type || 'İşlem'}</strong><span>{activity.product_name || activity.notes || 'Detay yok'}</span></div><b>{activity.activity_date || dateText(activity.created_at)}</b></article>) : <p>İşlem kaydı yok.</p>}</div></section>
@@ -348,8 +373,14 @@ export default function InAppAdminMode() {
               <>
                 <div className="tp-admin-user-tools"><input value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="İsim, e-posta, ürün veya plan ara…" /><button onClick={() => void loadOverview()}>{overviewLoading ? '…' : 'Yenile'}</button></div>
                 <div className="tp-admin-choice-block tp-admin-user-sort"><span>Sırala</span><div>{USER_SORTS.map((option)=><button key={option.id} className={userSort===option.id?'active':''} onClick={()=>setUserSort(option.id)}>{option.label}</button>)}</div></div>
+                <label className="tp-admin-field">Hangi özelliği kullananlar? (son 30 gün)
+                  <select value={userFeature} onChange={(event) => setUserFeature(event.target.value)}>
+                    <option value="">Hepsi</option>
+                    {FEATURES.map(({ kind, label }) => <option key={kind} value={kind}>{label} ({(overview?.users ?? []).filter((user) => featureCount(user, kind) > 0).length} kişi)</option>)}
+                  </select>
+                </label>
                 <div className="tp-admin-user-list">
-                  {filteredUsers.map((user) => <button key={user.id} onClick={() => void openUser(user)}><div><strong>{user.full_name || user.username || user.email || 'Kullanıcı'}</strong><span>{user.email || 'E-posta yok'} · Kayıt {relativeText(user.created_at)}</span><small className="tp-admin-user-seen">Son giriş: <b>{relativeText(user.last_sign_in_at)}</b> · 30 günde {user.active_days_30 ?? 0} gün aktif</small><small>{user.last_action_label ? `Son hareket: ${user.last_action_label}${user.last_action_detail ? ` – ${user.last_action_detail}` : ''} (${relativeText(user.last_action_at)})` : 'Henüz bir işlem yapmadı'}{user.crops.length ? ` · ${user.crops.join(', ')}` : ''}</small></div><aside><b>{user.field_count}</b><span>tarla</span></aside></button>)}
+                  {filteredUsers.map((user) => <button key={user.id} onClick={() => void openUser(user)}><div><strong>{user.full_name || user.username || user.email || 'Kullanıcı'}</strong><span>{user.email || 'E-posta yok'} · Kayıt {relativeText(user.created_at)}</span><small className="tp-admin-user-seen">Son giriş: <b>{relativeText(user.last_sign_in_at)}</b> · 30 günde {user.active_days_30 ?? 0} gün aktif</small><small>{user.last_action_label ? `Son hareket: ${user.last_action_label}${user.last_action_detail ? ` – ${user.last_action_detail}` : ''} (${relativeText(user.last_action_at)})` : 'Henüz bir işlem yapmadı'}{user.crops.length ? ` · ${user.crops.join(', ')}` : ''}</small><div className="tp-admin-feature-chips">{FEATURES.filter(({ kind }) => featureCount(user, kind) > 0).map(({ kind, label }) => <em key={kind}>{label} <b>{featureCount(user, kind)}</b></em>)}</div></div><aside><b>{user.field_count}</b><span>tarla</span></aside></button>)}
                   {!overviewLoading && !filteredUsers.length && <div className="tp-admin-empty-inline">Kullanıcı bulunamadı.</div>}
                 </div>
               </>

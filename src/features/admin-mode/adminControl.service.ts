@@ -34,6 +34,8 @@ export type AdminUserSummary = {
   latest_push_seen_at: string | null;
   active_days_30?: number;
   actions_30?: number;
+  /** Son 30 günde özellik başına kullanım sayısı (ör. { pdf: 2 }). */
+  features_30?: Record<string, number>;
   last_action_at?: string | null;
   last_action_label?: string | null;
   last_action_detail?: string | null;
@@ -93,6 +95,29 @@ async function invokeAdmin<T>(body: InvokePayload): Promise<T> {
 
 export const fetchAdminOverview = () =>
   invokeAdmin<AdminOverviewResponse>({ action: 'overview' });
+
+export type AdminInsights = {
+  places: Array<{ dim: 'city' | 'district' | 'crop'; label: string; users: number; decare: number }>;
+  funnel: { signed_up: number; has_field: number; week2: number };
+  total: number;
+  inactive_14d: number;
+  features: Array<{ label: string; users: number }>;
+  devices: Array<{ label: string; users: number }>;
+  broadcasts: Array<{ title: string; sent_at: string; recipients: number; read: number; pushed: number }>;
+};
+
+export type AdminUsage = {
+  insights: AdminInsights;
+  /** user_id -> { özellik: son 30 gündeki kullanım sayısı } */
+  features: Record<string, Record<string, number>>;
+};
+
+// Yetki kontrolü veritabanında yapılır (is_admin).
+export async function fetchAdminUsage(): Promise<AdminUsage> {
+  const { data, error } = await supabase.rpc('admin_usage_insights');
+  if (error) throw error;
+  return data as AdminUsage;
+}
 
 export const fetchAdminUserDetail = (userId: string) =>
   invokeAdmin<AdminUserDetailResponse>({ action: 'user_detail', user_id: userId });
