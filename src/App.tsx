@@ -228,6 +228,8 @@ export default function App() {
   const {
     fieldsLoaded,
     fieldGateNotice,
+    fieldUnlockOpen,
+    setFieldUnlockOpen,
     realFields,
     setRealFields,
     selectedField,
@@ -1666,6 +1668,8 @@ export default function App() {
     <HomeScreen
       cmsRuntimeCss={cmsRuntimeCss}
       fieldGateNotice={fieldGateNotice}
+      fieldUnlockOpen={fieldUnlockOpen}
+      setFieldUnlockOpen={setFieldUnlockOpen}
       realFields={realFields}
       setRealFields={setRealFields}
       favoriteFieldId={favoriteFieldId}

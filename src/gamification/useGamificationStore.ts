@@ -37,7 +37,7 @@ export const POINT_RULES = {
     label: 'Arkadaş Daveti',
   },
   WATCH_AD: {
-    points: 10,
+    points: 20,
     label: 'Reklam İzle',
     dailyLimit: 5,
   },

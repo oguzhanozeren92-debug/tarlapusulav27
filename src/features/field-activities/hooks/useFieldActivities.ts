@@ -407,7 +407,7 @@ export function useFieldActivities({
           throw new Error('Reklam tamamlandı ancak AI analiz hakkı henüz açılamadı.');
         }
 
-        setActivityMessage('Reklam tamamlandı · +10 P · Pusula AI başlıyor…');
+        setActivityMessage(`Reklam tamamlandı · +${adResult.claim.awardedPoints} P · Pusula AI başlıyor…`);
       }
 
       const rawPath = `${user.id}/${selectedField.id}/ai/${Date.now()}-${crypto.randomUUID()}.jpg`;
@@ -555,6 +555,14 @@ export function useFieldActivities({
 
       setAiAnalysis(normalizedAnalysis);
       setActivityMessage('Analiz tamamlandı.');
+
+      // Puanı sunucu, tamamlanan analiz kaydını görerek verir; aynı fotoğraf bir kez sayılır.
+      void addPoints('PEST_ANALYSIS', {
+        metadata: { fieldId: String(selectedField.id), photoHash: photoRewardHash },
+        toastTitle: 'Fotoğraf incelemesi',
+      }).catch((pointsError) => {
+        console.warn('Fotoğraf inceleme puanı eklenemedi:', pointsError);
+      });
 
       window.setTimeout(() => {
         document

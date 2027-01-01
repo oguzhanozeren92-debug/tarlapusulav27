@@ -863,7 +863,7 @@ export default function PusulaPointsModal({
           <div className="tp-points-ad-reward">
             <div className="tp-points-ad-reward-copy">
               <small>ÖDÜLLÜ REKLAM</small>
-              <strong>Reklam izle · +10 Pusula Puanı</strong>
+              <strong>Reklam izle · +20 Pusula Puanı</strong>
               <span>Günde en fazla 5 kez. Kazandığın puanlar yeni tarla hakkı açar.</span>
             </div>
             <button

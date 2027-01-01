@@ -1,0 +1,22 @@
+.tp-unlock-backdrop { position: fixed; inset: 0; z-index: 12500; display: flex; align-items: flex-end; justify-content: center; background: rgba(12, 18, 14, .5); }
+.tp-unlock { width: min(100%, 460px); max-height: 88dvh; overflow: auto; box-sizing: border-box; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #fff; color: #171a1f; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.tp-unlock header { display: flex; align-items: center; gap: 12px; }
+.tp-unlock header > span { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 14px; background: #fdf0d9; color: #8a5300; }
+.tp-unlock header > span.is-open { background: #e3f2e8; color: #1f6b3c; }
+.tp-unlock h2 { flex: 1; margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800; color: #171a1f; }
+.tp-unlock header > button { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f1f3f4; color: #171a1f; cursor: pointer; }
+.tp-unlock-progress { height: 10px; margin: 18px 0 8px; border-radius: 99px; background: #e9ecea; overflow: hidden; }
+.tp-unlock-progress i { display: block; height: 100%; border-radius: 99px; background: #2f7d4f; transition: width .4s ease; }
+.tp-unlock-count, .tp-unlock-hint { margin: 0; font-size: 14px; color: #56616e; }
+.tp-unlock-hint { text-align: center; }
+.tp-unlock-main { width: 100%; min-height: 52px; margin: 16px 0 8px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 15px; background: #1f6b3c; color: #fff; font: 800 16px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.tp-unlock-main:disabled { background: #e3e7e4; color: #56616e; cursor: default; }
+.tp-unlock h3 { margin: 20px 0 8px; font-size: 15px; font-weight: 800; color: #171a1f; }
+.tp-unlock ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tp-unlock li > * { width: 100%; min-height: 50px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; padding: 10px 14px; border: 1px solid #e2e6ea; border-radius: 14px; background: #fff; color: #171a1f; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-align: left; }
+.tp-unlock li > button { border-color: #b9d8c5; background: #f1f8f4; cursor: pointer; }
+.tp-unlock li span { flex: 1; }
+.tp-unlock li b { color: #1f6b3c; }
+.tp-unlock-message { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #f1f3f4; font-size: 14px; line-height: 1.4; }
+.tp-unlock button:focus-visible { outline: 3px solid #1f6b3c; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tp-unlock-progress i { transition: none; } }

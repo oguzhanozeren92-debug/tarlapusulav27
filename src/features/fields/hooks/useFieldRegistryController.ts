@@ -52,6 +52,8 @@ export function useFieldRegistryController({
   // "çalışmıyormuş" gibi görünüyordu. fieldGateNotice bunun yerine ana
   // ekranda (HomeScreen) bir toast olarak gösterilir.
   const [fieldGateNotice, setFieldGateNotice] = useState<string | null>(null);
+  // Puan yetmediğinde toast yerine tarla hakkı penceresi açılır.
+  const [fieldUnlockOpen, setFieldUnlockOpen] = useState(false);
   const [fieldName, setFieldName] = useState('');
   const [fieldCity, setFieldCity] = useState('');
   const [fieldDistrict, setFieldDistrict] = useState('');
@@ -417,8 +419,12 @@ export function useFieldRegistryController({
       // açılmıyor ve fieldFormMessage hiçbir yerde render edilmiyordu; buton
       // kullanıcıya göre "hiçbir şey yapmıyormuş" gibi görünüyordu. Bunun
       // yerine ana ekranda kısa süreli bir toast gösteriyoruz.
-      setFieldGateNotice(message);
-      window.setTimeout(() => setFieldGateNotice(null), 4200);
+      if (gate.reason === 'insufficient_points') {
+        setFieldUnlockOpen(true);
+      } else {
+        setFieldGateNotice(message);
+        window.setTimeout(() => setFieldGateNotice(null), 4200);
+      }
 
       setScreen('home');
       return;
@@ -592,6 +598,8 @@ export function useFieldRegistryController({
   return {
     fieldsLoaded,
     fieldGateNotice,
+    fieldUnlockOpen,
+    setFieldUnlockOpen,
     realFields,
     setRealFields,
     selectedField,

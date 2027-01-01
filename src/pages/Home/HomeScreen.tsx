@@ -60,6 +60,8 @@ import NdviObservationFollowUpPrompt from '../../features/field-observations/com
 import { useNdviObservationFollowUp } from '../../features/field-observations/hooks/useNdviObservationFollowUp';
 import HomeMapSection from '../../features/home-map/components/HomeMapSectionMapFirst';
 import { loadTodayBrief, publishPusulaDecisions } from '../../features/pusula/services/pusulaTodayBriefLoader';
+import HomePhotoDiagnosisCard from '../../features/home/components/HomePhotoDiagnosisCard';
+import FieldUnlockSheet from '../../features/fields/components/FieldUnlockSheet';
 import HomeDiscoveryCarousel, { type HomeDiscoveryFeatureId } from '../../features/home/components/HomeDiscoveryCarousel';
 import {
   type HomeClimateDepth,
@@ -175,6 +177,8 @@ export default function HomeScreen(props: HomeScreenProps) {
   const {
     cmsRuntimeCss,
     fieldGateNotice,
+    fieldUnlockOpen,
+    setFieldUnlockOpen,
     realFields,
     setRealFields,
     favoriteFieldId,
@@ -1586,6 +1590,14 @@ export default function HomeScreen(props: HomeScreenProps) {
           points={resolvedPoints}
         />
 
+        <FieldUnlockSheet
+          open={Boolean(fieldUnlockOpen)}
+          fieldCount={realFields.length}
+          onClose={() => setFieldUnlockOpen(false)}
+          onAddField={() => { setFieldUnlockOpen(false); handleAddFieldClick(); }}
+          onOpenPhotoDiagnosis={() => { setFieldUnlockOpen(false); openHomeInsightTarget('ai'); }}
+        />
+
         <PusulaPointsModal
           open={pointsOpen}
           onClose={() => setPointsOpen(false)}
@@ -1976,6 +1988,8 @@ export default function HomeScreen(props: HomeScreenProps) {
               }}
             />
           </div>
+
+          <HomePhotoDiagnosisCard onOpen={() => openHomeInsightTarget('ai')} />
 
           <HomeDiscoveryCarousel
             onOpenFeature={(feature: HomeDiscoveryFeatureId) => {

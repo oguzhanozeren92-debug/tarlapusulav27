@@ -1,0 +1,6 @@
+.tp-v1 .tp-photo-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px 14px; align-items: center; margin: 16px 0 0; padding: 14px; border: 1px solid #cfe3d7; border-radius: 21px; background: #f1f8f4; color: #171a1f; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.tp-v1 .tp-photo-card img { width: 92px; height: 92px; border-radius: 15px; object-fit: cover; background: #dfeae3; }
+.tp-v1 .tp-photo-card h2 { margin: 0 0 4px; font-size: 17px; line-height: 1.25; font-weight: 800; color: #171a1f; }
+.tp-v1 .tp-photo-card p { margin: 0; font-size: 14px; line-height: 1.4; color: #46505a; }
+.tp-v1 .tp-photo-card button { grid-column: 1 / -1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 14px; background: #1f6b3c; color: #fff; font: 800 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.tp-v1 .tp-photo-card button:focus-visible { outline: 3px solid #1f6b3c; outline-offset: 2px; }
