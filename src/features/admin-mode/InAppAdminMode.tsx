@@ -92,8 +92,7 @@ export default function InAppAdminMode() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [broadcastTitle, setBroadcastTitle] = useState('');
   const [broadcastMessage, setBroadcastMessage] = useState('');
-  const [broadcastAudience, setBroadcastAudience] = useState<'all' | 'plan' | 'crop' | 'selected' | 'no_field'>('all');
-  const [broadcastPlan, setBroadcastPlan] = useState('free');
+  const [broadcastAudience, setBroadcastAudience] = useState<'all' | 'top_visitors' | 'crop' | 'selected' | 'no_field'>('all');
   const [broadcastCrop, setBroadcastCrop] = useState('');
   const [broadcastSelected, setBroadcastSelected] = useState<string[]>([]);
   const [broadcastBusy, setBroadcastBusy] = useState(false);
@@ -169,6 +168,24 @@ export default function InAppAdminMode() {
     return sorted;
   }, [overview, search, userSort]);
 
+  // Son 30 günde uygulamayı en çok gün açanlar (hiç girmeyenler listeye alınmaz).
+  const topVisitors = useMemo(
+    () => (overview?.users ?? [])
+      .filter((user) => (user.active_days_30 ?? 0) > 0)
+      .sort((a, b) =>
+        (b.active_days_30 ?? 0) - (a.active_days_30 ?? 0)
+        || (b.actions_30 ?? 0) - (a.actions_30 ?? 0)
+        || timeValue(b.last_sign_in_at) - timeValue(a.last_sign_in_at)),
+    [overview],
+  );
+
+  const changeAudience = (value: typeof broadcastAudience) => {
+    if (value === broadcastAudience) return;
+    setBroadcastAudience(value);
+    // Gruplar arasında gizli seçim taşınmasın.
+    setBroadcastSelected([]);
+  };
+
   const openUser = async (user: AdminUserSummary) => {
     setSelectedUser(user);
     setUserDetail(null);
@@ -210,7 +227,8 @@ export default function InAppAdminMode() {
       setMessage('Başlık ve mesaj gerekli.');
       return;
     }
-    if (broadcastAudience === 'selected' && !broadcastSelected.length) {
+    const picksUsers = broadcastAudience === 'selected' || broadcastAudience === 'top_visitors';
+    if (picksUsers && !broadcastSelected.length) {
       setMessage('En az bir kullanıcı seç.');
       return;
     }
@@ -224,8 +242,7 @@ export default function InAppAdminMode() {
         message: broadcastMessage.trim(),
         target: 'notificationsHub',
         severity: 'info',
-        audience: broadcastAudience,
-        plan: broadcastPlan,
+        audience: broadcastAudience === 'top_visitors' ? 'selected' : broadcastAudience,
         crop: broadcastCrop.trim(),
         user_ids: broadcastSelected,
       });
@@ -342,8 +359,29 @@ export default function InAppAdminMode() {
 
         {panel === 'broadcast' && (
           <div className="tp-admin-broadcast">
-            <div className="tp-admin-choice-block"><span>Kime?</span><div>{(['all','no_field','plan','crop','selected'] as const).map((value)=><button key={value} className={broadcastAudience===value?'active':''} onClick={()=>setBroadcastAudience(value)}>{value==='all'?'Herkese':value==='no_field'?`Tarla eklemeyenler (${(overview?.users ?? []).filter((user)=>user.field_count===0).length})`:value==='plan'?'Plana göre':value==='crop'?'Ürüne göre':'Kullanıcı seç'}</button>)}</div></div>
-            {broadcastAudience === 'plan' && <label className="tp-admin-field">Plan<select value={broadcastPlan} onChange={(event)=>setBroadcastPlan(event.target.value)}><option value="free">Free</option><option value="plus">Plus</option><option value="premium">Premium</option></select></label>}
+            <div className="tp-admin-choice-block"><span>Kime?</span><div>{(['all','no_field','top_visitors','crop','selected'] as const).map((value)=><button key={value} className={broadcastAudience===value?'active':''} onClick={()=>changeAudience(value)}>{value==='all'?'Herkese':value==='no_field'?`Tarla eklemeyenler (${(overview?.users ?? []).filter((user)=>user.field_count===0).length})`:value==='top_visitors'?'En çok girenler':value==='crop'?'Ürüne göre':'Kullanıcı seç'}</button>)}</div></div>
+            {broadcastAudience === 'top_visitors' && (
+              <div className="tp-admin-choice-block">
+                <span>Son 30 günde en çok girenler · {broadcastSelected.length} kişi seçili</span>
+                <div>
+                  {[10, 20].filter((count) => topVisitors.length > count).map((count) => (
+                    <button key={count} type="button" onClick={() => setBroadcastSelected(topVisitors.slice(0, count).map((user) => user.id))}>İlk {count}</button>
+                  ))}
+                  <button type="button" onClick={() => setBroadcastSelected(topVisitors.map((user) => user.id))}>Hepsi ({topVisitors.length})</button>
+                  <button type="button" onClick={() => setBroadcastSelected([])}>Temizle</button>
+                </div>
+                <div className="tp-admin-broadcast-users tp-admin-top-visitors">
+                  {topVisitors.map((user, index) => (
+                    <label key={user.id}>
+                      <input type="checkbox" checked={broadcastSelected.includes(user.id)} onChange={(event) => setBroadcastSelected((current) => event.target.checked ? [...current, user.id] : current.filter((id) => id !== user.id))} />
+                      <span>{index + 1}. {user.full_name || user.username || user.email || 'Kullanıcı'}<small>{user.active_push_count > 0 ? 'Telefon bildirimi açık' : 'Telefon bildirimi kapalı'}</small></span>
+                      <b>{user.active_days_30} gün</b>
+                    </label>
+                  ))}
+                  {!topVisitors.length && <p className="tp-admin-empty-inline">{overviewLoading ? 'Yükleniyor…' : 'Son 30 günde giriş yok.'}</p>}
+                </div>
+              </div>
+            )}
             {broadcastAudience === 'crop' && <label className="tp-admin-field">Ürün<input value={broadcastCrop} onChange={(event)=>setBroadcastCrop(event.target.value)} placeholder="Örn. Buğday" /></label>}
             {broadcastAudience === 'selected' && <div className="tp-admin-broadcast-users">{(overview?.users ?? []).map((user)=><label key={user.id}><input type="checkbox" checked={broadcastSelected.includes(user.id)} onChange={(event)=>setBroadcastSelected((current)=>event.target.checked?[...current,user.id]:current.filter((id)=>id!==user.id))}/><span>{user.full_name || user.username || user.email || 'Kullanıcı'}</span></label>)}</div>}
             <label className="tp-admin-field">Başlık<input value={broadcastTitle} onChange={(event)=>setBroadcastTitle(event.target.value)} placeholder="Bildirim başlığı" /></label>
